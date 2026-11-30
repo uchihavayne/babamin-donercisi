@@ -1,0 +1,85 @@
+# Yayın kontrol listesi — Babamın Dönercisi / My Father's Kebab Shop
+
+Bu liste, kod tarafında yapılabilenlerle **senin yapman gerekenleri** ayırır. Kod tarafı bu tur kapatıldı (test sonuçları: [BIRLESIK.md](BIRLESIK.md) "On dördüncü tur"); aşağıdakiler hesap, imza anahtarı, gerçek cihaz ve mağaza formu işleri.
+
+## 1. Kod tarafı (bitti, sürüm adayı)
+
+- [x] Tam test seti, uzun oyun (soak 6 kişilik × 250 gün), kaos botu (geç oyun + menü maymunu), usta bot, bozma denemeleri: temiz
+- [x] 6 dilde yazı taşması, çeviri taraması, kayıt gidiş-dönüş, mobil dokunma yakalama
+- [x] Kayıt dosyası için son sağlam yedek (`records.json.bak`); ilk açılış dili aygıt dilini izler
+- [x] Ağ yok (Android'de `INTERNET` izni kapalı), reklam yok, uygulama içi satın alma yok, veri toplanmıyor → mağaza formlarında "veri toplanmıyor"
+- [x] Sürüm **1.0.0** (Android sürüm kodu 10000): `project.godot` `config/version` + `export_presets.cfg` (Android kodu = ana·10000 + ara·100 + yama). Başka numara istersen ikisini birlikte değiştir; `tests/cila.gd` eşitliği kilitler.
+
+## 2. Gerçek cihaz testi (kod tarafı benzetimle bitti, cihazda yapılmadı)
+
+Masaüstü benzetimi telefonu ve oyun kolunu taklit eder; **gerçek parmak, gerçek kasa, gerçek pil** ancak cihazda görülür. En az:
+
+- [ ] 2 Android telefon (biri düşük bellekli/eski) + 1 tablet: açılış süresi, 30 FPS, parmakla düğmeler (dükkân çubuğu, "SATIN AL", "GÜN N"), titreşim, geri tuşu, uygulamayı arka plana atıp dönme, ekran kilidi, dikey/yatay çevirme
+- [ ] 1 iPhone (Xcode ile): çentik / güvenli alan, ses, geri hareketi
+- [ ] Windows'ta fare + klavye + oyun kolu (Steam Deck'e hazırlık): dükkânda yön tuşları artık yükseltme rozetlerine atlar
+- [ ] Ses: telefonda ilk dokunuştan sonra çalıyor mu, sessiz modda davranış
+- [ ] 20 dakikalık serbest oyun: takılma, çökme, "bu bölüm sıkıcı / haksız" hissi (özellikle icra: 13. gün ilk memur)
+
+## 3. Hesaplar ve kimlik (sen)
+
+| Platform | Gerekenler |
+| --- | --- |
+| Google Play | Geliştirici hesabı; **kendi benzersiz paket kimliğin** (şu an örnek `com.myfathersdoner.game`); AAB için `Project → Install Android Build Template` + `gradle_build/use_gradle_build=true` + `export_format=1`; **kendi release keystore'un** (kaybetme!); Play Console'un güncel hedef API şartı; veri güvenliği formu ("veri toplanmıyor"); içerik derecelendirme anketi (IARC); gizlilik politikası adresi |
+| App Store | Apple Developer hesabı, Team ID, provisioning, macOS + Xcode (Godot iOS profili Xcode projesi üretir); gizlilik "veri toplanmıyor"; yaş sınırı anketi |
+| Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
+| itch.io / web | `exports/babamin-donercisi.html` (tek dosya) ya da `…-web.zip` (index.html kökte) |
+
+Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Templates**. Komut satırı: `godot --headless --path . --export-release "Windows" exports/windows/MyFathersDoner.exe` (profil adları: Windows, macOS, Linux, Android, iOS, Web). Ayrıntı: [PLATFORMLAR.md](PLATFORMLAR.md) "Dışa aktarma".
+
+## 4. Yasal / içerik (sen)
+
+- [ ] **Üçüncü taraf lisansları**: Godot (MIT) bildirimi oyunda ya da dağıtım paketinde bulunmalı (Godot → Project → License bilgisi / `--license`); yazı tipleri ve **`assets/audio/` ses dosyalarının (7 dosya) lisans kaynağı** bende kayıtlı değil, kendi üretiminse sorun yok, değilse lisansı doğrula
+- [ ] Gizlilik politikası: [GIZLILIK.md](GIZLILIK.md) taslağı (ağ yok, veri yok); bir adreste yayımla, mağazalara o adresi gir
+- [ ] Oyun adı: uygulama adı şu an `config/name` = "My Father's Kebab Shop"; Türkiye mağazasında "Babamın Dönercisi" olarak göstermek istersen mağaza girişinde yerelleştir (iOS / Play destekler)
+- [ ] Marka: "Döner" / "Kebab" adı, marka tescili çakışması kontrolü
+
+## 5. Mağaza metni (taslak, düzenle)
+
+**Kısa (80 karakter):**
+- TR: Babandan kalan döner dükkânı ve 5 milyon dolarlık borç. Süre dar, müşteri sabırsız.
+- EN: Dad's kebab shop and a $5M debt. The clock is tight, the queue is not patient.
+
+**Uzun (TR):**
+Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devraldın. Dönerini kes, dürümünü sar, patatesini kızart, müşteriyi süre bitmeden doyur. Kazandığınla dükkânı geliştir: yeni ekipman, yeni menü, daha çok müşteri. Sonra şubeler aç: İstanbul'dan Tokyo'ya, her şehrin kendi kuralı var. Ama icra memuru her hafta kapıda: kasada taksit yoksa ihtar, ikinci seferde kepenk mühürlenir.
+
+- 24 geliştirme hattı, 70 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya
+- 9 şube / şehir; her birinin kuralı (kuyruk, iddia, kusursuzluk…)
+- Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 64 başarım
+- Piksel sanat + HD katman, 6 dil (TR EN DE FR ES PT)
+- Dokunmatik, fare, klavye ve oyun kolu; internet gerekmez, reklam yok
+
+**Long (EN):**
+You inherited Dad's little kebab shop and a $5 million debt. Carve the doner, roll the wraps, fry the fries and serve every customer before the clock runs out. Spend what you earn on new equipment, new menu items and a bigger crowd. Then open branches, from Istanbul to Tokyo, each city with its own rule. But the bailiff is at the door every week: no cash in the till means a warning, and the second time the shutter gets sealed.
+
+- 24 upgrade lines, 70 levels: from the knife to the grill, sauces to phone orders, an apprentice to Uncle
+- 9 branches / cities, each with its own rule (queues, high stakes, flawless service…)
+- Dad's Notebook: find lost recipes, nail them, earn bonuses; 64 achievements
+- Pixel art with an HD layer, 6 languages (TR EN DE FR ES PT)
+- Touch, mouse, keyboard and gamepad; no internet needed, no ads
+
+**Anahtar kelimeler:** döner, kebap, restoran yönetimi, zaman yönetimi, tycoon, piksel sanat, offline.
+
+## 6. Yayın günü sırası
+
+1. `GODOT=… sh tests/hepsi.sh` → "HEPSI GECTI"
+2. Sürüm numarasını sabitle, `git tag v1.0.0`
+3. Platform başına dışa aktar → gerçek cihazda son duman testi
+4. Önce **kapalı test** (Google Play dahili test / TestFlight / Steam gizli dal): 5-10 kişi, bir hafta
+5. Geri bildirimle sayı ayarları (aşağıdaki tablo) → açık yayın
+
+## 7. Yayından sonra ilk bakılacaklar (insan oyuncu ölçümü)
+
+Bot ve tempo modeli yön gösterir, **insan oyuncu yerine geçmez**. Kapalı testte şunlara bak:
+
+| Soru | Nerede ayarlanır |
+| --- | --- |
+| İlk icra (13. gün) haksız / sürprizli mi? | `icra_system.gd`: `ILK_GUN`, `GECIKME`, `MUHUR_GUN`, `TOLERANS` |
+| Şubeye biriktiren oyuncu icradan kaçıyor (ihtar ucuz kredi) | [ECONOMY.md](ECONOMY.md) "13. tur" kaldıraçları |
+| Müşteri sabrı / yoğunluk (bot hızında kimse kaçmıyor) | `progression_system.f_dayCfg`, `equipment_tuning.gd` |
+| Yükseltme fiyatları (ilk 10 gün) | `data/upg.gd` |
+| Şehir kuralları dengeli mi (İstanbul / Manila yoğun, prim yetiyor mu) | `data/sehir_kural.gd`, `city_rules.ZIYARET_PRIM` |

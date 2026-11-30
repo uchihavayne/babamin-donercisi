@@ -97,9 +97,13 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `dil_cift`, `ceviri_tarama` | Çeviri kapsamı: koddaki her (tr, en) çifti ve oyun verisi 5 sözlükte var mı |
 | `yazi_tasma` | 6 dilde ~7.400 yazı: ekrandan/pencereden/düğmeden taşma, üst üste binme, çevrilmemiş (Türkçe harfli) yazı |
 | `cila` | Yayın öncesi taramada bulunan kusurların geri gelmemesi (fiş başlığı, rozet sütunu, sayı biçimi, aygıt sözü, sürüm eşitliği…) |
+| `dokunma_yakala` | Dokunmatik parmak hatası payı: arayüz sahnelerinde düğmenin / yükseltme rozetinin 7 px dışındaki dokunuş en yakın hedefe yapışır; fare, oyun sahnesi, prolog, giriş kartı, yazı girişi değişmez; rozetler gezinme hedefi |
+| `ilk_dil`, `kayit_yedek` | İlk açılışta aygıt dili (kayıtlı seçim önceliklidir, desteklenmeyen dil İngilizce); kayıt dosyasının son sağlam yedeği (bozuk ana kayıt yedekten döner, silinmiş ana kayıt canlanmaz) |
+| `bildirim_kart` | Dükkânda yükseltme kartı açıkken başarım bildirimi kartı örtmez (üst ortada), kartsız ve diğer sahnelerde altta |
+| `soak` | Uzun oyun: 6 kişilik × 250 gün (gerçek gün sonu, alım, şube, şehir, icra, hikâye, kayıt gidiş-dönüş), her gün değişmezlik + bellek denetimi (~30 sn) |
 | `*_visual` | Gerçek GPU penceresiyle ekran kontrolleri (`--gpu-test`). Piksel karşılaştırırken oyunu dondur (`set_process(false)`, `advance(0.0)`), girdiyi kapat ve **döner ile sokak sahnesini pencerenin dışında bırak**: `shaders/sis.gdshader` motorun `TIME`'ını kullanır, sokak sahnesi de durmuşken değişir; ikisi aynı durumdaki iki karede bile farklı piksel verir |
 
-**Botlar:** `tests/usta_bot.gd` oyunu insan hızında baştan oynar (kural/çökme avı; `--tam`, `--sehir N`, `--tohum`); `tests/kaos.gd` rastgele eylemlerle kırmaya çalışır.
+**Botlar:** `tests/usta_bot.gd` oyunu insan hızında baştan oynar (kural/çökme avı; `--tam`, `--sehir N`, `--tohum`); `tests/kaos.gd` rastgele eylemlerle kırmaya çalışır (`--gec 1`: gün 2-130, şube, şehir, borç / icra / hikâye durumları; `--menu 1`: başlık, giriş, dükkân, gün sonu, kartlar ve panellerde rastgele fare / **dokunma** / tuş + takılma ve değişmezlik denetimi; GPU gerekir: `xvfb-run … --rendering-driver opengl3 … --script tests/kaos.gd -- --test --gpu-test --kare 9000 --tohum 7 --gec 1 --menu 1`).
 
 ## 6. Bir ekranı gözle görmek
 
@@ -131,7 +135,9 @@ godot --path . --resolution 960x540 --script tools/ekran_senaryo.gd -- --test --
 
 ## 9. Yayın kontrol listesi (mobil → Steam)
 
-1. **Sürüm:** `project.godot` içindeki `config/version` ile `export_presets.cfg` (Windows/Android/iOS) aynı olmalı; Android sürüm kodu = `ana·10000 + ara·100 + yama` (0.7.2 → 702). `cila` testi bunu kilitler.
+**Ayrıntılı liste, mağaza metni taslağı ve gizlilik taslağı: [YAYIN.md](YAYIN.md), [GIZLILIK.md](GIZLILIK.md).** Aşağıdaki kısa liste teknik hatırlatmadır.
+
+1. **Sürüm:** `project.godot` içindeki `config/version` ile `export_presets.cfg` (Windows/Android/iOS) aynı olmalı; Android sürüm kodu = `ana·10000 + ara·100 + yama` (1.0.0 → 10000). `cila` testi bunu kilitler.
 2. **Paket kimliği:** `com.myfathersdoner.game` örnektir; mağazaya çıkmadan kendi benzersiz kimliğinle değiştir.
 3. **Android:** dışa aktarma şablonları + SDK + kendi imza anahtarın; Play Store için Gradle/AAB. Gerçek telefonda: kare süresi (Ayarlar → "Kare süresini göster"), pil, çentik, geri tuşu.
 4. **Steam:** Windows/Linux/macOS profilleri hazır. Steamworks (GodotSteam) bu pakette **yok**; başarım (64 adet) ve bulut kaydı sonradan bağlanır. Kol desteği ve 16:9 sığdırma hazır.

@@ -32,7 +32,10 @@ Aşağıdaki yollar `scripts/` klasörüne göredir.
 | Ekipman seviyeleri, süreler ve kapasiteler | `systems/equipment_tuning.gd`: `shave_cd`, `meat_cap`, `fry_time`, `paper_time` |
 | Satın alma doğrulaması ve sonraki seviye önizlemesi | `systems/upgrade_system.gd`; fiyat dengesi: proje kökündeki `ECONOMY.md` |
 | Geliştirmelerin isimleri ve fiyatları | `data/upg.gd` (proje kökünde) |
-| Kayıt içeriği, yükleme ve devam etme | `systems/save_system.gd`; diske atomik yazma: `save_store.gd` |
+| Kayıt içeriği, yükleme ve devam etme | `systems/save_system.gd`; diske atomik yazma + son sağlam yedek (`records.json.bak`, bozuk ana kayıtta yedekten dönüş): `save_store.gd` (`kurtarildi`, `disk_saglam`) |
+| Dokunmatik parmak hatası payı (arayüz düğmelerine yapıştırma) ve yükseltme rozetlerinin gezinme hedefi olması | `device_input.gd` (`TOUCH_SNAP`, `snap_touch`, `route_pointer`); rozet hedefleri `rendering/shop_draw.gd` (sonda `add_target(..., "upgrade")`) |
+| İlk açılış dili (yerel derlemede aygıt dili) | `core/localization.gd` (`f_sistemDili`, `sistem_dili_deneme`, `f_loadLang`) |
+| Başarım bildiriminin yükseltme kartını örtmemesi | `rendering/ui/achievement_draw.gd` (`f_drawBasarimToast`: kart açıkken üst ortada); bayrak `j_SHOP.kartAcik` / `kartKutu` (`shop_draw.gd`) |
 | Gün içi anlık görüntü (mobilde uygulama kapanırsa) | `systems/save_system.gd`: `gunici_kaydet / gunici_yukle / gunici_sil`, `GUNICI_ARALIK`, `GUNICI_ATLA`; tetikleyen: `platform_game.gd` (`advance`, `f_appPause`, ana menü) |
 | Gün başlangıcı/sonu ve sıfırlama | `systems/session_system.gd` |
 | Gün zorluğu, şube ve ekonomi ayarları | `systems/progression_system.gd` |
