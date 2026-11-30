@@ -599,7 +599,7 @@ Kullanıcı: "şu oyunu iyice toparla, güzel keyifli, insanların upgrade yapma
 
 **Doğrulama**
 
-- Tam test seti (kontrol, mantık, 6 dilde ayrı yazı taşması, GPU): bölüm sonundaki sayı için aşağıdaki "Teslim" satırına bak.
+- **Tam test seti 69 / 69** (sözdizimi denetimi, mantık testleri, 6 dilde ayrı yazı taşması, 13 GPU testi; yeni: dokunma_yakala, ilk_dil, kayit_yedek, soak, bildirim_kart).
 - Usta bot: 78 takvim günü (65 oynanan; 4 kepenk mührü, 13 gün kayıp; her şeyi harcayan "savurgan" oyuncu) + 4 kısa koşu (26 gün doğal, geç oyun, tam geliştirme, Demirkent): betik hatası 0, ihlal 0.
 - Web: tek dosyalık HTML yeniden derlendi ve Chromium'da açıldı (konsolda hata yok); sürüm **1.0.0** (Android kodu 10000).
 
