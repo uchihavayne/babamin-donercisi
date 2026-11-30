@@ -197,6 +197,7 @@ func oyna(kisilik: int, tohum: int, gunler: int) -> void:
 	G.day = 1.0
 	var sonuc_borc := -1
 	var oynanan := 0
+	var bellek0 := OS.get_static_memory_usage()
 	while int(G.day) <= gunler:
 		var onceki := float(G.day)
 		hizmet(beceri)
@@ -208,7 +209,9 @@ func oyna(kisilik: int, tohum: int, gunler: int) -> void:
 		denetle(onceki)
 		if oynanan % 3 == 0 or rng.randf() < 0.2: kayit_donus()
 		son_gun = float(G.day)
-	print("SOAK ", JSON.stringify({"kisilik": kisilik, "tohum": tohum, "gun": int(son_gun), "oynanan": oynanan, "borc_bitti": sonuc_borc, "denetim": checks,
+	var buyume := (OS.get_static_memory_usage() - bellek0) / 1048576.0
+	ihlal(buyume < 48.0, "bellek %.1f MB buyudu (sizinti?)" % buyume)
+	print("SOAK ", JSON.stringify({"kisilik": kisilik, "tohum": tohum, "gun": int(son_gun), "oynanan": oynanan, "borc_bitti": sonuc_borc, "denetim": checks, "bellek_artisi_mb": snappedf(buyume, 0.1),
 		"en_buyuk_kayit": en_buyuk_kayit, "para": int(G.money), "sube": int(G.branch), "istatistik": istatistik}))
 
 func run() -> void:
