@@ -33,6 +33,11 @@ var quick_cut_down := false
 var quick_cut_active := false
 var cut_needs_release := false
 var cut_return_position := Vector2.ZERO
+# Parmak hatasi payi (BIRLESIK 13. tur, "mobil once"): arayuz dugmeleri 15-17 mantiksal px (telefonda ~3-4 mm); parmak ucu 8-10 mm.
+# Dokunmatik kipte arayuz sahnelerinde (dukkan, gun sonu, paneller, baslik, mola) bir dokunus hicbir hedefin icine dusmediyse ama en
+# yakin hedefe TOUCH_SNAP mantiksal px'ten yakinsa o hedefin icine yapistirilir (en yakin kazanir, ic ice hedef olmaz). Oyun sahnesi
+# (tezgah), prolog ve giris karti (heryerde dokun-gec) ile yazi girisi etkilenmez; fare / kol / klavye degismez.
+const TOUCH_SNAP := 7.0
 
 func _init(owner_game: Node) -> void:
 	game = owner_game
@@ -78,7 +83,22 @@ func set_press(source: String, down: bool) -> void:
 	var after: bool = not press_sources.is_empty()
 	if before != after: game.pointer_button(after)
 
+func snap_touch(p: Vector2) -> Vector2:
+	if game.j_G == null or str(game.j_G.get("scene", "")) in ["play", "prologue", "intro"] or game.j_TEXTIN.active: return p
+	var best := TOUCH_SNAP + 0.001
+	var out := p
+	for t in targets:
+		var r: Rect2 = t.rect
+		if r.has_point(p): return p   # zaten bir hedefin icinde
+		var q := Vector2(clampf(p.x, r.position.x, r.end.x - 0.01), clampf(p.y, r.position.y, r.end.y - 0.01))   # bitis kenari haric (f_inRect: px < x + w)
+		var d := p.distance_to(q)
+		if d < best:
+			best = d
+			out = q
+	return out
+
 func route_pointer(position: Vector2, down: bool, source: String) -> void:
+	if down and source == "touch": position = snap_touch(position)
 	pointer_position = position
 	# A direct tray action must not overtake a queued bread click or drag release.
 	# Resolve the station only when all preceding input has reached gameplay.

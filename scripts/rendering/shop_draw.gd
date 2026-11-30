@@ -273,6 +273,11 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 		# icra sabahiysa memur kapida bekler: karti kapatilana kadar gun baslamaz (events/icra_system.gd)
 		if not J.truth(game.icra_system.f_sabahZiyareti()):
 			game.shop_draw.f_gunBaslat()
+	# yukseltme rozetleri de gezinme / dokunma hedefi (kol ve klavye yon tuslari rozetlere atlar; dokunmatik yakalama 18 px'lik rozeti genisletir)
+	var v_ktl: Variant = game.get("controls")
+	if v_ktl != null and not J.truth(v_dersAcik):
+		for v_rr in v_rozetler:
+			v_ktl.add_target(Rect2(J.n(v_rr.x) - 9.0, J.n(v_rr.y) - 9.0, 18.0, 18.0), "upgrade")
 	game.icra_draw.f_dukkanUyari(((v_ub - 15.0) if J.truth(v_barAlt) else J.add(v_ub, 28.0)), v_t)   # icra yaklasiyorsa: kasada kalmasi gereken taksit
 	if J.truth(v_dersAcik):
 		game.shop_draw.f_drawDers(v_t)
