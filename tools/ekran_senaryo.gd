@@ -23,6 +23,7 @@
 #   ret (reddedilen islem: lavassiz et eklemeye calisir, imlecin ustunde kirmizi X + sallanan uyari yazisi; --say N goruntu (20), --adim N (1); HD_KAPALI=ret_fx eski hal)
 #   icra_tamam / icra_ihtar / icra_muhur (sabah kapida icra memuru karti; --bekle N kare), icra_uyari (dukkan cubugu: --gun N, --kasa $), icra_hud (oyun ici etiket: --gun N, --kasa $),
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
+#   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
 #   hikaye (gun sonu hikaye karti: --yazi KIMLIK), epilog_demirkent (kapanis hikayesinin Demirkent sahnesi: --varyant uyum|sifa|direnis, --eksik 1)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
 #   (defter: --sayfa 1-8, --gun N bulunan sayfalarin gunu; yeni_sayfa: --gun N, --sayfa 1-8, --kare N)
@@ -464,6 +465,14 @@ func calis() -> void:
 			for i in int(arg("--say", "20")):
 				await adim(int(arg("--adim", "1")))
 				await kaydet("_%02d" % i)
+		"yeni_alim":
+			# dukkanda alinanlar gunun ilk saniyelerinde: ust ortada YENI plakasi + istasyonlar parlar (platform_game.yeni_alim_ciz)
+			kur(25.0, true)
+			doldur()
+			for i in 3: g.customer_system.f_spawnCustomer()
+			G.yeniAlim = [{"id": "fryer", "st": "fryer", "ad": "Fritöz", "ozet": "6.5sn > 4.8sn"}, {"id": "knife", "st": "spit", "ad": "Bıçak", "ozet": "0.3sn > 0.24sn"}, {"id": "grill", "st": "grill", "ad": "Izgara", "ozet": "ADET 1 > 2"}]
+			await adim(50)
+			await kaydet()
 		"kalabalik":
 			# en yogun an: 5 musteri + sira + telefon fisi + kedi + rakip + mufettis
 			kur(25.0, true)

@@ -3,6 +3,9 @@
 # Kullanim (proje kokunden): sh tests/hepsi.sh   -> sonda "HEPSI GECTI" ya da kalanlar
 GODOT="${GODOT:-/c/Users/uchih/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 kalan=""
+# kabuk testleri ayarlari res://artifacts/platform-settings.cfg dosyasinda paylasir: onceki bir kosudan (ya da elle denemeden) kalan
+# "dogrudan dokunma kapali" gibi bir ayar sonraki testleri sessizce bozmasin
+rm -f artifacts/platform-settings.cfg
 sh tests/kontrol.sh >/dev/null || kalan="$kalan kontrol"
 for t in order_flow cutting module_services stations counter_input ingredient_input bread_preparation \
          economy mouse_slicing platform_input runtime_state module_snapshot regression mouse_knife \

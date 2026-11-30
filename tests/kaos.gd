@@ -218,6 +218,11 @@ func calis() -> void:
 	root.content_scale_size = Vector2i(960, 540)
 	shell = load("res://scenes/main.tscn").instantiate()
 	root.add_child(shell)
+	# kabuk ayarlari (F1 yardim penceresinde bosluk / enter bir ayari degistirebilir) baska testlerin paylastigi
+	# res://artifacts/platform-settings.cfg dosyasina YAZILMASIN: menu maymunu "dogrudan dokunma" ayarini kapatip
+	# sonraki kabuk testlerini (counter_design_visual, ingredient_input_visual) sessizce bozuyordu
+	shell.settings_path = arg("--cikti", "res://artifacts/kaos") + "/kaos-ayar.cfg"
+	shell.game.stations.enabled = true
 	g = shell.game
 	g.j_MUTED = true
 	g.localization.f_setLang("tr")

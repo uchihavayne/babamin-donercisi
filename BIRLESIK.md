@@ -574,3 +574,37 @@ Eleştiri: hikâye iki yerde duruyordu (açılış ve kapanış); aradaki 80 gü
   - Şehir primi ve şehir kuralları tempo modeline **girmiyor** (model ev dükkânında oynar); yoğun şehirde (İstanbul, Manila, New York) hedef de büyüyeceği için prim her zaman kâr getirmeyebilir. Gerçek oyuncuyla ölçülmeli.
   - Para sinki yalnız şube gideri; borç bittikten sonra kasa hâlâ boşta birikiyor (ayrı karar).
   - Yeni oyun metinleri (icra, şehir kuralı, hikâye: 27 + 3 + 27 + 49 giriş × 5 dil) elle çevrildi; yazım / üslup bir anadil okuyucusundan geçmeli.
+
+## On dördüncü tur (2026-11-30): yayın öncesi toparlama
+
+Kullanıcı: "şu oyunu iyice toparla, güzel keyifli, insanların upgrade yapmak istediği, oynamak istediği, hatasız bugsuz bir hale getir… bir an önce yayınlayalım". Kural, ekonomi ve sanat **değişmedi**; yalnız yayını engelleyecek ya da ilk izlenimi bozacak kusurlar düzeltildi ve doğrulama araçları genişletildi. Yayın işleri (hesap, imza, gerçek cihaz): [YAYIN.md](YAYIN.md); gizlilik taslağı: [GIZLILIK.md](GIZLILIK.md).
+
+| Bulgu (nasıl bulundu) | Etki | Düzeltme |
+| --- | --- | --- |
+| Arayüz düğmeleri 15-17 mantıksal piksel (telefonda ~3-4 mm); dokunuş yalnız düğmenin içinde sayılıyordu (kod okuma + ölçü hesabı) | mobilde boşa giden dokunuşlar (dükkân çubuğu, "SATIN AL", "GÜN N") | `device_input.snap_touch`: arayüz sahnelerinde bir hedefin 7 mantıksal piksel dışındaki dokunuş en yakın hedefin içine yapışır (en yakın kazanır). Oyun sahnesi, prolog, giriş kartı, yazı girişi, fare / kol / klavye değişmez |
+| Dükkândaki yükseltme rozetleri gezinme hedefi değildi | kol / klavye yön tuşları rozetlere atlamıyordu (Steam / Steam Deck) | rozetler `add_target(…, "upgrade")` ile kayıtlı; D-pad aşağı gün düğmesinden rozete iner |
+| **Başarım bildirimi alttaki yükseltme kartının üstüne biniyordu** (ekran görüntüsü taraması) | "İlk Yatırım" satın alma anında açılır; sıradaki kademenin fiyatı / etkisi 3,4 sn gizli | kart açıkken bildirim üst ortada durur (`j_SHOP.kartAcik`); kartsız ve diğer sahnelerde altta |
+| Yerel derlemede (masaüstü / mobil) ilk açılış dili hep İngilizce | Türkçe telefonda, Almanca bilgisayarda yanlış dil | `localization.f_sistemDili`: kayıtlı seçim yoksa aygıt dili (tr en de fr es pt, olmayan İngilizce); testlerde (`--test`) kapalı |
+| Bozuk ana kayıt dosyası sessizce atılıyordu | ilerleme sıfırlanırdı | `save_store`: her yazmadan önce önceki sağlam kayıt `records.json.bak` olur; ana kayıt okunamazsa yedekten dönülür; bozuk dosya yedeğin üstüne kopyalanmaz; ana kayıt hiç yoksa (kullanıcı sildi) yedek canlanmaz |
+| 13. turun hikâye metinleri 5 dilde ham "Demirkent" yazıyordu; önceki turlar şehri "Ironhold" diye çeviriyordu | altı satırda şehir adı tutarsız | hepsi "Ironhold" |
+| İngilizce sözlükte British (colour, neighbour, programme, Instalment) ve American (installment, neighborhood, customize) yazım karışıktı | kusurlu görünüm | Amerikan yazıma birleştirildi; bir hikâye alıntısı akıcı İngilizceye çevrildi |
+| `tests/kaos.gd` (menü maymunu) paylaşılan `artifacts/platform-settings.cfg` dosyasına "doğrudan dokunma kapalı" yazıp sonraki kabuk testlerini (`counter_design_visual`, `ingredient_input_visual`) sessizce bozdu (tam takımda 2 test kaldı; ikili arama + tanı betiğiyle bulundu) | oyun hatası **değil**, test ortamı kirlenmesi | kaos testi kendi ayar dosyasını kullanır; `tests/hepsi.sh` her koşuda dosyayı siler |
+
+**Yeni testler / araçlar**
+
+- `tests/soak.gd`: 6 kişilik × 250 gün (en ucuz alım + dikkatli, şubeye biriktir + savurgan, rastgele alım + elle borç, şehir gezgini (Demirkent dahil), düşük / yüksek beceri); gerçek gün sonu, alım, şube, şehir, icra, hikâye kartları, **3 günde bir kayıt-yükleme gidiş-dönüşü**; her gün para / borç / gün / şube / şehir / icra değişmezlikleri, hikâye ve bahis geçmişi sınırı, kayıt boyutu (~2,5 KB), bellek (250 günde +0,2 MB). Tüm kişiliklerde ihlal 0 (~30 sn).
+- `tests/kaos.gd` genişledi: `--gec 1` (gün 2-130, 0-9 şube, rastgele şehir, borç / icra / hikâye durumu), `--menu 1` (başlık, giriş, dükkân, gün sonu, kartlar, paneller: rastgele fare / **dokunma** / tuş, bilinen düğme bölgelerine yönelik tıklama, takılma ve değişmezlik denetimi). 7 tohum × 9000 kare: betik hatası 0, ihlal 0.
+- `tests/dokunma_yakala.gd` (21 denetim), `tests/ilk_dil.gd` (14), `tests/kayit_yedek.gd` (11), `tests/bildirim_kart.gd` (11). Bozma denemeleri: dokunma 10 (9 yakalandı; kaçan eşdeğer: "zaten içinde" erken dönüşü), ilk dil 5/5, kayıt yedeği 8 (7; kaçan eşdeğer: yedekte "sözlük mü" süzgeci iki kez uygulanıyor), bildirim 5/5, soak 5 (4; kaçan: yeni oyunda icra sıfırlaması, `tests/icra.gd` yakalıyor).
+- `tools/ekran_senaryo.gd`: `yeni_alim` (gün başı "YENİ" alım plakası).
+
+**Doğrulama**
+
+- Tam test seti (kontrol, mantık, 6 dilde ayrı yazı taşması, GPU): bölüm sonundaki sayı için aşağıdaki "Teslim" satırına bak.
+- Usta bot: 78 takvim günü (65 oynanan; 4 kepenk mührü, 13 gün kayıp; her şeyi harcayan "savurgan" oyuncu) + 4 kısa koşu (26 gün doğal, geç oyun, tam geliştirme, Demirkent): betik hatası 0, ihlal 0.
+- Web: tek dosyalık HTML yeniden derlendi ve Chromium'da açıldı (konsolda hata yok); sürüm **1.0.0** (Android kodu 10000).
+
+**Bilerek yapılmayanlar (karar / veri gerekir)**
+
+- Oyun sahnesinde başarım bildirimi hâlâ altta, tezgâhın alt yarısını ~3 sn örter (üstte rakip bahis paneli ve sipariş balonları var; bilinçli yer seçimi, 11. tur). İnsan oyuncu "çok örtüyor" derse süreyi kısaltmak ya da köşeye almak tek satır.
+- Çift dokunuşla iki kademe satın almaya karşı bekleme süresi eklenmedi (geri alma yok; mobilde bir kapalı testte izlenmeli).
+- İlk icra / şubeye biriktiren oyuncu / müşteri sabrı gibi **insan oyuncu ölçümü** gerektiren ayarlar [YAYIN.md](YAYIN.md) bölüm 7'de tablo halinde.
