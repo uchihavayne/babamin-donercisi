@@ -302,6 +302,12 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 	# BIRLESIK (11. tur): bildirim alttaki ipucu satirinin (y H-20, 13 px) ustunde
 	# durur; eskiden 8 px ustune binip 3 saniye boyunca ipucunu okunmaz yapiyordu
 	v_by = floor((((game.j_H - J.getv(game.j_VIEW, "bot")) - BILDIRIM_ALT) - (v_h * v_k)) + 0.5)
+	# BIRLESIK (13. tur): dukkanda alttaki yukseltme karti acikken bildirim ust ortada durur; eskiden kartin tam ustune biniyor,
+	# ilk yatirimda (Ilk Yatirim basarimi) siradaki kademenin fiyatini / etkisini 3,4 sn gizliyordu
+	if str(J.getv(game.j_G, "scene")) == "shop" and J.truth(game.j_SHOP.get("kartAcik")):
+		var v_ustY: float = (J.n(J.getv(game.j_VIEW, "top")) + 6.0) if J.gt(J.getv(game.j_VIEW, "top"), 0.0) else (J.n(J.getv(game.j_VIEW, "top")) + 31.0)
+		v_by = floor(v_ustY + 0.5)
+	game.j_BSQ["kutu"] = Rect2(v_bx, v_by, v_w, v_h)
 	J.setv(game.j_ctx, "globalAlpha", v_k)
 	J.setv(game.j_ctx, "globalAlpha", (v_k * 0.4))
 	game.f_rrect(J.add(v_bx, 2.0), J.add(v_by, 3.0), v_w, v_h, 4.0, "#000")

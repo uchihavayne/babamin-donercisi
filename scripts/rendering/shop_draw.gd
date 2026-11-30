@@ -141,6 +141,7 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 		J.method(v_rozetler, "push", [{"u": J.getv(game.j_UPG, v_i), "x": J.getv(v_yer, 0.0), "y": J.getv(v_yer, 1.0)}])
 		v_i = J.add(v_i, 1.0)
 	v_hoverU = null
+	J.setv(game.j_SHOP, "kartAcik", false)   # bu karede yukseltme karti gorunuyor mu (basarim bildirimi karti ortmesin: achievement_draw.f_drawBasarimToast)
 	v_hazir = 0.0
 	v_r = 0.0
 	while J.lt(v_r, J.getv(v_rozetler, "length")):
@@ -176,6 +177,8 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 		v_kx = floor(((float(game.j_W) / float(2.0)) - (float(v_kw) / float(2.0))) + 0.5)
 		v_ky = (((v_ubR - v_kh) - 6.0) if J.truth(v_barAltR) else (((game.j_H - J.getv(game.j_VIEW, "bot")) - v_kh) - 8.0))
 		v_kart = {"x": v_kx, "y": v_ky, "w": v_kw, "h": v_kh, "u": v_kartU, "lvl": v_kl, "fiyat": v_kf, "tam": v_kTam, "kilit": v_kKilit, "alinir": v_kAlinir}
+		J.setv(game.j_SHOP, "kartAcik", true)
+		J.setv(game.j_SHOP, "kartKutu", Rect2(v_kx, v_ky, v_kw, v_kh))
 		J.setv(game.j_ctx, "globalAlpha", 0.42)
 		game.f_rrect(J.add(v_kx, 2.0), J.add(v_ky, 3.0), v_kw, v_kh, 4.0, "#000")
 		J.setv(game.j_ctx, "globalAlpha", 1.0)
