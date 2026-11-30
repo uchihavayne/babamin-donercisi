@@ -69,6 +69,16 @@ func f_T(p_s: Variant = null) -> Variant:
 	return (v_s if J.eq(v_v, null) else v_v)
 	return null
 
+# Aygit dili (BIRLESIK 13. tur, yayin oncesi): yerel (masaustu / mobil) derlemede kayitli dil secimi yoksa ilk acilis aygitin dilini
+# izler (tr en de fr es pt; desteklenmeyen dil: Ingilizce). Testler ortama bagli kalmasin diye --test'te kapali; sistem_dili_deneme
+# bos degilse OS yerine o kullanilir (tests/ilk_dil.gd).
+var sistem_dili_deneme := ""
+
+func f_sistemDili() -> String:
+	if sistem_dili_deneme != "": return sistem_dili_deneme.to_lower()
+	if "--test" in OS.get_cmdline_user_args(): return ""
+	return OS.get_locale_language().to_lower()
+
 # i18n.js:5009
 func f_loadLang() -> Variant:
 	var v_v: Variant = null
@@ -80,6 +90,9 @@ func f_loadLang() -> Variant:
 		# tarayicida ilk acilis (kayitli secim yok): ?dil=xx ya da tarayici dili; kayitli secim her zaman onceliklidir
 		var v_web: String = WebOrtam.dil()
 		if v_web != "" and J.truth(game.localization.f_dilVar(v_web)): game.j_LANG = v_web
+	else:
+		var v_sis: String = game.localization.f_sistemDili()
+		if v_sis != "" and J.truth(game.localization.f_dilVar(v_sis)): game.j_LANG = v_sis
 	return null
 
 # i18n.js:5016
