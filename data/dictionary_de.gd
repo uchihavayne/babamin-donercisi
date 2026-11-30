@@ -1195,7 +1195,7 @@ const VALUE = {
 	"Çifte Sade": "Doppelt Pur",
 	"Gece Menüsü": "Nacht-Menü",
 	"Acıyı seven bir daha gelir. Sosu esirgeme. — Baba": "Wer Schärfe liebt, kommt wieder. Spar nicht an der Soße. — Papa",
-	"Annenin sosu. Dükkânı bununla kurdum. — Baba": "Mamas Soße. Damit habe ich den Laden aufgebaut. — Papa",
+	"Annenin tarifi. Dükkânı bununla kurdum; sarımsağı esirgeme. — Baba": "Mamas Rezept. Damit habe ich den Laden aufgebaut; spar nicht am Knoblauch. — Papa",
 	"Turşu sevmeyeni kırma, tarifi aklında tut. — Baba": "Verärgere keine Gurkenhasser, merk dir das Rezept. — Papa",
 	"Acı ile yoğurt kavga eder; yoğurdu çıkar. — Baba": "Schärfe und Joghurt streiten sich; lass den Joghurt weg. — Papa",
 	"Hafif yiyene patatessiz, sarımsaklı dürüm. — Baba": "Für Leichtesser: Knoblauch-Dürüm ohne Pommes. — Papa",

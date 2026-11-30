@@ -17,7 +17,7 @@ extends RefCounted
 const VALUE = [
 	{"id": "acili", "ad": "Baba'nın Acılısı", "mesaj": "Acıyı seven bir daha gelir. Sosu esirgeme. — Baba",
 		"gun": 3, "sos": "hot", "yok": [], "ek": [], "carpan": 1.6, "menu": 0.0, "gerek": ["sauce"]},
-	{"id": "sarimsakli", "ad": "Annenin Sarımsaklısı", "mesaj": "Annenin sosu. Dükkânı bununla kurdum. — Baba",
+	{"id": "sarimsakli", "ad": "Annenin Sarımsaklısı", "mesaj": "Annenin tarifi. Dükkânı bununla kurdum; sarımsağı esirgeme. — Baba",
 		"gun": 8, "sos": "garlic", "yok": [], "ek": [], "carpan": 1.6, "menu": 0.0, "gerek": ["sauce"]},
 	{"id": "tursusuz", "ad": "Turşusuz Sade", "mesaj": "Turşu sevmeyeni kırma, tarifi aklında tut. — Baba",
 		"gun": 14, "sos": null, "yok": ["pickle"], "ek": [], "carpan": 1.7, "menu": 0.0, "gerek": ["secim"]},

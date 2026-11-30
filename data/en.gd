@@ -1091,7 +1091,7 @@ const VALUE = {
 	"Çifte Sade": "Double Plain",
 	"Gece Menüsü": "Night Menu",
 	"Acıyı seven bir daha gelir. Sosu esirgeme. — Baba": "Whoever loves heat comes back. Don't spare the sauce. — Dad",
-	"Annenin sosu. Dükkânı bununla kurdum. — Baba": "Your mother's sauce. I built this shop on it. — Dad",
+	"Annenin tarifi. Dükkânı bununla kurdum; sarımsağı esirgeme. — Baba": "Your mother's recipe. I built this shop on it; don't spare the garlic. — Dad",
 	"Turşu sevmeyeni kırma, tarifi aklında tut. — Baba": "Don't upset those who hate pickles; remember this one. — Dad",
 	"Acı ile yoğurt kavga eder; yoğurdu çıkar. — Baba": "Heat and yogurt fight; leave the yogurt out. — Dad",
 	"Hafif yiyene patatessiz, sarımsaklı dürüm. — Baba": "For light eaters: garlic wrap, no fries. — Dad",

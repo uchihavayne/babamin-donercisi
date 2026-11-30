@@ -339,6 +339,7 @@ func calis() -> void:
 			kur(float(arg("--gun", "30")), false, -1, 2)
 			G.stat.wraps = 21.0; G.stat.earned = 1840.0; G.stat.tips = 212.0; G.money = 1840.0
 			g.session_system.f_endDay()
+			g.hikaye_system.f_durum().sira = []   # hikaye kartlari (icra zarfi vb.) tarif kartinin onune gecmesin
 			var yd: Dictionary = g.tarif_system.f_durum()
 			if arg("--sayfa") != "":
 				var yid: String = str(g.j_TARIF[int(arg("--sayfa")) - 1].id)

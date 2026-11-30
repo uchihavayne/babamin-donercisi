@@ -161,6 +161,9 @@ func veri_testi() -> void:
 			"Fiyat: $", "Servis: ", "USTA", "BABA'NIN TARİFİ!", "USTA SEVİYESİ!", "MENÜ BONUSU +$", "TAMAM", "KAPAT"]:
 		for dil in ["en", "de", "fr", "es", "pt"]:
 			check(game.j_SOZLUK[dil].has(anahtar), "%s: arayuz metni cevrilmis: %s" % [dil, anahtar])
+	# kullanici geri bildirimi (14. tur): Sos Standi sarimsakli sosu ZATEN verir; "Annenin sosu" notu sosu sonradan "acilan / bulunan" bir sey
+	# gibi sunuyordu. Sayfa sosu degil DURUMU (adiyla istenen, fazla oden siparis) anlatir: not tarif der, sos kesfi anlatmaz.
+	check(not str(game.j_TARIF[1].mesaj).contains("sosu") and str(game.j_TARIF[1].mesaj).contains("tarifi"), "sarimsakli sayfa notu sosu yeni bir kesif gibi sunmaz, tarifi anlatir")
 	# kart / panel genislikleri: en uzun not alti dilde de 3 satira sigar (yeni sayfa karti en dar: 236 px)
 	for dil in DILLER:
 		game.localization.f_setLang(dil)
