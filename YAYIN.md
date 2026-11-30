@@ -38,6 +38,14 @@ Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Template
 - [ ] Oyun adı: uygulama adı şu an `config/name` = "My Father's Kebab Shop"; Türkiye mağazasında "Babamın Dönercisi" olarak göstermek istersen mağaza girişinde yerelleştir (iOS / Play destekler)
 - [ ] Marka: "Döner" / "Kebab" adı, marka tescili çakışması kontrolü
 
+## 4b. Simge ve mağaza görselleri
+
+- `assets/icon.png` **192×192** (piksel-art; Godot'un Android ana simgesi için yeterli).
+- Mağaza simgeleri: `art/magaza/ikon_512_buyutulmus.png` (Google Play 512×512) ve `ikon_1024_buyutulmus.png` (App Store 1024×1024, alfa yok). Bunlar 192'den **Lanczos ile büyütülmüş geçici** sürümlerdir (piksel görünümü korunuyor, kenarlar biraz yumuşak). En iyisi `blender/models/ikon_hd.py` ile Blender'da 1024'te yeniden render etmek (bu ortamda Blender yok). iOS dışa aktarmasında `icons/app_store_1024x1024` seçeneğine 1024'lüğü ver.
+- Ekran görüntüleri: `tools/ekran_senaryo.gd` (6 dil, `--boyut 1200x540 --touch-preview` telefon gibi; senaryo listesi dosyanın başında). Google Play: en az 2 görüntü, yatay 16:9; App Store: cihaz boyuna göre yeniden boyutlandır.
+- **Windows exe simgesi / ürün adı:** Windows profilinde `application/icon`, ürün adı, sürüm alanları boş; Godot'un `rcedit` ayarı (Editor Settings → Export → Windows) yapılmadan exe Godot simgesiyle çıkar. `rcedit`'i kur, profilde `application/modify_resources=true` + `application/icon` (`.ico`) + ürün / şirket adını doldur. Steam için `binary_format/embed_pck` (tek dosya) tercih meselesi (şu an `.exe` + `.pck`).
+- Google Play "özellik grafiği" 1024×500 ve Steam kapsülleri (header 460×215, küçük 231×87, ana 616×353, dikey 374×448): tasarım işi (logo: `assets/remake/logo/`).
+
 ## 5. Mağaza metni (taslak, düzenle)
 
 **Kısa (80 karakter):**

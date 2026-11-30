@@ -19,7 +19,7 @@ Güncellemeleri almak için klasörde `git pull`.
 
 **Kontroller:** fare / dokunmatik yeterli. Klavye: R döner kes · WASD/oklar nesne seç · Boşluk/Enter kullan · Tab/Q hazırlama tahtası değiştir · E al/geri bırak · P mola · M ses · F2 yeni/eski çizim (yalnız geliştirme sürümünde) · T geliştirici paneli (editörden çalışırken).
 
-**Kaybolduysan önce:** [REHBER.md](REHBER.md) (ne nerede, nasıl test edilir, yayın listesi).
+**Kaybolduysan önce:** [REHBER.md](REHBER.md) (ne nerede, nasıl test edilir, yayın listesi). **Yayına çıkarken:** [YAYIN.md](YAYIN.md) (senin yapacakların, mağaza metni, gerçek cihaz listesi) ve [GIZLILIK.md](GIZLILIK.md).
 
 **Yeni (12. tur): Baba'nın Defteri** — 8 kayıp tarif sayfası gün sonlarında bulunur; müşteriler tarifleri adıyla ister (altın yıldız), kusursuz yapınca prim ve usta seviyesi verir. Ayrıntı: [BIRLESIK.md](BIRLESIK.md).
 
