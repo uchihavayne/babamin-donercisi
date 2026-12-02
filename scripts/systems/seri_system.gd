@@ -96,6 +96,10 @@ func f_teslimSonu(c: Variant, temiz: bool, prim: float) -> void:
 	if S is Dictionary and seri > J.n(S.get("enSeri", 0.0)): S["enSeri"] = seri
 	if seri > J.n(st.get("seriEn", 0.0)): st["seriEn"] = seri
 	st["seriPopT"] = _simdi()
+	if seri == float(GOSTER) and S is Dictionary and not J.truth(S.get("seriGordu")) and J.n(game.j_G.get("day", 1.0)) >= 2.0:
+		S["seriGordu"] = 1.0   # plaka ilk kez gorunuyor: bir kez ne oldugunu soyle (ogretici gunu degil)
+		game.session_system.f_say("Üst üste kusursuz servis = SERİ: prim kazandırır, bozulursa sıfırlanır")
+		J.setv(game.j_G, "hintT", 3.4)
 	if prim > 0.0:
 		st["seriPrim"] = J.n(st.get("seriPrim", 0.0)) + prim
 		game.effects.f_ftext(str(game.localization.f_T("SERİ")) + " x" + str(int(seri)) + " +$" + str(game.math_utils.f_fmtMoney(prim)), J.getv(c, "x"), J.n(J.getv(c, "y")) - 60.0, J.getv(game.j_P, "au1"), {"life": 1.5})

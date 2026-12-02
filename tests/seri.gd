@@ -93,6 +93,25 @@ func run() -> void:
 	check(float(st.seri) == 12.0 and float(st.musteri) == 12.0 and float(st.seriEn) == 12.0, "chain 12, 12 customers, best 12 (%s/%s/%s)" % [st.seri, st.musteri, st.seriEn])
 	check(is_equal_approx(float(st.seriPrim), toplam_prim), "seriPrim totals the premiums paid (%s vs %s)" % [st.seriPrim, toplam_prim])
 	check(float(game.j_G.stats.enSeri) >= 12.0, "lifetime best chain follows")
+	# ---- 2b) ilk seri ipucu: plaka ilk gorundugunde (zincir 2) bir kez; ogretici gununde yok
+	fresh()
+	game.j_G.stats.erase("seriGordu"); game.j_G.hint = ""
+	servis(true)
+	check(str(game.j_G.hint) == "", "no streak hint after the first serve")
+	servis(true)
+	check(str(game.j_G.hint).begins_with("Üst üste kusursuz servis = SERİ") and float(game.j_G.stats.seriGordu) == 1.0, "the plate's first appearance (chain 2) explains the streak once")
+	game.j_G.hint = ""
+	servis(true)
+	check(str(game.j_G.hint) == "", "the streak hint is not repeated")
+	servis(false)   # zincir kopar, sonra yine 2'ye ulasinca ipucu tekrarlanmaz
+	game.j_G.hint = ""
+	servis(true); servis(true)
+	check(float(game.j_G.stat.seri) == 2.0 and str(game.j_G.hint) == "", "reaching chain 2 again after a break does not repeat the hint")
+	fresh()
+	game.j_G.day = 1.0
+	game.j_G.stats.erase("seriGordu"); game.j_G.hint = ""
+	servis(true); servis(true)
+	check(str(game.j_G.hint) == "" and not game.j_G.stats.has("seriGordu"), "no streak hint on the tutorial day")
 	# ---- 3) kilometre taslari: 5 / 10 yazisi + yildiz patlamasi
 	fresh()
 	var ps0: int = game.j_PS.size()

@@ -165,6 +165,7 @@ func f_drawHUD(p_t: Variant = null) -> Variant:
 	# 15. tur: seri gostergesi (para plakasinin altinda; sag kenar mola dugmesinin sag kenari = HUD kenar boslugu, boylece uzun
 	# etiketli diller (PT "SEQUENCIA") ortadaki rakip bahis paneline (x 125..355) binmez; systems/seri_system.gd)
 	game.seri_draw.f_ciz(v_t, v_Wr - 4.0)
+	game.elestirmen_draw.f_hud(v_t, v_Wr - 4.0)   # 16. tur: elestirmen yorumu (kalan gun bahsis +%25 / -%25)
 	if J.eq(J.getv(game.j_G, "weather"), "rain"):
 		var hy0 := f_havaYer()
 		v_wx = hy0.x

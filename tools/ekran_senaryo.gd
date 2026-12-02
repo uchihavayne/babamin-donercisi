@@ -24,6 +24,8 @@
 #   icra_tamam / icra_ihtar / icra_muhur (sabah kapida icra memuru karti; --bekle N kare), icra_uyari (dukkan cubugu: --gun N, --kasa $), icra_hud (oyun ici etiket: --gun N, --kasa $),
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
+#   elestirmen / elestirmen_yorum (elestirmen balonu; HUD yorum plakasi: --yorum 0.25|-0.25, --n seri)
+#   tanisma (ozel karakter ilk gelis repligi: --kalip kuzeyli|kimyager|cirak|kralice|bilge, --bekle kare)
 #   gun_notu (gun sonu karti damgasi: --kacan N, --musteri N, --seri N, --ceza $, --kare N, --acele_var N, --acele_ok N)
 #   acele / acele_gelis (acele musteri balonu: --sabir 0.8; gelis kareleri: --mesafe px, --say N, --adim N)
 #   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
@@ -509,6 +511,28 @@ func calis() -> void:
 			else:
 				await adim(int(arg("--bekle", "40")))
 				await kaydet()
+		"elestirmen", "elestirmen_yorum":
+			# elestirmen musteri: mor cerceveli balon + yildiz rozeti; elestirmen_yorum: HUD'da YORUM +%25 / -%25 plakasi (--yorum 0.25|-0.25) + seri plakasi
+			kur(float(arg("--gun", "25")), true)
+			doldur(3)
+			var el: Dictionary = G.customers[1]
+			g.elestirmen_system.f_yap(el)
+			el.patMax = 9999.0
+			el.patience = float(arg("--sabir", "0.8"))
+			if ad == "elestirmen_yorum":
+				G.stat.yorum = float(arg("--yorum", "0.25")); G.stat.seri = float(int(arg("--n", "6"))); G.stat.musteri = G.stat.seri
+			await adim(int(arg("--bekle", "40")))
+			await kaydet()
+		"tanisma":
+			# ozel karakter ilk kez tezgahta: replik ipucu (--kalip kuzeyli|kimyager|cirak|kralice|bilge, --bekle kare)
+			kur(float(arg("--gun", "25")), true)
+			doldur(2)
+			G.stats.erase("tanisilan")
+			var tc: Dictionary = G.customers[1]
+			tc.look = tc.look.duplicate(); tc.look.kalip = arg("--kalip", "kuzeyli")
+			tc.state = "walkin"; tc.x = tc.tx + 30.0
+			await adim(int(arg("--bekle", "150")))
+			await kaydet()
 		"seri_kutla":
 			# kilometre tasi: seri N-1 iken kusursuz teslim -> N (5 = ISINIYOR!, 10 = ALEV ALDI!); kare serisi
 			kur(float(arg("--gun", "25")), true)

@@ -84,6 +84,7 @@ func f_drawOrderBubble(customer: Variant = null, time: Variant = null) -> Varian
 		game.f_fr(customer.x-2, r.end.y, 5, 2, border)
 		game.f_fr(customer.x-1, r.end.y+2, 3, 2, border)
 	if customer.get("acele", false): game.acele_draw.f_balon(r, float(time))   # 15. tur: turuncu nabiz cercevesi + "!" rozeti
+	elif customer.get("elestirmen", false): game.elestirmen_draw.f_balon(r, float(time))   # 16. tur: mor cerceve + yildiz rozeti
 	var n_items: int = customer.items.size()
 	for i in n_items:
 		var satir: int = i / SIP_SUTUN

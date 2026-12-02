@@ -41,13 +41,13 @@ func f_uygun(c: Variant) -> bool:
 	var st: Variant = _st()
 	if not (G is Dictionary) or not (st is Dictionary) or not (c is Dictionary): return false
 	if J.n(G.get("day", 0.0)) < float(ILK_GUN): return false
-	if J.truth(c.get("homeless")) or J.truth(c.get("acele")): return false
+	if J.truth(c.get("homeless")) or J.truth(c.get("acele")) or J.truth(c.get("elestirmen")): return false
 	if str(c.get("state")) == "sira": return false
 	if J.truth(game.progression_system.f_fermanSehri(G)): return false
 	if J.truth(G.get("kesinti")) or J.truth(game.leader_system.f_liderBekliyor()): return false
 	if J.n(G.get("timeLeft", 0.0)) < SON_SN: return false
 	if J.n(st.get("aceleVar", 0.0)) >= float(GUN_MAX): return false
-	if f_aktif(): return false
+	if f_aktif() or game.elestirmen_system.f_aktif(): return false
 	var items: Variant = c.get("items")
 	if not (items is Array) or items.is_empty(): return false
 	# rush sadece durum / icecek / patates / tatli: iskender ve adiyla istenen tarif siparisi acele edilmez

@@ -76,6 +76,7 @@ func kapidan_gir(c: Dictionary) -> void:
 	c.tx = ks.x; c.y = ks.y; c.state = "walkin"; c.mood = "wait"
 	c.x = J.add(game.j_W, 24.0)
 	game.acele_system.f_dene(c, false)   # 15. tur: siradan giren musteri de acele olabilir (kalabalikta da acele gelsin)
+	game.elestirmen_system.f_dene(c, false)
 	J.method(game.j_SFX, "door", [])
 	if J.truth(c.get("homeless")): evsiz_geldi(c)
 
@@ -187,6 +188,7 @@ func f_spawnCustomer() -> Variant:
 		v_c.x = kapi_x() + 8.0; v_c.sy = yol_y()
 		v_c.siraMax = SIRA_SURE * J.n(J.method(game.j_TUN, "patience", [game.j_G]))
 	game.acele_system.f_dene(v_c, kapida)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
+	game.elestirmen_system.f_dene(v_c, kapida)   # 16. tur: bazen elestirmen (systems/customers/elestirmen_system.gd; acele ile ayni anda olmaz)
 	J.method(J.getv(game.j_G, "customers"), "push", [v_c])
 	# ac misafir sirada beklerse duyuru iceri girince (kapidan_gir)
 	if J.truth(v_homeless) and not kapida: evsiz_geldi(v_c)
@@ -226,6 +228,8 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 							J.setv(v_c, "line", v_sr)
 							J.setv(v_c, "lineT", 3.0)
 				game.acele_system.f_geldi(v_c)
+				game.elestirmen_system.f_geldi(v_c)
+				game.tanisma_system.f_geldi(v_c)
 		else:
 			if J.eq(J.getv(v_c, "state"), "wait"):
 				J.setv(v_c, "bubble", min(1.0, J.add(J.getv(v_c, "bubble"), (v_dt * 5.0))))
@@ -250,6 +254,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 						J.setv(J.getv(game.j_G, "stat"), "lost", J.add(J.getv(J.getv(game.j_G, "stat"), "lost"), 1.0))
 						game.seri_system.f_boz(v_c)
 						game.acele_system.f_kacti(v_c)
+						game.elestirmen_system.f_kacti(v_c)
 						J.method(game.j_SFX, "angry", [])
 						game.effects.f_shake(2.5)
 			else:
@@ -491,7 +496,11 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 		var v_ao: float = game.acele_system.f_odul(v_c, J.n(v_val))
 		v_val = J.n(v_val) + v_ao
 		game.acele_system.f_odulVerildi(v_c, v_ao)
+	# 16. tur: elestirmen odulu (systems/customers/elestirmen_system.gd): kusursuz teslimde satis degerinin +%150'si; bahsis bunun uzerinden
+	var v_eo: float = game.elestirmen_system.f_odul(v_c, J.n(v_val))
+	v_val = J.n(v_val) + v_eo
 	v_tip = floor(((((v_val * 0.22) * game.math_utils.f_clamp(J.getv(v_c, "patience"), 0.0, 1.0)) * J.method(game.j_TUN, "havaBahsis", [game.j_G])) * (1.55 if J.truth(J.getv(v_c, "mac")) else 1.0)) + 0.5)
+	v_tip = game.elestirmen_system.f_bahsis(J.n(v_tip))   # kalan gunun yorum etkisi (+%25 / -%25)
 	# 15. tur: seri primi (systems/seri_system.gd) bahsisten SONRA eklenir; temiz teslimde zincir bu musteriyle uzar
 	var v_sp: float = 0.0
 	if not J.truth(J.getv(v_c, "mad")):
@@ -505,6 +514,7 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 	J.setv(J.getv(game.j_G, "stat"), "earned", J.add(J.getv(J.getv(game.j_G, "stat"), "earned"), J.add(v_val, v_tip)))
 	J.setv(J.getv(game.j_G, "stat"), "tips", J.add(J.getv(J.getv(game.j_G, "stat"), "tips"), v_tip))
 	game.seri_system.f_teslimSonu(v_c, not J.truth(J.getv(v_c, "mad")), v_sp)
+	game.elestirmen_system.f_yorumVer(v_c, v_eo)
 	if J.gt(v_tip, (J.getv(J.getv(game.j_G, "stats"), "enBahsis") if J.truth(J.getv(J.getv(game.j_G, "stats"), "enBahsis")) else 0.0)):
 		J.setv(J.getv(game.j_G, "stats"), "enBahsis", v_tip)
 	if (J.truth(J.getv(v_c, "items")) and J.ge(J.getv(J.getv(v_c, "items"), "length"), 4.0)):

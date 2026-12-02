@@ -475,3 +475,18 @@ func _closure_240(_args: Array, _captures: Dictionary = {}) -> Variant:
 	v_S = J.arg(_args, 0)
 	return (J.getv(v_S, "acele") if J.truth(J.getv(v_S, "acele")) else 0.0)
 	return null
+
+# 16. tur: tanisilan ozel karakter sayisi (kalici stats.tanisilan; systems/customers/tanisma_system.gd)
+func _closure_241(_args: Array, _captures: Dictionary = {}) -> Variant:
+	var v_S: Variant = null
+	v_S = J.arg(_args, 0)
+	var v_t: Variant = J.getv(v_S, "tanisilan")
+	return float(v_t.size()) if v_t is Dictionary else 0.0
+
+# 16. tur: eleştirmenden alınan iyi yorum sayısı (kalıcı stats.elestirmenIyi; systems/customers/elestirmen_system.gd)
+func _closure_242(_args: Array, _captures: Dictionary = {}) -> Variant:
+	var v_S: Variant = null
+	v_S = J.arg(_args, 0)
+	return (J.getv(v_S, "elestirmenIyi") if J.truth(J.getv(v_S, "elestirmenIyi")) else 0.0)
+	return null
+
