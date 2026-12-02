@@ -363,7 +363,7 @@ func gun_oyna() -> Dictionary:
 		"tarif": {"bulunan": game.tarif_system.f_bulunanSayi(), "gelen": int(gun_say.get("tarif_gelen", 0)), "servis_toplam": tarif_servis},
 		"bahis_sonuc": ({"tip": str(bs.tip), "hedef": bs.hedef, "deger": bs.deger, "kazandi": bool(bs.kazandi)} if bs is Dictionary else null),
 		"durum": int(s.get("wraps", 0)), "iskender": int(s.get("isk", 0)), "icecek": int(s.get("drinks", 0)),
-		"kazanc": int(s.get("earned", 0)), "bahsis": int(s.get("tips", 0)), "seri_en": int(s.get("seriEn", 0)), "seri_prim": int(s.get("seriPrim", 0)), "musteri": int(s.get("musteri", 0)), "not": game.seri_system.f_gunNotu(s), "taksit": int(s.get("debtPaid", 0)), "ceza": int(s.get("fine", 0)),
+		"kazanc": int(s.get("earned", 0)), "bahsis": int(s.get("tips", 0)), "seri_en": int(s.get("seriEn", 0)), "seri_prim": int(s.get("seriPrim", 0)), "musteri": int(s.get("musteri", 0)), "not": game.seri_system.f_gunNotu(s), "acele_var": int(s.get("aceleVar", 0)), "acele_ok": int(s.get("aceleOk", 0)), "acele_kacan": int(s.get("aceleKacan", 0)), "acele_kazanc": int(s.get("aceleKazanc", 0)), "taksit": int(s.get("debtPaid", 0)), "ceza": int(s.get("fine", 0)),
 		"ort_servis_sn": snappedf(ort, 0.1), "eylem": int(gun_say.get("eylem", 0)),
 		"bos_%": snappedf(100.0 * float(gun_say.get("bos_kare", 0)) / maxf(1.0, float(kare)), 0.1),
 		"hazirlik_karar": int(gun_say.get("hazirlik", 0)), "gelme_denemesi": int(gun_say.get("deneme", 0)),

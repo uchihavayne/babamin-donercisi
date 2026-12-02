@@ -1322,4 +1322,12 @@ const VALUE = {
 	"DURDURULAMAZ!": "¡IMPARABLE!",
 	"EFSANE!": "¡LEGENDARIO!",
 	"en uzun seri ": "mejor racha ",
+	"ACELE": "PRISA",
+	"ACELE!": "¡PRISA!",
+	"ACELE KAÇTI!": "¡PRISA PERDIDA!",
+	"Acele müşteri! Yarı süre dolmadan servis et: çift ödeme": "¡Cliente con prisa! Sírvelo antes de la mitad del tiempo: pago doble",
+	"Yetiştirdim": "A tiempo",
+	"5 acele müşteriyi servis et.": "Sirve a 5 clientes con prisa.",
+	"Sürat Ustası": "Rey de la prisa",
+	"30 acele müşteriyi servis et.": "Sirve a 30 clientes con prisa.",
 }

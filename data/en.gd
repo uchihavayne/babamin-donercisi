@@ -1218,4 +1218,12 @@ const VALUE = {
 	"DURDURULAMAZ!": "UNSTOPPABLE!",
 	"EFSANE!": "LEGENDARY!",
 	"en uzun seri ": "best streak ",
+	"ACELE": "RUSH",
+	"ACELE!": "RUSH!",
+	"ACELE KAÇTI!": "RUSH MISSED!",
+	"Acele müşteri! Yarı süre dolmadan servis et: çift ödeme": "Rush customer! Serve before half the time is up: double pay",
+	"Yetiştirdim": "Just in Time",
+	"5 acele müşteriyi servis et.": "Serve 5 rush customers.",
+	"Sürat Ustası": "Speed Demon",
+	"30 acele müşteriyi servis et.": "Serve 30 rush customers.",
 }

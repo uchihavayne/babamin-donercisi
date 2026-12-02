@@ -24,7 +24,8 @@
 #   icra_tamam / icra_ihtar / icra_muhur (sabah kapida icra memuru karti; --bekle N kare), icra_uyari (dukkan cubugu: --gun N, --kasa $), icra_hud (oyun ici etiket: --gun N, --kasa $),
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
-#   gun_notu (gun sonu karti damgasi: --kacan N, --musteri N, --seri N, --ceza $, --kare N)
+#   gun_notu (gun sonu karti damgasi: --kacan N, --musteri N, --seri N, --ceza $, --kare N, --acele_var N, --acele_ok N)
+#   acele / acele_gelis (acele musteri balonu: --sabir 0.8; gelis kareleri: --mesafe px, --say N, --adim N)
 #   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
 #   hikaye (gun sonu hikaye karti: --yazi KIMLIK), epilog_demirkent (kapanis hikayesinin Demirkent sahnesi: --varyant uyum|sifa|direnis, --eksik 1)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
@@ -483,12 +484,31 @@ func calis() -> void:
 			G.stat.wraps = 21.0; G.stat.isk = 4.0; G.stat.drinks = 9.0; G.stat.boxes = 6.0; G.stat.sweets = 3.0
 			G.stat.lost = float(arg("--kacan", "0")); G.stat.musteri = float(arg("--musteri", "34")); G.stat.seriEn = float(arg("--seri", "14"))
 			G.stat.fine = float(arg("--ceza", "0")); G.stat.earned = 1840.0; G.stat.tips = 212.0; G.stat.seriPrim = 61.0
+			G.stat.aceleVar = float(arg("--acele_var", "0")); G.stat.aceleOk = float(arg("--acele_ok", "0"))
 			G.money = 1840.0
 			g.session_system.f_endDay()
 			g.hikaye_system.f_durum().sira = []
 			g.tarif_system.f_durum().yeni = []
 			await adim(int(arg("--kare", "150")))
 			await kaydet()
+		"acele", "acele_gelis":
+			# acele musteri: siparis balonunda turuncu cerceve + "!" rozeti + yarim isaretli cubuk (--sabir kalan sabir, 0.8); acele_gelis: tezgaha ulasma
+			# kareleri (zil sesi + "ACELE!" yazisi; --mesafe px, --say N goruntu, --adim N kare)
+			kur(float(arg("--gun", "25")), true)
+			doldur(3)
+			var ac: Dictionary = G.customers[1]
+			g.acele_system.f_yap(ac)
+			ac.patMax = 9999.0
+			ac.patience = float(arg("--sabir", "0.8"))
+			if ad == "acele_gelis":
+				ac.state = "walkin"; ac.x = ac.tx + float(arg("--mesafe", "60")); ac.bubble = 0.0
+				g.j_FT.clear()
+				for i in int(arg("--say", "8")):
+					await adim(int(arg("--adim", "14")))
+					await kaydet("_%02d" % i)
+			else:
+				await adim(int(arg("--bekle", "40")))
+				await kaydet()
 		"seri_kutla":
 			# kilometre tasi: seri N-1 iken kusursuz teslim -> N (5 = ISINIYOR!, 10 = ALEV ALDI!); kare serisi
 			kur(float(arg("--gun", "25")), true)

@@ -1322,4 +1322,12 @@ const VALUE = {
 	"DURDURULAMAZ!": "UNAUFHALTSAM!",
 	"EFSANE!": "LEGENDÄR!",
 	"en uzun seri ": "beste Serie ",
+	"ACELE": "EILIG",
+	"ACELE!": "EILIG!",
+	"ACELE KAÇTI!": "EILIG VERPASST!",
+	"Acele müşteri! Yarı süre dolmadan servis et: çift ödeme": "Eiliger Kunde! Vor der halben Zeit bedienen: doppelter Lohn",
+	"Yetiştirdim": "Rechtzeitig",
+	"5 acele müşteriyi servis et.": "Bediene 5 eilige Kunden.",
+	"Sürat Ustası": "Tempo-Meister",
+	"30 acele müşteriyi servis et.": "Bediene 30 eilige Kunden.",
 }

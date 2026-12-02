@@ -67,6 +67,7 @@ func f_drawDayEnd(p_t: Variant = null) -> Variant:
 		if J.n(game.f_textW(v_sl)) + J.n(game.f_textW(v_sr)) + 8.0 <= 184.0:
 			game.text_draw.f_txt(v_sl, (float(game.j_W) / float(2.0)) - 92.0, J.add(v_ly, 14.0), J.getv(game.j_P, "ui3"))
 	game.seri_draw.f_gunNotu((float(game.j_W) / float(2.0)) + 82.0, v_y - 11.0, v_t, J.getv(game.j_G, "sceneT"))
+	game.acele_draw.f_gunSonu((float(game.j_W) / float(2.0)) - 104.0, v_y - 11.0, J.getv(game.j_G, "sceneT"), str(game.localization.f_T("GÜN ")) + str(int(J.n(J.getv(game.j_G, "day")))) + str(game.localization.f_T(" BİTTİ")))
 	v_dy2 = 0.0
 	if (J.gt(J.n(v_st.get("branchBrut", 0.0)), 0.0) and J.gt(J.getv(game.j_G, "sceneT"), 1.65)):
 		var v_sg: Variant = game.text_draw.f_txt(J.add((J.getv(game.j_G, "branch") if J.truth(J.getv(game.j_G, "branch")) else 0.0), game.localization.f_T(" ŞUBE GELİRİ")), ((float(game.j_W) / float(2.0)) - 92.0), J.add(v_ly, 26.0), J.getv(game.j_P, "au2"))

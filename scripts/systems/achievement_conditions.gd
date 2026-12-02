@@ -468,3 +468,10 @@ func _closure_239(_args: Array, _captures: Dictionary = {}) -> Variant:
 	v_S = J.arg(_args, 0)
 	return (J.getv(v_S, "fed") if J.truth(J.getv(v_S, "fed")) else 0.0)
 	return null
+
+# 15. tur: acele musteri sayaci (kalici stats.acele; systems/customers/acele_system.gd)
+func _closure_240(_args: Array, _captures: Dictionary = {}) -> Variant:
+	var v_S: Variant = null
+	v_S = J.arg(_args, 0)
+	return (J.getv(v_S, "acele") if J.truth(J.getv(v_S, "acele")) else 0.0)
+	return null

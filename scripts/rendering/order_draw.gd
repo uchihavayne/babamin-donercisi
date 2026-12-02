@@ -83,6 +83,7 @@ func f_drawOrderBubble(customer: Variant = null, time: Variant = null) -> Varian
 		game.f_rrect(r.position.x+1, r.position.y+1, r.size.x-2, r.size.y-2, 2, "#fff1cf")
 		game.f_fr(customer.x-2, r.end.y, 5, 2, border)
 		game.f_fr(customer.x-1, r.end.y+2, 3, 2, border)
+	if customer.get("acele", false): game.acele_draw.f_balon(r, float(time))   # 15. tur: turuncu nabiz cercevesi + "!" rozeti
 	var n_items: int = customer.items.size()
 	for i in n_items:
 		var satir: int = i / SIP_SUTUN
@@ -107,7 +108,10 @@ func f_drawOrderBubble(customer: Variant = null, time: Variant = null) -> Varian
 		row_y += 19
 	# Patience is integrated into the order; no extra panel or text obscures it.
 	game.f_fr(r.position.x+4, r.end.y-4, r.size.x-8, 2, "#ceb58d")
-	game.f_fr(r.position.x+4, r.end.y-4, floor((r.size.x-8)*clampf(customer.patience, 0, 1)), 2, "#b33028" if customer.patience < 0.3 else "#6c8e48")
+	var acele: bool = customer.get("acele", false)
+	var bar_renk: String = game.acele_draw.f_cubukRenk(float(customer.patience)) if acele else ("#b33028" if customer.patience < 0.3 else "#6c8e48")
+	game.f_fr(r.position.x+4, r.end.y-4, floor((r.size.x-8)*clampf(customer.patience, 0, 1)), 2, bar_renk)
+	if acele: game.acele_draw.f_cubukIsaret(r.position.x+4, r.end.y-4, r.size.x-8)   # yarim isareti: oncesi hizli odul
 	# (sira numarasi rozeti kaldirildi: balonun ustunde gereksiz kalabalik)
 	if customer.get("wrongT", 0) > 0: game.icon_draw.f_drawX(customer.x, customer.y-34, "#d64932")
 	game.j_ctx.restore()

@@ -75,6 +75,7 @@ func kapidan_gir(c: Dictionary) -> void:
 	var ks: Dictionary = game.j_LAY.custSlots[int(J.n(c.slot))]
 	c.tx = ks.x; c.y = ks.y; c.state = "walkin"; c.mood = "wait"
 	c.x = J.add(game.j_W, 24.0)
+	game.acele_system.f_dene(c, false)   # 15. tur: siradan giren musteri de acele olabilir (kalabalikta da acele gelsin)
 	J.method(game.j_SFX, "door", [])
 	if J.truth(c.get("homeless")): evsiz_geldi(c)
 
@@ -185,6 +186,7 @@ func f_spawnCustomer() -> Variant:
 		# kaldirimin sagindan (kapi tarafi) siranin arkasindaki seritten gelir
 		v_c.x = kapi_x() + 8.0; v_c.sy = yol_y()
 		v_c.siraMax = SIRA_SURE * J.n(J.method(game.j_TUN, "patience", [game.j_G]))
+	game.acele_system.f_dene(v_c, kapida)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
 	J.method(J.getv(game.j_G, "customers"), "push", [v_c])
 	# ac misafir sirada beklerse duyuru iceri girince (kapidan_gir)
 	if J.truth(v_homeless) and not kapida: evsiz_geldi(v_c)
@@ -223,6 +225,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 						if J.truth(v_sr):
 							J.setv(v_c, "line", v_sr)
 							J.setv(v_c, "lineT", 3.0)
+				game.acele_system.f_geldi(v_c)
 		else:
 			if J.eq(J.getv(v_c, "state"), "wait"):
 				J.setv(v_c, "bubble", min(1.0, J.add(J.getv(v_c, "bubble"), (v_dt * 5.0))))
@@ -246,6 +249,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 						J.setv(v_c, "lineT", 2.2)
 						J.setv(J.getv(game.j_G, "stat"), "lost", J.add(J.getv(J.getv(game.j_G, "stat"), "lost"), 1.0))
 						game.seri_system.f_boz(v_c)
+						game.acele_system.f_kacti(v_c)
 						J.method(game.j_SFX, "angry", [])
 						game.effects.f_shake(2.5)
 			else:
@@ -482,6 +486,11 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 		var v_bonus: float = floor(J.n(v_val) * v_mb + 0.5)
 		v_val = J.n(v_val) + v_bonus
 		game.effects.f_ftext(str(game.localization.f_T("MENÜ BONUSU +$")) + str(game.math_utils.f_fmtMoney(v_bonus)), J.getv(v_c, "x"), (J.getv(v_c, "y") - 74.0), J.getv(game.j_P, "ok"), {"life": 1.7})
+	# 15. tur: acele musteri odulu (systems/customers/acele_system.gd): hizli servis +%100, gec +%50; bahsis bunun uzerinden
+	if J.truth(J.getv(v_c, "acele")) and not J.truth(J.getv(v_c, "mad")):
+		var v_ao: float = game.acele_system.f_odul(v_c, J.n(v_val))
+		v_val = J.n(v_val) + v_ao
+		game.acele_system.f_odulVerildi(v_c, v_ao)
 	v_tip = floor(((((v_val * 0.22) * game.math_utils.f_clamp(J.getv(v_c, "patience"), 0.0, 1.0)) * J.method(game.j_TUN, "havaBahsis", [game.j_G])) * (1.55 if J.truth(J.getv(v_c, "mac")) else 1.0)) + 0.5)
 	# 15. tur: seri primi (systems/seri_system.gd) bahsisten SONRA eklenir; temiz teslimde zincir bu musteriyle uzar
 	var v_sp: float = 0.0
