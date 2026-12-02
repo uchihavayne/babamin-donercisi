@@ -2,7 +2,7 @@
 import sys
 sys.path.insert(0, '/home/user/babamin-donercisi/art/konsept_cizim')
 from cz import *
-import arka, esya, dukkan, figur, sokak
+import arka, esya, dukkan, figur, sokak, sokak_fig as F
 
 S = Sahne(1920, 1080, temiz=True, lw=1.25, bg='#3a2f52')
 arka.gokyuzu(S)
@@ -41,10 +41,10 @@ with S.layer(box=(40, 940, 300, 120), ws=0):
     S.glow(128, 1010, 180, '#ffc060', .55, ry=34)
 
 # musteriler
-figur.teyze(S, 470, 1012, .95)
-figur.okullu(S, 645, 1026, 1.0)
-figur.cocuk(S, 1374, 1018, 1.0)
-figur.memur(S, 1548, 1030, .95)
+F.teyze(S, 478, 1012, 1.0)
+F.okullu(S, 645, 1026, .98)
+F.cocuk(S, 1378, 1018, .96)
+F.memur(S, 1552, 1030, .92)
 
 def vurgu(x, y, r=80, op=.38, ry=None):
     with S.layer(box=(x - r, y - (ry or r), 2 * r, 2 * (ry or r)), ws=0):
@@ -55,14 +55,14 @@ vurgu(1330, 900, 50, .32, 100)
 vurgu(1500, 880, 70, .3, 150)
 
 # siparis balonlari + simgeler
-sokak.balon(S, 466, 655, 122, 92, False, 1)
-esya.durum(S, 448, 654, -12, .5)
-esya.ayran(S, 500, 676, .5)
+sokak.balon(S, 466, 625, 122, 92, False, 1)
+esya.durum(S, 448, 624, -12, .5)
+esya.ayran(S, 500, 646, .5)
 sokak.balon(S, 618, 612, 118, 90, False, 2)
 esya.patates(S, 594, 636, .6)
 esya.ayran(S, 640, 632, .5)
-sokak.balon(S, 1376, 700, 104, 80, False, 3)
-esya.baklava(S, 1376, 706, .62)
+sokak.balon(S, 1376, 672, 104, 80, False, 3)
+esya.baklava(S, 1376, 678, .62)
 sokak.balon(S, 1548, 596, 130, 98, True, 4)
 esya.durum(S, 1546, 598, -6, .72)
 
