@@ -58,6 +58,7 @@ Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devrald
 - 24 geliştirme hattı, 70 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya
 - 9 şube / şehir; her birinin kuralı (kuyruk, iddia, kusursuzluk…)
 - Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 64 başarım
+- Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), her gün sonunda S-A-B-C notu
 - Piksel sanat + HD katman, 6 dil (TR EN DE FR ES PT)
 - Dokunmatik, fare, klavye ve oyun kolu; internet gerekmez, reklam yok
 
@@ -67,6 +68,7 @@ You inherited Dad's little kebab shop and a $5 million debt. Carve the doner, ro
 - 24 upgrade lines, 70 levels: from the knife to the grill, sauces to phone orders, an apprentice to Uncle
 - 9 branches / cities, each with its own rule (queues, high stakes, flawless service…)
 - Dad's Notebook: find lost recipes, nail them, earn bonuses; 64 achievements
+- Fast arcade rhythm: serve flawlessly back to back to build a streak (flame, bonus, milestones) and get an S-A-B-C grade every day
 - Pixel art with an HD layer, 6 languages (TR EN DE FR ES PT)
 - Touch, mouse, keyboard and gamepad; no internet needed, no ads
 
@@ -91,3 +93,4 @@ Bot ve tempo modeli yön gösterir, **insan oyuncu yerine geçmez**. Kapalı tes
 | Müşteri sabrı / yoğunluk (bot hızında kimse kaçmıyor) | `progression_system.f_dayCfg`, `equipment_tuning.gd` |
 | Yükseltme fiyatları (ilk 10 gün) | `data/upg.gd` |
 | Şehir kuralları dengeli mi (İstanbul / Manila yoğun, prim yetiyor mu) | `data/sehir_kural.gd`, `city_rules.ZIYARET_PRIM` |
+| Seri primi çok mu cömert / seri göstergesi telefonda okunuyor mu | `seri_system.gd`: `TAVAN`, `ADIM`, `ESIK`; [ECONOMY.md](ECONOMY.md) "15. tur" |

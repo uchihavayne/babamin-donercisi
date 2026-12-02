@@ -609,3 +609,36 @@ Kullanıcı: "şu oyunu iyice toparla, güzel keyifli, insanların upgrade yapma
 - Oyun sahnesinde başarım bildirimi hâlâ altta, tezgâhın alt yarısını ~3 sn örter (üstte rakip bahis paneli ve sipariş balonları var; bilinçli yer seçimi, 11. tur). İnsan oyuncu "çok örtüyor" derse süreyi kısaltmak ya da köşeye almak tek satır.
 - Çift dokunuşla iki kademe satın almaya karşı bekleme süresi eklenmedi (geri alma yok; mobilde bir kapalı testte izlenmeli).
 - İlk icra / şubeye biriktiren oyuncu / müşteri sabrı gibi **insan oyuncu ölçümü** gerektiren ayarlar [YAYIN.md](YAYIN.md) bölüm 7'de tablo halinde.
+
+## On beşinci tur (2026-12-02): yemek standı oyunlarıyla karşılaştırma, arcade geri bildirimi
+
+Kullanıcı: "yemek stand yemek hazırlama oyunlarına bak karşılaştır, Shawarma Legend oyununa bak karşılaştır ve daha güzel bir şeyler yap" (ve önceki mesajda: "hızlı arcade yemek oyunları gibi güzel bir oyun olmalı"). Karşılaştırma, gerekçe ve öneriler: **[KARSILASTIRMA.md](KARSILASTIRMA.md)**. Dürüst not: Steam / App Store / itch.io sayfaları bu ortamdan doğrudan açılamadı; rakip bilgisi web araması özetlerinden ve tür bilgisinden derlendi (bizzat oynanmadı).
+
+| Bulgu (nasıl bulundu) | Etki | Düzeltme |
+| --- | --- | --- |
+| **Seri sayacı vardı ama hiçbir yerde görünmüyordu** (kod okuma: `stat.seri` yalnız 3 başarım koşulunda kullanılıyordu; ekranda, ödülde, efektte yok) | Türün çekirdek geri bildirim döngüsü (Diner Dash kalpleri, kombo sayaçları) eksik; "hızlı arcade" ritmi hissedilmiyor | `systems/seri_system.gd` + `rendering/ui/seri_draw.gd`: HUD plakası (alev + `SERİ xN` + prim % + eşik çubuğu), prim (%1 / basamak, tavan %10, bahşişe binmez), eşiklerde (5 / 10 / 20 / 35) yazı + yıldız + parıltı + ses, ≥ 3 zincir kopunca gri alev + "SERİ BOZULDU". Kural aynı: kusurlu teslim / sabrı biten müşteri zinciri sıfırlar |
+| Gün sonu kartı yalnız döküm (rakiplerde müşteri / gün başına not ya da puan var) | Skor kovalama hissi yok | Gün notu **S** (kayıpsız + cezasız + ≥ 10 müşteri) / **A** (kayıp ≤ %10) / **B** (≤ %25) / **C**, panelin sağ üst köşesinde damga; bahşiş satırının soluna "en uzun seri N". Ekonomiye etkisi yok |
+| Uzun etiketli dilde (PT "SEQUÊNCIA") plaka ortadaki rakip bahis paneline binebilirdi (ekran görüntüsü taraması) | Bahis sorusu açıkken plakanın sol ucu örtülür | Plaka sağ kenarı mola düğmesinin sağ kenarına (HUD kenar boşluğu) hizalandı; 16:9'da en uzun dil bile x ≥ 360 |
+| Bozulma / atma zaman damgaları ilk sürümde oyun durumunda (`G`) duruyordu; yeni gün başında önceki günün bozulma göstergesi sızabiliyordu (test yakaladı: "kısa zincirde bildirim yok") | Gün başında kısa süre eski "SERİ BOZULDU" | Damgalar günlük `stat` içine taşındı (gün değişince kendiliğinden silinir; kayıt sonrası saat sıfırlansa bile negatif süre "bitmiş" sayılır) |
+
+**Ekonomi (usta bot, insan hızı 0,6 sn; ayrıntı [ECONOMY.md](ECONOMY.md) "15. tur"):** erken oyun (gün 1-14, 6-10 müşteri / gün) seri primi günlük kazancın **%0,7-3,0**'ı ($3-17); geç oyun, tüm yükseltmeler (gün 60-64, 29-40 müşteri / gün) **%3,4-6,5**'i ($156-295). Bot hiç müşteri kaçırmadığı için bunlar üst sınırdır; ceza kuralları (icra, ihtar, mühür, sabır) değişmedi. `tests/tempo.gd` bahşiş / bonus saymadığı için tempo tablosu aynı.
+
+**Yeni testler / araçlar**
+
+- `tests/seri.gd` (119 kontrol, `tests/hepsi.sh`'te): prim oranı / yuvarlama / tavan, eşikler, gerçek teslim akışında zincir ve muhasebe (`kazanç = satış + bahşiş + prim`, bahşiş primden bağımsız), kusurlu teslim ve sabrı biten müşteri ile kopma, kopma sonrası en iyi değerlerin düşmemesi, evsiz misafirin zinciri etkilememesi, gün notu sınırları, 6 dilde çeviri, HUD plakası (görünürlük, `x7`, `+5%`), gün sonu damgası ve "en uzun seri". Bozma denemeleri: **29 / 29 yakalandı** (`mut_seri.py`).
+- `tests/yazi_tasma.gd`: gün sonu senaryosuna büyük sayılı `seriEn` / `musteri` eklendi (6 dilde taşma ölçümü).
+- `tests/usta_bot.gd` gün satırına `seri_en`, `seri_prim`, `musteri`, `not` alanları.
+- `tools/ekran_senaryo.gd`: `seri`, `seri_kirik`, `seri_kutla`, `gun_notu`.
+
+**Doğrulama**
+
+- **Tam test seti 70 / 70** (yeni: seri); usta bot 14 gün (erken) + 5 gün (tam yükseltme, gün 60): betik hatası 0, ihlal 0.
+- Kaos botu (`--gec 1 --menu 1`, tohum 7 ve 23, 9000 kare, gerçek kabuk + HD): betik hatası 0, ihlal 0.
+
+**Bilerek yapılmayanlar (karar / veri gerekir)**
+
+- **VIP / "acele" müşteri**: arcade ritmini en çok hareketlendirecek ek, ama gün başına yoğunluk / sabır dengesini etkiler; tempo modeliyle ölçülüp kullanıcıyla konuşulmadan eklenmedi ([KARSILASTIRMA.md](KARSILASTIRMA.md) bölüm 6).
+- Günlük görev / ödül döngüsü, reklam, elmas: bilerek yok (rakiplerin en çok eleştirilen yönleri; mağaza formundaki "veri toplanmıyor / reklam yok" vaadi).
+- Seri başarımlarının (10 / 30 / 75) eşikleri değişmedi; artık görünür olduğu için kapalı testte yeniden bakılabilir.
+- Plaka telefonda gerçek parmak / ekranla denenmedi (masaüstü benzetimi: 15 mantıksal piksel yüksekliğinde).
+

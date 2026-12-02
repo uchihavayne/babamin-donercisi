@@ -266,3 +266,19 @@ Seçilen sürüm "ceza yumuşatılmaz" ilkesine uygun sertleşme, ama %100 zam g
 **Dürüst bulgu / risk — ihtar iyi optimize eden için kısa vadeli kredi.** "Şubeye biriktir" kuralını oynayan savurgan oyuncu cezadan **kaçıyor** (91 / 73 / 65, dikkatli oyuncu 90 / 75 / 68): birikmiş taksiti kasada ayırmak şube alımını geciktiriyor; bir ihtar (kalanın %50'si zam, borç tutarını aşmaz) bu gecikmeden ucuz; ardışık **ikinci** kusur (mühür) ise biriktirene nadiren geliyor (kasa bir hafta içinde yeniden dolar). Ceza gerçek oyuncuda hissediliyor (ihtar kartı, zam, en ucuz alımda %55 için +10 gün, %40'ta +18 gün ve 17 gün mühür), ama şubeyi gözüne kestirmiş bir optimize edici için caydırıcı değil. Kolay kaldıraçlar: `GECIKME` (zammı yalnız eksikten değil birikmiş taksit toplamından ya da günlük kazançtan hesaplamak), ihtarı tek kusurda 1 günlük mühüre çevirmek, `TOLERANS`'ı sıfırlamak. Dokunulmadı: bu, bir oyun sertliği kararı; kullanıcıya bırakıldı.
 
 **Para sinki**: zincir gideri (taban gelirin %30-48'i) şube gelirini küçültüyor, ama borç bittikten sonra kasa hâlâ boşta birikiyor (en ucuz alımda %70 yetişmede 100. gün ~$45M, 120. gün ~$78M). Gerçek bir harcama kalemi (şube yenileme, reklam, personel) bu turda yok; ayrı karar.
+
+## 15. tur: seri primi (`systems/seri_system.gd`, usta bot ölçümü)
+
+Seri (üst üste kusursuz servis) artık görünür ve küçük bir prim getiriyor: 3. temiz müşteriden itibaren satış değerinin **%1'i / basamak, tavan %10** (12+ müşteri). Prim **bahşişten sonra** eklenir (bahşişe binmez), tam dolara yuvarlanır; kopunca sıfırlanır. Sabitler `seri_system.gd` başında: `ESIK` (2), `ADIM` (0,01), `TAVAN` (0,10).
+
+**Ölçüm (usta bot, 0,6 sn insan hızı, `--gun 14` ve `--tam --ilk 60 --gun 5`; tempo modeli bahşiş / bonus saymadığı için `tests/tempo.gd` rakamları değişmez):**
+
+| Durum | Müşteri / gün | Seri primi | Günlük kazancın payı |
+| --- | --- | --- | --- |
+| Erken oyun (gün 1-14) | 6-10 | $3-17 | **%0,7-3,0** (küçük siparişte yuvarlama sıfıra düşer; erken oyun korunur) |
+| Geç oyun, tüm yükseltmeler (gün 60-64) | 29-40 | $156-295 | **%3,4-6,5** (satış + prim tabanına göre %3,9-8,1) |
+
+Bot hiç müşteri kaçırmadığı (zincir gün boyu kopmadığı) için bunlar **üst sınırdır**: insan oyuncu zinciri kırar, payı daha düşük kalır. Yani mükemmel oyun geç oyunda ~%4-8 daha hızlı kazanır; bu, 13. turdaki "borç bitiş günü" tablosunda (en iyi beceri sütunu 60-66 gün) ~3-5 günlük kayma demektir. Ceza kuralları (icra, ihtar, mühür, sabır) **değişmedi**.
+
+**Ayar kolları:** `TAVAN` (0,10 → 0,05 etkiyi yarıya indirir), `ADIM` (basamak başına oran), `ESIK` (primin başladığı zincir). Kapalı testte "seri çok mu cömert" sorusu insan oyuncuyla birlikte bakılmalı ([YAYIN.md](YAYIN.md) bölüm 7).
+
