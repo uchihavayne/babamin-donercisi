@@ -111,6 +111,7 @@ def kiremit_sirasi(S, x0, x1, y, h=10, c='#c66a44'):
 
 def siva_lekeleri(S, x, y, w, h, clip_d, seed=0, tek='#7a3a4a', adet=9):
     """dokulu duvar: siva dokulmesi (acik tugla), koyu/acik lekeler, ince cizik"""
+    if S.temiz: return
     R = Rnd(seed + 9)
     for i in range(adet):
         cx, cy = x + R.a(.05, .95) * w, y + R.a(.05, .95) * h

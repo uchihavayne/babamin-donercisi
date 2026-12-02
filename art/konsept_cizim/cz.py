@@ -196,7 +196,10 @@ def murekkep_filtresi(fid, box, seed, ws=2.3):
 
 # ------------------------------------------------------------------------------------------------- sahne
 class Sahne:
-    def __init__(self, w=W, h=H, yog=1.0):
+    def __init__(self, w=W, h=H, yog=1.0, temiz=False, lw=1.0, bg=PAPER):
+        self.temiz = temiz      # temiz mod: titreme/kagit dokusu/sulu boya kenari yok; net cizgi + puruzsuz boya
+        self.lw = lw            # temiz modda cizgi kalinligi carpani
+        self.bg = bg
         self.w, self.h = w, h
         self.defs = []
         self.out = []
@@ -240,8 +243,8 @@ class Sahne:
 
     # ---- katman
     @contextmanager
-    def layer(self, box=None, tf='', ws=2.3, blend=None, op=None):
-        L = {'wash': [], 'ink': [], 'over': [], 'box': box or (0, 0, self.w, self.h), 'tf': tf, 'ws': ws, 'blend': blend, 'op': op}
+    def layer(self, box=None, tf='', ws=2.3, blend=None, op=None, clip=None, soft=None):
+        L = {'wash': [], 'ink': [], 'over': [], 'box': box or (0, 0, self.w, self.h), 'tf': tf, 'ws': ws, 'blend': blend, 'op': op, 'clip': clip, 'soft': soft}
         prev = self.cur
         self.cur = L
         yield L
@@ -251,14 +254,18 @@ class Sahne:
     def _flush(self, L):
         if not (L['wash'] or L['ink'] or L['over']): return
         fid = self.uid('ik')
-        self.defs.append(murekkep_filtresi(fid, L['box'], 3 + (self.n * 7) % 40, L['ws']))
+        if not self.temiz:
+            self.defs.append(murekkep_filtresi(fid, L['box'], 3 + (self.n * 7) % 40, L['ws']))
         st = ''
         if L['blend']: st += f"mix-blend-mode:{L['blend']};"
         if L['op'] is not None: st += f"opacity:{L['op']};"
-        g = '<g' + (f' transform="{L["tf"]}"' if L['tf'] else '') + (f' style="{st}"' if st else '') + '>'
+        sf = f' filter="url(#b{L["soft"]})"' if L.get('soft') else ''
+        g = '<g' + (f' transform="{L["tf"]}"' if L['tf'] else '') + (f' style="{st}"' if st else '') + sf + '>'
         g += ''.join(L['wash'])
-        if L['ink']: g += f'<g filter="url(#{fid})">' + ''.join(L['ink']) + '</g>'
+        if L['ink']:
+            g += ''.join(L['ink']) if self.temiz else f'<g filter="url(#{fid})">' + ''.join(L['ink']) + '</g>'
         g += ''.join(L['over']) + '</g>'
+        if L.get('clip'): g = f'<g clip-path="url(#{L["clip"]})">{g}</g>'
         self.out.append(g)
 
     def cut(self):
@@ -272,11 +279,19 @@ class Sahne:
         st = ''
         if blend: st += f'mix-blend-mode:{blend};'
         cp = f' clip-path="url(#{clip})"' if clip else ''
-        fid = ('wc_' + size) if size in WC else size
-        self.cur[to].append(f'<path d="{d}" fill="{color}" opacity="{op}" filter="url(#{fid})"{cp}' + (f' style="{st}"' if st else '') + '/>')
+        if self.temiz and size in WC:
+            # temiz mod: boya puruzsuz (filtresiz); buyuk golge/isik lekeleri yumusak kalir
+            fid = 'b8' if (size in ('l', 'xl') and blend in ('multiply', 'screen')) else None
+        else:
+            fid = ('wc_' + size) if size in WC else size
+        fa = f' filter="url(#{fid})"' if fid else ''
+        self.cur[to].append(f'<path d="{d}" fill="{color}" opacity="{op}"{fa}{cp}' + (f' style="{st}"' if st else '') + '/>')
 
     def line(self, d, w=1.3, c=INK, op=1.0, dash=None, cap='round', clip=None, pen=False):
         cp = f' clip-path="url(#{clip})"' if clip else ''
+        if self.temiz:
+            w = w * self.lw
+            pen = False
         if pen:
             self.cur['ink'].append(f'<path d="{d}" fill="none" stroke="#7d6c86" stroke-width="{max(.6, w * .55):.2f}" stroke-opacity=".42" stroke-linecap="round" transform="translate(1.1,-.9) rotate(.18)"/>')
         da = f' stroke-dasharray="{dash}"' if dash else ''
@@ -295,6 +310,7 @@ class Sahne:
         self.fill(d, color, size, op, blend, cp)
 
     def hatch(self, d, ang=40, gap=5, w=.9, op=.5, c=INK, clip_d=None):
+        if self.temiz: return       # temiz modda tarama cizgisi yok
         pid = self.hatchpat(ang, gap, w, c, op)
         cp = f' clip-path="url(#{self.clip(clip_d)})"' if clip_d else ''
         self.cur['ink'].append(f'<path d="{d}" fill="url(#{pid})"{cp}/>')
@@ -326,5 +342,8 @@ class Sahne:
                  f'<rect width="{self.w}" height="{self.h}" filter="url(#leke)" style="mix-blend-mode:multiply" opacity=".35"/>')
         tex = (f'<rect width="{self.w}" height="{self.h}" filter="url(#kagit)" style="mix-blend-mode:multiply" opacity=".36"/>'
                f'<rect width="{self.w}" height="{self.h}" fill="url(#vin)" style="mix-blend-mode:multiply"/>')
+        if self.temiz:
+            return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
+                    f'<defs>{d}</defs><rect width="{self.w}" height="{self.h}" fill="{self.bg}"/>' + body + ''.join(self.ek) + '</svg>')
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
                 f'<defs>{d}{mk}</defs>{paper}' + (f'<g mask="url(#cerceve)">{body}</g>' if cerceve else body) + ''.join(self.ek) + tex + '</svg>')

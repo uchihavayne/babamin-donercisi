@@ -4,7 +4,7 @@ sys.path.insert(0, '/home/user/babamin-donercisi/art/konsept_cizim')
 from cz import *
 import arka, esya, dukkan, figur, sokak
 
-S = Sahne(1920, 1080)
+S = Sahne(1920, 1080, temiz=True, lw=1.25, bg='#3a2f52')
 arka.gokyuzu(S)
 arka.cami(S, 960, 412, .85, '#7a66a4', .92)
 arka.hilal(S, 1196, 168)
@@ -75,8 +75,8 @@ with S.layer(box=(1640, 760, 300, 300), ws=2.4):
 arka.isik_dizisi(S, [(-20, 96), (940, 246), (1940, 112)], 30)
 
 # imza
-S.ek.append('<text x="86" y="1066" font-family="Liberation Serif, DejaVu Serif, serif" font-style="italic" font-size="19" fill="#5a4658" opacity=".85">Babamın Dönercisi — çizim konsepti</text>')
-S.ek.append('<text x="1834" y="1066" text-anchor="end" font-family="Liberation Serif, DejaVu Serif, serif" font-style="italic" font-size="17" fill="#5a4658" opacity=".7">ince mürekkep çizgi + sulu boya (kodla çizildi)</text>')
+if not S.temiz: S.ek.append('<text x="86" y="1066" font-family="Liberation Serif, DejaVu Serif, serif" font-style="italic" font-size="19" fill="#5a4658" opacity=".85">Babamın Dönercisi — çizim konsepti</text>')
+if not S.temiz: S.ek.append('<text x="1834" y="1066" text-anchor="end" font-family="Liberation Serif, DejaVu Serif, serif" font-style="italic" font-size="17" fill="#5a4658" opacity=".7">ince mürekkep çizgi + sulu boya (kodla çizildi)</text>')
 
-open('/home/user/babamin-donercisi/art/konsept_cizim/sahne1.svg', 'w').write(S.svg())
+open('/home/user/babamin-donercisi/art/konsept_cizim/sahne1.svg', 'w').write(S.svg(cerceve=False))
 print('ok', len(S.out), 'katman')
