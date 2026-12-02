@@ -78,6 +78,7 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 				v_wm = (v_wm * game.j_MAC_HIZ)
 			if J.truth(game.progression_system.f_fermanDunya("sokak")):
 				v_wm = (v_wm * 1.9)
+			v_wm = (v_wm * game.itibar_system.f_aralik())   # 17. tur: dukkan itibari (systems/itibar_system.gd): +-%7,5 musteri sikligi
 			J.setv(game.j_G, "spawnT", (game.math_utils.f_rnd((J.getv(J.getv(game.j_G, "cfg"), "rate") * 0.75), (J.getv(J.getv(game.j_G, "cfg"), "rate") * 1.2)) * v_wm))
 	if J.gt(J.getv(game.j_G, "shutT"), 0.0):
 		J.setv(game.j_G, "shutT", max(0.0, (J.getv(game.j_G, "shutT") - (float(v_dt) / float(1.5)))))

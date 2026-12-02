@@ -26,6 +26,7 @@
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
 #   elestirmen / elestirmen_yorum (elestirmen balonu; HUD yorum plakasi: --yorum 0.25|-0.25, --n seri)
 #   tanisma (ozel karakter ilk gelis repligi: --kalip kuzeyli|kimyager|cirak|kralice|bilge, --bekle kare)
+#   giris (gun giris karti: --hava rain|kar|sicak, --mac 0|1, --itibar 0-5 dukkan itibari satiri; gun >= 3 iken gorunur)
 #   gun_notu (gun sonu karti damgasi: --kacan N, --musteri N, --seri N, --ceza $, --kare N, --acele_var N, --acele_ok N)
 #   acele / acele_gelis (acele musteri balonu: --sabir 0.8; gelis kareleri: --mesafe px, --say N, --adim N)
 #   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
@@ -271,6 +272,7 @@ func calis() -> void:
 			G = g.j_G
 			if arg("--hava") != "": G.weather = arg("--hava")
 			G.macGun = arg("--mac", "1") == "1"
+			if arg("--itibar") != "": G.stats.itibar = float(arg("--itibar"))   # 17. tur: dukkan itibari satiri (yildizlar + etki)
 			await adim(50)
 			await kaydet()
 		"ogretici":

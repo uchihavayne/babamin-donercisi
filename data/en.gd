@@ -1237,4 +1237,10 @@ const VALUE = {
 	"Yıldızlı Yorum": "Five Stars",
 	"Eleştirmenlerden 5 iyi yorum al.": "Get 5 good reviews from critics.",
 	"MÜZİK VE ORTAM": "MUSIC & AMBIENCE",
+	"İTİBAR": "REPUTATION",
+	"müşteri": "customers",
+	"bahşiş": "tips",
+	"Beş Yıldız": "Five Stars",
+	"Dükkân itibarını 5 yıldıza çıkar.": "Raise your shop's reputation to 5 stars.",
+	"İTİBAR: son günlerin notunu izler; yüksek itibar = daha çok müşteri ve bahşiş": "REPUTATION follows your recent day grades: higher = more customers and tips",
 }

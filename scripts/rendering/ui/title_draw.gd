@@ -197,6 +197,8 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	v_satir = J.add((1.0 if J.truth(v_havaVar) else 0.0), (1.0 if J.truth(J.getv(game.j_G, "macGun")) else 0.0))
 	var v_kural: Dictionary = game.city_rules.f_kural(game.j_G)   # 12. tur: oynanan sehrin kurali (systems/city_rules.gd)
 	if not v_kural.is_empty(): v_satir = J.add(v_satir, 1.5)
+	var v_itb: bool = game.itibar_system.f_satirGoster()   # 17. tur: dukkan itibari satiri (yildizlar + etki)
+	if v_itb: v_satir = J.add(v_satir, 0.5)
 	v_ph = J.add(84.0, (v_satir * 24.0))
 	v_y = game.math_utils.f_lerp((-J.n(60.0)), ((68.0 - ((v_satir - 1.0) * 8.0)) if J.truth(v_satir) else 80.0), game.math_utils.f_easeOutBack(v_k))
 	# BIRLESIK (11. tur): hava / mac aciklamasi (TR 250 px, cevirilerde daha
@@ -219,6 +221,7 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	if J.gt(J.getv(game.j_G, "debt"), 0.0):
 		var v_borcS: String = str(game.localization.f_T("Kalan borç: $")) + str(game.math_utils.f_fmtMoney(J.getv(game.j_G, "debt"))) + (("   •   " + str(J.getv(game.j_G, "branch")) + str(game.localization.f_T(" şube"))) if J.truth(J.getv(game.j_G, "branch")) else "")
 		v_pw = maxf(v_pw, J.n(game.f_textW(v_borcS)) + 24.0)
+	if v_itb: v_pw = maxf(v_pw, game.itibar_system.f_satirGenislik() + 24.0)
 	v_pw = minf(v_pw, float(game.j_W) - 16.0)
 	var v_mw := {"align": "c", "maxw": v_pw - 16.0}
 	game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - v_pw / 2.0), v_y, v_pw, v_ph)
@@ -232,6 +235,12 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	else:
 		game.text_draw.f_txt("Borç bitti — dükkân tamamen senin!", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ok"), {"align": "c"})
 	v_sy2 = J.add(v_sy2, 12.0)
+	if v_itb:
+		# 17. tur: itibar satiri = bes yildiz + etki ozeti (musteri / bahsis yuzdesi)
+		var v_ix: float = float(game.j_W) / 2.0 - game.itibar_system.f_satirGenislik() / 2.0
+		game.itibar_system.f_yildizCiz(v_ix, v_sy2 - 1.0)
+		game.text_draw.f_txt(game.itibar_system.f_etkiMetni(), v_ix + game.itibar_system.YILDIZ_SATIR + game.itibar_system.YILDIZ_BOSLUK, v_sy2, J.getv(game.j_P, "ui3"))
+		v_sy2 = J.add(v_sy2, 12.0)
 	if J.truth(v_yagmur):
 		game.text_draw.f_txt("☂ YAĞMURLU GÜN", (float(game.j_W) / float(2.0)), v_sy2, "#6b9ad8", {"align": "c"})
 		v_sy2 = J.add(v_sy2, 10.0)

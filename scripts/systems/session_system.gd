@@ -206,6 +206,7 @@ func f_endDay() -> Variant:
 			v_tj = J.add(v_tj, 1.0)
 		game.regulation_system.f_fermanIhlal(v_tf2, (float(game.j_W) / float(2.0)), 110.0, "telefon")
 	J.setv(game.j_G, "hesap", (game.household_system.f_hesapKur() if J.truth(game.progression_system.f_fermanSehri(game.j_G)) else null))
+	game.itibar_system.f_gunSonu()   # 17. tur: gun notu dukkan itibarini oynatir (systems/itibar_system.gd)
 	game.hikaye_system.f_tara()   # yeni saglanan hikaye kartlari (data/hikaye.gd): gun sonu ekraninda TAMAM'a kadar dukkana gecilmez
 	J.setv(game.j_G, "scene", "dayend")
 	J.setv(game.j_G, "sceneT", 0.0)

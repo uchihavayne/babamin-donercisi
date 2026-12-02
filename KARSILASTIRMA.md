@@ -16,7 +16,7 @@ Bu belge, "yemek standı ve yemek hazırlama oyunlarına, özellikle **Shawarma 
 ## 2. Bizim oyun nerede güçlü
 
 - **Borç + icra baskısı**: 5 milyon dolarlık borç, haftalık taksit, ihtar, kepenk mührü — rakiplerin "rahat öğütme"sinden bilinçli olarak farklı, "süreye karşı yarış" tonu.
-- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, 68 başarım.
+- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, dükkân itibarı, 69 başarım.
 - **Tezgâh işi**: et kesme, ızgara, fritöz, sos, iskender, tatlı, telefon siparişi — hazırlık sırası gerçekten oynanıyor.
 - **Sahiplik**: internet gerekmez, reklam yok, uygulama içi satın alma yok, veri toplanmıyor; 6 dil; dokunmatik / fare / klavye / oyun kolu.
 
@@ -75,6 +75,16 @@ Acele **hızı** sınar, eleştirmen **kusursuzluğu**: sabır normal, ama hata 
 - **Seri ipucu:** seri plakası ilk göründüğünde (öğretici günü hariç) bir kez ne olduğunu söyler.
 - **Ölü ses kaydırıcısı düzeltildi:** ayarlardaki MÜZİK kaydırıcısı hiçbir şey yapmıyordu (prosedürel müzik motoru, örnekli sokak sesi varken zorla kapatılıyor: `native_platform.f_musSet`). Sokak / yağmur / cam yağmuru ortam döngüleri artık "mus" kanalında ve etiket **MÜZİK VE ORTAM**; kızartma / para / korna efekt kanalında kaldı. (Müzik motoru hâlâ kapalı: bkz. aşağıda öneri.)
 
+### F7 — Dükkân itibarı (`scripts/systems/itibar_system.gd`) — 17. tur
+
+İşletme oyunlarının "yıldız puanı" döngüsü: dükkânın son günlerde ne kadar iyiyse o kadar. Gün notu (S/A/B/C) o günün damgasıydı ve yarına bir şey bırakmıyordu; itibar bunu uzun vadeli bir hedefe çevirir.
+
+- **Nasıl çalışır:** 0-5 yıldız (yeni oyunda 2,5 = nötr). Her gün sonunda not itibarı bir **hedefe** doğru %20 yürütür: **S → 5, A → 3,5, B → 2, C → 0,5** (üssel ortalama). Hep A alan oyuncu 3,5'a oturur; **5. yıldız (≥ 4,75) ancak üst üste 11 S günüyle dolar** ve tek bir kusurlu gün onu düşürür; sürekli kötü oynayan dibe gömülmez (hedefi 0,5), toparlayınca geri çıkar.
+- **Etki (küçük, nötrden simetrik):** müşteri gelme aralığı × (1 − 0,03 × (itibar − 2,5)) → 5 yıldızda **+%8**, 0 yıldızda **-%7** müşteri; bahşiş × (1 + 0,05 × (itibar − 2,5)) → **±%12,5**. Ceza kuralları (icra, ihtar, mühür, sabır) **değişmedi**; itibar yalnız beceriye bağlı bir çarpan ve iyi oyuncuya ödül olduğu kadar **tempo baskısı** (aynı sürede daha sık müşteri).
+- **Gösterge:** gün ≥ 3'te gün giriş kartında yıldızlar + "müşteri %+4 • bahşiş %+6"; gün sonunda "İTİBAR +0,5" (altın) / "İTİBAR -0,4" (kırmızı) uçan yazısı; ilk ödemede tek seferlik ipucu; başarım **Beş Yıldız** (`ACH_ITIBAR_5`).
+- **Neden toplamalı değil:** ilk taslak günlük ± puandı. Usta bot ölçümünde becerili oyuncu birkaç haftada 5'e yapışıp orada sabit kalıyordu: beceri ölçüsü değil ilerleme çubuğu olurdu. Üssel ortalama sınırlı, kendini dengeleyen ve anlaşılır.
+- **Ayar kolları:** `HEDEF`, `ADIM`, `MUSTERI`, `BAHSIS`, `YILDIZ_PAY`; ölçüm ve gerekçe: [ECONOMY.md](ECONOMY.md) "17. tur".
+
 ### Doğrulama
 
 - `tests/seri.gd` (118 kontrol): prim oranı / yuvarlama / tavan, eşikler, gerçek teslim akışında zincir + muhasebe (`kazanç = satış + bahşiş + prim`, bahşiş primden bağımsız), kusurlu teslim ve sabrı biten müşteri ile kopma, evsiz misafirin zinciri etkilememesi, gün notu sınırları, 6 dilde çeviri, HUD plakası (görünürlük, `x7`, `+5%`), gün sonu damgası.
@@ -89,10 +99,10 @@ Acele **hızı** sınar, eleştirmen **kusursuzluğu**: sabır normal, ama hata 
 
 ## 6. Sıradaki öneriler (karar senin)
 
-Bu turda ve öncekinde yapılanlar (seri, gün notu, acele, eleştirmen, tanışma) hızlı arcade ritmini oturttu. Aday sırası (değer / risk):
+Bu turda ve öncekinde yapılanlar (seri, gün notu, acele, eleştirmen, tanışma, dükkân itibarı) hızlı arcade ritmini oturttu. Kalan adaylar (değer / risk sırasıyla):
 
 1. **Hızlı Oyun (arcade) modu** — kampanyadan bağımsız 90-120 sn'lik tur: borç yok, seri + acele + eleştirmen ile puan, yerel en yüksek skor, kısa oturum için telefonda ideal; mağaza sayfasında "arcade modu" olarak güçlü bir satır. **Büyük** (durum yalıtımı, başlık menüsü, sonuç ekranı): önce senin onayın.
-2. **Dükkân itibarı (yıldız)** — gün notlarından (S/A/B/C) biriken 1-5 yıldız; yüksek itibar = biraz daha çok müşteri + bahşiş, düşük = az. Uzun vadeli hedef ve "kalite önemli" hissi. **Ekonomiyi etkiler**: tempo modeline eklenip yeniden ölçülmeli.
+2. ~~Dükkân itibarı (yıldız)~~ — **yapıldı: 17. tur, bkz. F7** (gün notlarını izleyen 0-5 yıldız; ±%8 müşteri, ±%12,5 bahşiş).
 3. **Müzik** — prosedürel müzik motoru kodda var (`native_platform.f_musTick`, tempo / dizi verisi `j_SCALE`, `j_MEL`) ama kapalı. Açıp "süre azaldıkça tempo artsın" yapmak yarış hissini en çok güçlendirecek tek şey; **ben duyamadığım için** kulakla senin onayın şart (telefonda dene, MÜZİK VE ORTAM kaydırıcısı artık çalışıyor).
 4. **Zor mod / Oyun+** (borç bitince): daha sert sabır, daha sık acele / eleştirmen, ek hedefler.
 5. **Müşteri albümü**: özel karakter koleksiyonu için küçük bir panel (şu an yalnız ipucu + gizli başarım).

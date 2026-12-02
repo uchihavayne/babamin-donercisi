@@ -501,6 +501,8 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 	v_val = J.n(v_val) + v_eo
 	v_tip = floor(((((v_val * 0.22) * game.math_utils.f_clamp(J.getv(v_c, "patience"), 0.0, 1.0)) * J.method(game.j_TUN, "havaBahsis", [game.j_G])) * (1.55 if J.truth(J.getv(v_c, "mac")) else 1.0)) + 0.5)
 	v_tip = game.elestirmen_system.f_bahsis(J.n(v_tip))   # kalan gunun yorum etkisi (+%25 / -%25)
+	v_tip = game.itibar_system.f_bahsis(J.n(v_tip))   # 17. tur: dukkan itibari (+-%12,5)
+	game.itibar_system.f_ipucu()   # 17. tur: satir ilk gorundugunde bir kez aciklama
 	# 15. tur: seri primi (systems/seri_system.gd) bahsisten SONRA eklenir; temiz teslimde zincir bu musteriyle uzar
 	var v_sp: float = 0.0
 	if not J.truth(J.getv(v_c, "mad")):

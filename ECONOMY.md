@@ -311,3 +311,36 @@ Eleştirmenli geç oyun günleri ~$4,8-5,1k, eleştirmensiz gün ~$4,3k (aynı k
 
 **Ayar kolları:** `ODUL` (1,5 → 1,0 bonusu üçte ikiye indirir), `YORUM` (0,25 → 0,15), `ORAN` / `GUN_MAX` (sıklık). Mükemmel oyunun toplam payı kapalı testte "fazla cömert" bulunursa ilk kısılacak: eleştirmen ödülü, sonra seri tavanı.
 
+## 17. tur: dükkân itibarı (`systems/itibar_system.gd`)
+
+Gün notu (S/A/B/C) yalnız o günün damgasıydı; itibar onu uzun vadeli bir ölçüye çevirir: **0-5 yıldız**, yeni oyunda **2,5 (nötr)**. Her gün sonunda itibar, notun **hedefine** doğru %20 yürür (üssel ortalama ≈ son ~5 günün ağırlıklı ortalaması): **S → 5, A → 3,5, B → 2, C → 0,5**. Müşteri gelmediyse (not yok) değişmez. Dolu yıldız = ⌊itibar + 0,25⌋; **5. yıldız ≥ 4,75** ister: nötrden üst üste **11 S günü**, ve tek bir A günü bile ondan düşürür.
+
+**Etki (nötr 2,5'ten simetrik, ceza kuralı değil çarpan):** müşteri gelme aralığı × (1 − 0,03 × (itibar − 2,5)); bahşiş × (1 + 0,05 × (itibar − 2,5)). Gelir payı: bahşiş ölçülen geç oyun günlerinde kazancın ~%11-12'si, satış ~%89.
+
+| İtibar | Müşteri sıklığı | Bahşiş | Yaklaşık gelir |
+| --- | --- | --- | --- |
+| 0 | -%7,0 | -%12,5 | -%8,3 |
+| 1,5 | -%2,9 | -%5 | -%3,4 |
+| **2,5 (nötr)** | 0 | 0 | 0 |
+| 3,5 (hep A) | +%3,1 | +%5 | +%3,7 |
+| 4,5 | +%6,4 | +%10 | +%7,6 |
+| 5 | +%8,1 | +%12,5 | +%9,6 |
+
+**Gerçekte nerede oturur (usta bot, 0,6 sn insan hızı; bot hata yapmadığı için üst sınıra yakın):**
+
+| Profil | Seyir |
+| --- | --- |
+| Erken oyun, gün 1-16 (günde 7-11 müşteri) | S için ≥ 10 müşteri gerekir, bu yüzden günlerin çoğu A: itibar 2,5 → 3,5-3,9'a çıkıp orada kalır (+%3-5 gelir) |
+| Geç oyun, tüm yükseltmeler, gün 60-69 (35-43 müşteri) | 10 günün 5'i S, 5'i A (A günlerinde 1-3 kaçan): itibar 3,0 → 4,1; en uzun ardışık S zinciri 3 gün, her A günü itibarı geri çekiyor |
+| Yavaş oyuncu (1,1 sn) | A günlerinde 3,3-3,4; kaçan müşterili B / C günlerinde 2,6-3,1'e iniyor |
+| Çok yavaş (1,7 sn) | 2,5-3,2 arasında dalgalanıyor (A / B karışık), kalıcı yükseliş yok |
+
+Yani tipik pay becerili oyuncuda **%4-8**, yavaş oyuncuda **%0-3**; **5 yıldızın tamamı yalnız (neredeyse) kusursuz seriyle** elde edilir (bot bile 10 günlük geç oyun ölçümünde 4,1'i geçemedi).
+
+**Sabit itibar karşılaştırması (ham bot ölçümü, gürültülü):** (a) tüm yükseltmeler açık, gün 60-69 (10 gün), aynı tohum, itibar her gün başında sabit: 2,5 → 5 yıldız: gelen müşteri 36,8 → 38,2 / gün (+%3,8; formül +%8), bahşiş 613 → 744 (+%21; formül +%22: müşteri ×1,081 × bahşiş ×1,125), günlük kazanç 4781 → 4719 (-%1,3): sipariş karışımı (İskender 9,7 → 8,4 / gün; müşteri başına satış 106 → 99) günlük kazancı ±%7 oynattığı için **10 günlük örnek %10'luk toplam etkiyi çözmüyor**, kesin etki yukarıdaki formüllerdendir. (b) Suni sabit 5 yıldız ilk günden, 30 gün: kazanç +%32 (gelen +%9,5, bahşiş +%36); bunun çoğu **yeniden yatırımın bileşik etkisi** (bot her akşam parayı yükseltmeye harcar) ve olay zarı farkı; gerçek oyunda 5 yıldız bu erken dönemde mümkün değildir (11 ardışık S günü, erken günlerde S bile yok).
+
+**Toplam üst sınır** (geç oyun, mükemmel oyuncu): seri ~%6,6 + acele ~%1-3 + eleştirmen ~%4-5 + **itibar ≤ %9,6** (tipik %4-8) = **~%21-24**; önceki ~%12-14 idi. Ceza kuralları (icra, ihtar, mühür, sabır, ceza tutarları) **değişmedi**; itibar yalnız beceriye bağlı bir çarpan. İyi oyuncuya ödül olduğu kadar **tempo baskısı**dır: 5 yıldızda aynı sürede %8 daha sık müşteri gelir; ayrıca düşük itibar müşteriyi seyrelterek kötü oynayanı rahatlatır, ama geliri de düşürür (borç baskısı artar). `tests/tempo.gd` bahşiş / bonus / itibar saymadığı için tempo tablosu aynı.
+
+**Neden üssel ortalama:** ilk taslak günlük ± puandı (S +0,30, A +0,12, B -0,05, C -0,30). Usta botta becerili oyuncu ~3 haftada 5 yıldıza yapışıp orada kalıyordu (ilerleme çubuğu, beceri ölçüsü değil) ve "Beş Yıldız" başarımı sıradan olurdu; üssel ortalamada her şey sınırlı, kendini dengeleyen ve anlaşılır ("dükkânın son günlerde ne kadar iyiyse o kadar").
+
+**Ayar kolları** (`itibar_system.gd` başı): `MUSTERI` (0,03 → 0,02: müşteri etkisi ±%5), `BAHSIS` (0,05 → 0,03), `ADIM` (0,20: 0,10 itibarı yavaş / kalıcı yapar), `HEDEF` (A 3,5 → 3,0 daha sert, S 5 → 4,8 5. yıldızı kolaylaştırır), `GOSTER_GUN`. Mükemmel oyunun toplam payı kapalı testte "fazla cömert" bulunursa ilk kısılacaklar sırasıyla: `BAHSIS`, `MUSTERI`.

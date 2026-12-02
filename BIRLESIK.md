@@ -687,3 +687,32 @@ Kullanıcı: "oyunu geliştirmeye devam et, başka neler ekleyebiliriz". Aday li
 - **Hızlı Oyun modu**, **dükkân itibarı**, **zor mod**: büyük, ekonomiyi / durum yapısını etkiler; onay bekliyor.
 - Rekor paneline satır eklenmedi: panel zaten dolu; seri / acele / S günü bilgileri gün sonu kartında.
 
+## On yedinci tur (2026-12-02): dükkân itibarı
+
+Kullanıcı: "oyunu geliştirmeye devam et bırak çizim çizmeyi" (görsel çalışma kapalı; yalnız oynanış / kalite). 16. turdaki aday listesinden (KARSILASTIRMA.md bölüm 6) **dükkân itibarı** seçildi: **Hızlı Oyun modu** durum yalıtımı gerektirdiği için büyük, **müzik** kulakla karar gerektirdiği için bekliyor; itibar ise küçük, oyun akışına dört küçük kancayla (müşteri aralığı, bahşiş, gün sonu, giriş kartı) bağlı, ölçülebilir ve istenirse kolayca kapatılabilir (bkz. aşağıdaki "geri alma").
+
+| Bulgu (nasıl bulundu) | Etki | Çözüm |
+| --- | --- | --- |
+| Gün notu (S/A/B/C) yalnız o günün damgası; yarına bir şey bırakmıyor (kod okuma: `seri_system.f_gunNotu` yalnız gün sonu kartında kullanılıyor) | "Dün kusursuz oynadım" bugüne yansımıyor; uzun oturumda ilerleme hissi yalnız para / yükseltmeden geliyor | **Dükkân itibarı** (`systems/itibar_system.gd`): 0-5 yıldız, her gün sonu notun hedefine doğru %20 yürür (S 5, A 3,5, B 2, C 0,5); yüksek itibar = müşteri gelme aralığı ×(1 - 0,03 × (itibar - 2,5)) ve bahşiş ×(1 + 0,05 × (itibar - 2,5)) (5 yıldızda +%8 müşteri, +%12,5 bahşiş; 0 yıldızda -%7 / -%12,5); gün ≥ 3'te gün giriş kartında yıldızlar + etki yüzdesi; gün sonunda "İTİBAR +0,5" / "-0,4" uçan yazısı; ilk ödemede tek seferlik ipucu; başarım **Beş Yıldız** (≥ 4,75; `ACH_ITIBAR_5`); 6 dil |
+| İlk taslak (günlük ± puan toplama: S +0,30, A +0,12, B -0,05, C -0,30) usta bot ölçümünde becerili oyuncuyu ~3 haftada 5'e yapıştırıp orada sabit bırakıyordu (bot erken günlerde hep A alıyor ve +0,12 birikiyor) | Beceri ölçüsü değil ilerleme çubuğu; "Beş Yıldız" sıradan; kötü oynayan için sonsuz batış | **Üssel ortalamaya** çevrildi: itibar notun hedefine yürür; hep A = 3,5'e oturur, 5. yıldız ≥ 4,75 ister (11 ardışık S günü), tek kusurlu gün düşürür, kötü oynayan dibe gömülmez (hedef 0,5) ve toparlayınca çıkar. Yeniden ölçüm: usta bot erken 3,5-3,9, geç oyun 3,0 → 4,1; yavaş oyuncu 2,6-3,4 |
+| Yıldızların ne olduğunu söyleyen bir şey yok (kartta yalnız "müşteri %+4 • bahşiş %+6") | Yeni oyuncu satırı anlamayabilir | İlk ödemede (gün ≥ 3, öğretici günleri hariç) bir kez ipucu: "İTİBAR: son günlerin notunu izler; yüksek itibar = daha çok müşteri ve bahşiş" (6 dil, toast ekrana sığıyor) |
+
+**Yeni testler / araçlar**
+
+- `tests/itibar.gd` (1188 kontrol, `tests/hepsi.sh`'te): tasarım sabitleri kilidi, saf çarpanlar ve bahşiş yuvarlama, yıldız eşikleri (0,74 → 0 ... 4,75 → 5), her not için gün sonu değişimi, **üssel ortalama özellikleri** (40 A günü 3,5'e yakınsar ve aşmaz, nötrden 5. yıldız **tam 11 S günü**, 5 yıldızda tek A / B / C günü düşürür, 100 B / C günü hedefte durur, **300 rastgele gün bağımsız referansla eşit** ve 0-5 içinde), gerçek `f_endDay` (uçan yazı metni / rengi / yeri, küçük kıpırtı yazılmaz), gerçek teslimde bahşiş çarpanı, gerçek döngüde müşteri sıklığı, kayıt gidiş-dönüş + yeni oyunda sıfırlanma, giriş kartı satırı ve **yerleşimi (6 dil × 4 itibar × 5 durum: yağmur / maç / şehir kuralı dâhil; kart ekran içinde, satır tam 12 px ekler, yan boşluk, yıldız-metin hizası, düğme kartın içinde)**, tek seferlik ipucu (6 dilde çeviri + toast sığar), başarım ilerlemesi ve açılması, çeviriler. `tests/seri.gd`: `fresh()` itibar ipucunu kapatır (seri ipucunu ölçtüğü için).
+- Bozma denemesi: 57 bozma (her sabit, her kural ve yön / işaret çevirmesi, üç kancanın kaldırılması, ipucu, yıldız eşiği, satır genişliği ve hizası, başarım ölçüsü, çeviri sırası) → **57 / 57 yakalandı**, hiçbiri ayrıştırma / çökme ile değil gerçek kontrolle. Bu sırada **bozma düzeneğinin bir kusuru** bulundu: yalıtılmış kopyada `artifacts/` klasörü olmadığı için kayıt yazan test her bozmada sahte yere "yakalıyordu"; test artık klasörü kendisi açıyor (temiz klonda da çalışır). Kalan tek "kaçan" bozma, aynı değeri veren gereksiz bir bağımsız değişkendi: kod sadeleştirildi.
+- `tests/usta_bot.gd`: gün satırına `itibar`; `--itibar X` itibarı her gün başında X'e sabitler (taban çizgisi 2,5 / uç değer 5 ekonomi ölçümü için). `tools/ekran_senaryo.gd`: `giris --itibar N`.
+
+**Doğrulama**
+
+- tam test seti **75 / 75** (kontrol + 55 test + 6 dilde yazı taşması + 13 görsel); çeviri taraması 0 eksik; kaos botu (`--gec 1 --menu 1`, 9000 kare, tohum 13 ve 41, gerçek kabuk + HD): betik hatası 0, ihlal 0; usta bot taze oyun (12 gün), tam yükseltme (gün 60-63) ve Demirkent (gün 60-63): betik hatası 0, ihlal 0 (ekonomi ölçümü için ayrıca 10-30 günlük 8 koşu da temiz); web: tek dosyalık HTML (19,4 MB) Chromium'da 3,3 sn'de açılıyor, konsolda gerçek hata yok; giriş kartı 6 dilde 0 / 5 yıldız ve en kalabalık kart (yağmur + maç + şehir kuralı) ekran görüntüsüyle gözle de kontrol edildi.
+
+**Bilerek yapılmayanlar**
+
+- **Gün sonu kartına itibar satırı yok:** kart zaten sıkışık; giriş kartı satırı + gün sonu uçan yazısı yeterli, kart yerleşimi değişmedi.
+- **Oyun içi HUD'da kalıcı gösterge yok:** HUD zaten seri / yorum plakalarıyla dolu; itibar her sabah giriş kartında görülür.
+- **Kepenk mührü itibarı düşürmüyor:** mühürlü günler oynanmadığı için gün notu yok; ayrı bir ceza eklemek "cezayı artırma" kararı gerektirir.
+- **`tests/tempo.gd` itibar saymıyor:** model beceriden ve bahşişten bağımsız (temkinli); itibar etkisi ECONOMY.md "17. tur"da bot ölçümüyle ve formülle ayrıca verildi.
+- **Şube / şehir başına ayrı itibar yok:** tek dükkân itibarı (tek sayı, tek satır).
+
+**Geri alma:** itibar kapatılmak istenirse kanca satırları (`core/game_loop.gd`: `v_wm = (v_wm * game.itibar_system.f_aralik())`; `customer_system.f_payCustomer`: `f_bahsis` ve `f_ipucu`; `session_system.f_endDay`: `f_gunSonu`; `title_draw.f_drawIntro`: yıldız satırı) silinir; kayıtlardaki `itibar` alanı zararsız kalır.

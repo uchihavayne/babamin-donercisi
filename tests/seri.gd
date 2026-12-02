@@ -25,6 +25,7 @@ func fresh(up := {}) -> void:
 	game.j_G.tut = 99; game.j_G.shutT = 0; game.j_G.spawnT = 1000
 	game.j_G.customers = []
 	game.j_FT.clear()
+	game.j_G.stats.itibarGordu = 1.0   # 17. tur: itibar ipucu da ilk odemede cikar; bu test yalniz SERI ipucunu olcer
 
 func musteri(items: Array = [{"kind": "wrap"}]) -> Dictionary:
 	game.customer_system.f_spawnCustomer()

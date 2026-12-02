@@ -490,3 +490,9 @@ func _closure_242(_args: Array, _captures: Dictionary = {}) -> Variant:
 	return (J.getv(v_S, "elestirmenIyi") if J.truth(J.getv(v_S, "elestirmenIyi")) else 0.0)
 	return null
 
+# 17. tur: ulasilan en yuksek dukkan itibarinin dolu yildiz sayisi (kalici stats.itibarEn; systems/itibar_system.gd): 5 = 4,75 ve ustu
+func _closure_243(_args: Array, _captures: Dictionary = {}) -> Variant:
+	var v_S: Variant = null
+	v_S = J.arg(_args, 0)
+	return float(game.itibar_system.f_yildizSayi(J.n(J.getv(v_S, "itibarEn"))))
+	return null

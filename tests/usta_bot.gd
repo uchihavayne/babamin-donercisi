@@ -7,6 +7,7 @@
 # olcumu basar: gelen / servis / kacan musteri, kazanc, bekleme nedenleri.
 #   godot --headless --path . --script tests/usta_bot.gd --quit-after 100000000 -- --test [--gun 12] [--gecikme 0.6] [--tohum 1]
 #       [--tam] (butun yukseltmeler) [--sehir N] (0-8; 8 Demirkent) [--ilk G] (baslangic gunu) [--up a,b] [--iz]
+#       [--itibar X] (dukkan itibarini her gunun basinda X yildiza sabitler: 2,5 = etkisiz taban cizgisi, 5 / 0 = uc deger; verilmezse dogal)
 extends SceneTree
 const J = preload("res://scripts/js_compat.gd")
 var game: Node
@@ -23,6 +24,7 @@ var kapanis := {"bekleyen": 0, "tahtada": 0}
 var iz := false
 var son_spawn := 0.0
 var son_eylem := ""
+var itibar_sabit := -1.0   # >= 0: her gunun basinda dukkan itibari bu degere sabitlenir (ekonomi olcumu)
 
 func _initialize() -> void: call_deferred("run")
 
@@ -362,7 +364,7 @@ func gun_oyna() -> Dictionary:
 	return {"gun": int(G.day), "sure": int(t_gun), "gelen": int(gun_say.get("gelen", 0)), "kacan": int(s.get("lost", 0)),
 		"tarif": {"bulunan": game.tarif_system.f_bulunanSayi(), "gelen": int(gun_say.get("tarif_gelen", 0)), "servis_toplam": tarif_servis},
 		"bahis_sonuc": ({"tip": str(bs.tip), "hedef": bs.hedef, "deger": bs.deger, "kazandi": bool(bs.kazandi)} if bs is Dictionary else null),
-		"durum": int(s.get("wraps", 0)), "iskender": int(s.get("isk", 0)), "icecek": int(s.get("drinks", 0)),
+		"itibar": snappedf(game.itibar_system.f_deger(), 0.01), "durum": int(s.get("wraps", 0)), "iskender": int(s.get("isk", 0)), "icecek": int(s.get("drinks", 0)),
 		"kazanc": int(s.get("earned", 0)), "bahsis": int(s.get("tips", 0)), "seri_en": int(s.get("seriEn", 0)), "seri_prim": int(s.get("seriPrim", 0)), "musteri": int(s.get("musteri", 0)), "not": game.seri_system.f_gunNotu(s), "acele_var": int(s.get("aceleVar", 0)), "acele_ok": int(s.get("aceleOk", 0)), "acele_kacan": int(s.get("aceleKacan", 0)), "acele_kazanc": int(s.get("aceleKazanc", 0)), "elestirmen": int(s.get("elestirmenVar", 0)), "yorum": s.get("yorum", 0.0), "taksit": int(s.get("debtPaid", 0)), "ceza": int(s.get("fine", 0)),
 		"ort_servis_sn": snappedf(ort, 0.1), "eylem": int(gun_say.get("eylem", 0)),
 		"bos_%": snappedf(100.0 * float(gun_say.get("bos_kare", 0)) / maxf(1.0, float(kare)), 0.1),
@@ -434,9 +436,11 @@ func run() -> void:
 		game.branch_draw.f_sehreGit(float(sehir))
 		ihlal(int(G.city) == sehir, "sehre gidilemedi: %s" % G.city)
 	iz = "--iz" in OS.get_cmdline_user_args()
+	itibar_sabit = float(arg("--itibar", "-1"))
 	print("USTA BOT gecikme %.2f sn, %d gun" % [gecikme, gunler])
 	for d in gunler:
 		G = game.j_G
+		if itibar_sabit >= 0.0: G.stats.itibar = itibar_sabit
 		var r := gun_oyna()
 		var dk := dukkan_ve_gece()
 		r["alinan"] = dk.alinan
