@@ -3,7 +3,7 @@
 import sys
 sys.path.insert(0, '/home/user/babamin-donercisi/art/konsept_cizim')
 from cz import *
-import arka, esya, sokak, ekran_a as A, ekran_b as B
+import arka, esya, sokak, ekran_a as A, ekran_b as B, musteri as M
 
 S = Sahne(1920, 1080, temiz=True, lw=1.25, bg="#2a2038")
 
@@ -13,9 +13,9 @@ A.tas_sutun(S, 0, 182, 3, koyu_sag=True)
 A.tas_sutun(S, 1738, 1920, 9, koyu_sag=False)
 A.pencere_manzara(S)
 KL = S.clip(rrect(A.WX0, A.WY0, A.WX1 - A.WX0, A.WY1 - A.WY0, 0))
-A.kiz_bust(S, 800, 376, 1.15, KL)
-A.teyze_bust(S, 1100, 380, 1.15, KL)
-A.memur_bust(S, 1410, 376, 1.15, KL)
+M.kiz(S, 800, 370, 1.22, KL)
+M.teyze(S, 1100, 370, 1.22, KL)
+M.memur(S, 1410, 370, 1.22, KL)
 A.cam_yansima(S)
 A.kepenk_ve_cerceve(S)
 A.denizlik(S)

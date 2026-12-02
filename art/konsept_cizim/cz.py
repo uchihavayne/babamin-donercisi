@@ -241,6 +241,19 @@ class Sahne:
             self.pat[k] = i
         return self.pat[k]
 
+    # ---- adli grup (Inkscape/Krita'da katman gibi gorunur)
+    @contextmanager
+    def grup(self, gid):
+        self.out.append(f'<g id="{gid}" inkscape:groupmode="layer" inkscape:label="{gid}">')
+        yield
+        self.out.append('</g>')
+
+    def kenar_isik(self, d, renk='#ffc0d8', dx=-5, dy=1.5, op=.75):
+        """arkadan gelen (gokyuzu) kenar isigi: sekil eksi kaydirilmis sekil = ince hilal"""
+        i = self.uid('mk')
+        self.defs.append(f'<mask id="{i}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><path d="{d}" fill="#fff"/><path d="{d}" fill="#000" transform="translate({dx},{dy})"/></mask>')
+        self.cur['wash'].append(f'<path d="{d}" fill="{renk}" opacity="{op}" mask="url(#{i})"/>')
+
     # ---- katman
     @contextmanager
     def layer(self, box=None, tf='', ws=2.3, blend=None, op=None, clip=None, soft=None):
@@ -343,7 +356,7 @@ class Sahne:
         tex = (f'<rect width="{self.w}" height="{self.h}" filter="url(#kagit)" style="mix-blend-mode:multiply" opacity=".36"/>'
                f'<rect width="{self.w}" height="{self.h}" fill="url(#vin)" style="mix-blend-mode:multiply"/>')
         if self.temiz:
-            return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
+            return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
                     f'<defs>{d}</defs><rect width="{self.w}" height="{self.h}" fill="{self.bg}"/>' + body + ''.join(self.ek) + '</svg>')
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
                 f'<defs>{d}{mk}</defs>{paper}' + (f'<g mask="url(#cerceve)">{body}</g>' if cerceve else body) + ''.join(self.ek) + tex + '</svg>')
