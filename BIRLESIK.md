@@ -642,3 +642,21 @@ Kullanıcı: "yemek stand yemek hazırlama oyunlarına bak karşılaştır, Shaw
 - Seri başarımlarının (10 / 30 / 75) eşikleri değişmedi; artık görünür olduğu için kapalı testte yeniden bakılabilir.
 - Plaka telefonda gerçek parmak / ekranla denenmedi (masaüstü benzetimi: 15 mantıksal piksel yüksekliğinde).
 
+### On beşinci tur, ikinci yarı: acele müşteri (kullanıcı: "acele müşteriyi ekle, tavan %10 kalsın deneyelim")
+
+Kullanıcı seri primi tavanını %10'da bıraktı ve [KARSILASTIRMA.md](KARSILASTIRMA.md)'deki öneriyi (VIP / acele müşteri) onayladı. Ayrıntılı kural ve gerekçe KARSILASTIRMA.md F4; ölçümler [ECONOMY.md](ECONOMY.md) "15. tur".
+
+| Bulgu (nasıl bulundu) | Etki | Çözüm |
+| --- | --- | --- |
+| Arcade türünün "özel müşteri" ritmi yok (rakip karşılaştırması) | Tüm müşteriler aynı sabırda / aynı değerde; "şimdi bırak, bunu yetiştir" kararı yok | `systems/customers/acele_system.gd` + `rendering/ui/acele_draw.gd`: sabrı %55, ≤ 2 ürün; balonda turuncu nabız çerçevesi + "!" rozeti + sabır çubuğunda yarım işareti; sabrın yarısı dolmadan servis **+%100**, geç **+%50** (bahşiş ve seri primi artırılmış değerden); kaçırınca ek ceza yok (kaçan müşteri + seri kopar). Tezgâha ulaşınca zil + "ACELE!" yazısı, ilk acele müşteride bir kez ipucu; gün sonu kartında sol üstte `ACELE n/m`; 2 başarım (`acele_5` "Yetiştirdim", `acele_30` "Sürat Ustası"; Steam kimliği `ACH_ACELE_5` / `ACH_ACELE_30`) |
+| **İlk ölçümde acele neredeyse hiç çıkmadı** (usta bot: 24 uygun günde 4 acele): üretim kancası yalnız kapıdan doğrudan giren müşteriyi görüyordu; kalabalıkta müşteriler önce sıraya giriyor | Acele tam da yoğun anlarda (anlamlı oldukları yerde) çıkmıyordu | Aynı deneme `kapidan_gir`'de de yapılıyor: sıradan içeri giren müşteri de acele olabilir; ölçüm: erken ~0,6, geç ~1 acele / gün |
+| Müşteri konuşma satırları (`j_LINES_*`) mevcut arayüzde hiç çizilmiyor (yalnız eski `legacy_order_draw` çiziyordu; `order_flow` yenisini kullanıyor) — acele için yazılan 6 replik + 30 çeviri ölü veri olacaktı (ekran görüntüsünde satır görünmedi) | Boşa çeviri / ölü veri | Acele repliği kaldırıldı (`j_LINES_ACELE` yok); geliş duyurusu yüzen "ACELE!" yazısı, zil ve ilk-sefer ipucu |
+
+**Yeni testler / araçlar**
+
+- `tests/acele.gd` (113 kontrol, `tests/hepsi.sh`'te): ödül kuralı (hızlı / geç / tam yarım / kusurlu / yuvarlama), tüm uygunluk koşulları (gün, evsiz, sıra, iskender, tarif, Demirkent, kesinti, lider, kapanış, günlük tavan, aynı anda tek, aralık), sabır ve ürün kısaltma, gerçek üretim ve sıradan giriş (sabit zarla), varış (yazı + ilk-sefer ipucu bir kez), ödeme muhasebesi (`kazanç = satış + acele ödülü + bahşiş + seri primi`, bahşiş bonus dâhil değerden), seri ile birlikte çalışma, kaçırma (tek kaçan + seri kopar + yazı), balon rozeti, gün sonu etiketi (TR / DE), başarımlar, 6 dilde çeviri, tasarım sabitlerinin kilidi. Bozma denemeleri: **33 / 33 yakalandı** (`mut_acele.py`; sabit değişikliklerini yakalamak için sabit kilidi eklendi).
+- `tests/usta_bot.gd` gün satırına `acele_var`, `acele_ok`, `acele_kacan`, `acele_kazanc`; `tools/ekran_senaryo.gd`: `acele`, `acele_gelis`, `gun_notu --acele_var N --acele_ok N`.
+- Test altyapısı: `acele_system.zar_test` yalnız testlerde zarı sabitler (üretim akışı kendiliğinden acele yapmasın / yapsın).
+
+**Bilerek yapılmayanlar:** acele repliği (yukarıdaki gerekçe); acele için ayrı ses (var olan `bell` yeterli, telefonda kısa titreşim de verir); iskenderli / tarifli sipariş acele edilmez (hazırlık süresi sabrı aşar).
+

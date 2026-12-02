@@ -16,7 +16,7 @@ Bu belge, "yemek standı ve yemek hazırlama oyunlarına, özellikle **Shawarma 
 ## 2. Bizim oyun nerede güçlü
 
 - **Borç + icra baskısı**: 5 milyon dolarlık borç, haftalık taksit, ihtar, kepenk mührü — rakiplerin "rahat öğütme"sinden bilinçli olarak farklı, "süreye karşı yarış" tonu.
-- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, 64 başarım.
+- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, 66 başarım.
 - **Tezgâh işi**: et kesme, ızgara, fritöz, sos, iskender, tatlı, telefon siparişi — hazırlık sırası gerçekten oynanıyor.
 - **Sahiplik**: internet gerekmez, reklam yok, uygulama içi satın alma yok, veri toplanmıyor; 6 dil; dokunmatik / fare / klavye / oyun kolu.
 
@@ -28,7 +28,7 @@ Bu belge, "yemek standı ve yemek hazırlama oyunlarına, özellikle **Shawarma 
 | 2 | **Gün sonu notu / puan** (Papa's yıldızı, Diner Dash hedef skoru) | Gün sonu kartı yalnız döküm (adet, kaçan, kazanç) | **YAPILDI** (F3: S/A/B/C damgası + "en uzun seri") |
 | 3 | **Kilometre taşı sevinci** ("ALEV ALDI!" gibi) | Yok | **YAPILDI** (5 / 10 / 20 / 35) |
 | 4 | **Zincir bozulunca belirgin kayıp** | Yalnız müşteri öfkesi sesi | **YAPILDI** (gri alev + "SERİ BOZULDU") |
-| 5 | **VIP / acele müşteri** (özel, süreli, yüksek ödüllü) | Yok | **ÖNERİ — onay bekliyor** (denge etkisi büyük, ayrı karar) |
+| 5 | **VIP / acele müşteri** (özel, süreli, yüksek ödüllü) | Yok | **YAPILDI** (F4: acele müşteri; kullanıcı onayıyla, 15. tur ikinci yarısı) |
 | 6 | **Günlük görev / ödül** (Cooking Fever) | Borç taksiti, icra, rakip bahsi zaten günlük hedef işi görüyor | **Yapılmadı**: ödül-döngüsü / reklam kokusu istemiyoruz |
 | 7 | **Dekor yükseltmesi** (Shawarma Legend) | KİŞİSELLEŞTİR menüsü + boyalar var | Var |
 | 8 | **Müzik / mizah** (Shawarma Legend övgüsü) | 7 ses dosyası, karakter replikleri | Müzik çeşitliliği az: **açık risk** (YAYIN.md'de lisans notu) |
@@ -50,6 +50,17 @@ Kural **değişmedi**: kusursuz teslim (öfkelenmeyen müşteri) zinciri +1 uzat
 - Not: **S** = kayıpsız + cezasız + en az 10 müşteri; **A** = kayıp ≤ %10; **B** = ≤ %25; **C** = daha kötü. Panelin sağ üst köşesinde damga gibi iner (S'de altın parıltı; S / A'da kısa ses, B / C'de ses yok). Ekonomiye etkisi **yok** — yalnız geri bildirim.
 - Bahşiş satırının soluna "en uzun seri N" (en az 3; iki yazı sığmıyorsa gösterilmez).
 
+### F4 — Acele müşteri (`scripts/systems/customers/acele_system.gd`, çizim `scripts/rendering/ui/acele_draw.gd`) — kullanıcı onayıyla
+
+Bazen gelen "özel müşteri": **sabrı normalin %55'i**, en çok 2 ürün ister. Sipariş balonu turuncu nabız çerçevesi + kırmızı "!" rozeti alır, sabır çubuğunda **yarım işareti** vardır. Tezgâha ulaşınca zil sesi + "ACELE!" yazısı; ilk acele müşteride bir kez kısa ipucu ("yarı süre dolmadan servis et: çift ödeme").
+
+- **Ödül:** sabrının **yarısı dolmadan** servis edersen satış değerinin **+%100'ü** (iki kat), geç kalırsan **+%50'si**; bahşiş bu artırılmış değerden hesaplanır; seri primi de. Kusurlu teslimde ödül yok.
+- **Kaçırırsan yeni ceza yok:** mevcut kural (kaçan müşteri + seri kopar). "Ceza yumuşatılmaz" ilkesi korundu; acele, beceriye açık ek risk / ödül.
+- **Ne zaman çıkar:** gün ≥ 4 (öğrenme günleri ve ilk icra öncesi korunur); sırada bekleyen, evsiz, iskender / tarif siparişli, Demirkent (ferman), elektrik kesintisi, lider bekleme, gün bitimine 25 sn kala değil; aynı anda tek; iki acele arası en az 4 müşteri; günde en çok 4; uygun her yeni müşteri için %10 olasılık.
+- **Kayıt:** gün sonu kartında sol üstte `ACELE n/m` (servis edilen / gelen); iki yeni başarım: **Yetiştirdim** (5 acele müşteri) ve **Sürat Ustası** (30) — `ACH_ACELE_5`, `ACH_ACELE_30`.
+- Sabitler tek yerde (`ILK_GUN`, `ORAN`, `ARA`, `GUN_MAX`, `SON_SN`, `SABIR`, `URUN_MAX`, `HIZLI_ESIK`, `ODUL`, `ODUL_HIZLI`).
+- **Bilerek yapılmayan:** müşteri repliği (acele repliği dâhil): mevcut arayüz müşteri konuşma satırlarını zaten çizmiyor (yalnız eski `legacy_order_draw` çiziyordu), bu yüzden eklenmedi.
+
 ### Doğrulama
 
 - `tests/seri.gd` (118 kontrol): prim oranı / yuvarlama / tavan, eşikler, gerçek teslim akışında zincir + muhasebe (`kazanç = satış + bahşiş + prim`, bahşiş primden bağımsız), kusurlu teslim ve sabrı biten müşteri ile kopma, evsiz misafirin zinciri etkilememesi, gün notu sınırları, 6 dilde çeviri, HUD plakası (görünürlük, `x7`, `+5%`), gün sonu damgası.
@@ -64,7 +75,7 @@ Kural **değişmedi**: kusursuz teslim (öfkelenmeyen müşteri) zinciri +1 uzat
 
 ## 6. Sıradaki öneriler (onay bekliyor)
 
-1. **VIP / "acele" müşteri** (düşük sabır, yüksek ödül, özel simge): arcade ritmini en çok hareketlendirecek ek; ama gün başına yoğunluk / sabır dengesini etkiler → önce tempo modeliyle ölçülmeli, sonra kapalı testte denenmeli.
+1. **Acele müşteri ayarı (kapalı test):** `ORAN`, `SABIR`, `ODUL` insan oyuncuyla izlenmeli (çok sık / çok zor / çok cömert mi?).
 2. **Seri başarımlarının tekrar tasarımı** (10 / 30 / 75): artık görünür olduğu için eşikler yeniden gözden geçirilebilir.
 3. **Müzik / ambiyans çeşitliliği** ve ses lisanslarının doğrulanması (YAYIN.md bölüm 4).
 4. **Gerçek cihazda 20 dakikalık serbest oyun**: seri göstergesinin telefonda boyutu / okunurluğu gerçek parmak ve ekranla teyit edilmeli (masaüstü benzetiminde plaka 15 mantıksal piksel yüksekliğinde).

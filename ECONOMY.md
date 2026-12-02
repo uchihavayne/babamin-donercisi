@@ -282,3 +282,16 @@ Bot hiç müşteri kaçırmadığı (zincir gün boyu kopmadığı) için bunlar
 
 **Ayar kolları:** `TAVAN` (0,10 → 0,05 etkiyi yarıya indirir), `ADIM` (basamak başına oran), `ESIK` (primin başladığı zincir). Kapalı testte "seri çok mu cömert" sorusu insan oyuncuyla birlikte bakılmalı ([YAYIN.md](YAYIN.md) bölüm 7).
 
+**Acele müşteri (aynı tur, ikinci yarı; `systems/customers/acele_system.gd`, kullanıcı onayıyla).** Sabrı normalin %55'i, ≤ 2 ürün; sabrın yarısı dolmadan servis **+%100**, geç **+%50** (bahşiş ve seri primi artırılmış değerden); kaçırınca yeni ceza yok (mevcut kural: kaçan müşteri + seri kopar). Gün ≥ 4; aynı anda tek; iki acele arası ≥ 4 müşteri; günde ≤ 4; uygun her müşteri için %10 (sıradan giren de dâhil). Sabitler `acele_system.gd` başında: `ILK_GUN`, `ORAN`, `ARA`, `GUN_MAX`, `SON_SN`, `SABIR`, `URUN_MAX`, `HIZLI_ESIK`, `ODUL`, `ODUL_HIZLI`.
+
+**Ölçüm (usta bot; ilk tur 0,6 sn hızda, ayrıca 1,1 sn "yavaş insan"):**
+
+| Durum | Acele (servis / gelen) | Acele ödülü, kazancın payı | Seri primi payı | Toplam (üst sınır) |
+| --- | --- | --- | --- | --- |
+| Erken oyun, gün 1-16 (147 müşteri) | 7 / 8 (1 kaçtı) | **%2,9** ($207) | %2,7 | ~%5,6 |
+| Orta oyun, gün 25-32 (107 müşteri) | 6 / 6 | **%2,8** ($147) | %4,1 | ~%6,9 |
+| Geç oyun, tüm yükseltmeler, gün 60-64 (194 müşteri) | 5 / 5 | **%1,2** ($279) | %6,6 | ~%7,8 |
+| Geç oyun, **yavaş** oyuncu (1,1 sn; 80 müşteri, 27 kaçan) | 1 / 5 (4 kaçtı) | %0,8 | %1,2 | ~%2,0 |
+
+Sıklık: erken ~0,6 acele / gün, geç ~1 / gün (gün 72-120 sn kadar kısa olduğu için; günlük tavan 4). Bot yetişkin hızda neredeyse hepsini yetiştirir, yani ödül sütunları **üst sınırdır**; yavaş oyuncu acelelerin çoğunu kaçırır (her biri yalnız bir kaçan müşteri + seri kopması, ek ceza yok) ve ödülü neredeyse hiç göremez. Yani beceri farkı büyüyor: iyi oyuncu geç oyunda seri + acele ile ~%8 daha hızlı kazanırken yavaş oyuncunun payı ~%2'de kalıyor. Ceza kuralları (icra, ihtar, mühür, sabır) **değişmedi**; `tests/tempo.gd` bahşiş / bonus saymadığı için tempo tablosu aynı.
+
