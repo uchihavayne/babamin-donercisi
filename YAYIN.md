@@ -26,7 +26,7 @@ Masaüstü benzetimi telefonu ve oyun kolunu taklit eder; **gerçek parmak, ger�
 | --- | --- |
 | Google Play | Geliştirici hesabı; **kendi benzersiz paket kimliğin** (şu an örnek `com.myfathersdoner.game`); AAB için `Project → Install Android Build Template` + `gradle_build/use_gradle_build=true` + `export_format=1`; **kendi release keystore'un** (kaybetme!); Play Console'un güncel hedef API şartı; veri güvenliği formu ("veri toplanmıyor"); içerik derecelendirme anketi (IARC); gizlilik politikası adresi |
 | App Store | Apple Developer hesabı, Team ID, provisioning, macOS + Xcode (Godot iOS profili Xcode projesi üretir); gizlilik "veri toplanmıyor"; yaş sınırı anketi |
-| Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; **başarım kimlikleri `ACH_<ID>` (66 başarım, yeni: `ACH_ACELE_5`, `ACH_ACELE_30`; Game Center: `<paket>.ach.<id>`) Steamworks'te önceden tanımlanmalı**; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
+| Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; **başarım kimlikleri `ACH_<ID>` (68 başarım, yeni: `ACH_ACELE_5`, `ACH_ACELE_30`, `ACH_OZEL_5`, `ACH_ELESTIRMEN_5`; Game Center: `<paket>.ach.<id>`) Steamworks'te önceden tanımlanmalı**; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
 | itch.io / web | `exports/babamin-donercisi.html` (tek dosya) ya da `…-web.zip` (index.html kökte) |
 
 Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Templates**. Komut satırı: `godot --headless --path . --export-release "Windows" exports/windows/MyFathersDoner.exe` (profil adları: Windows, macOS, Linux, Android, iOS, Web). Ayrıntı: [PLATFORMLAR.md](PLATFORMLAR.md) "Dışa aktarma".
@@ -57,8 +57,8 @@ Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devrald
 
 - 24 geliştirme hattı, 70 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya
 - 9 şube / şehir; her birinin kuralı (kuyruk, iddia, kusursuzluk…)
-- Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 66 başarım
-- Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), sabırsız "acele" müşteriler (yarı süre dolmadan servis et: çift ödeme), her gün sonunda S-A-B-C notu
+- Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 68 başarım
+- Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), sabırsız "acele" müşteriler (yarı süre dolmadan servis et: çift ödeme), kusursuzluk isteyen yemek eleştirmeni (iyi yorum: bonus + bahşiş artışı), her gün sonunda S-A-B-C notu
 - Piksel sanat + HD katman, 6 dil (TR EN DE FR ES PT)
 - Dokunmatik, fare, klavye ve oyun kolu; internet gerekmez, reklam yok
 
@@ -67,8 +67,8 @@ You inherited Dad's little kebab shop and a $5 million debt. Carve the doner, ro
 
 - 24 upgrade lines, 70 levels: from the knife to the grill, sauces to phone orders, an apprentice to Uncle
 - 9 branches / cities, each with its own rule (queues, high stakes, flawless service…)
-- Dad's Notebook: find lost recipes, nail them, earn bonuses; 66 achievements
-- Fast arcade rhythm: serve flawlessly back to back to build a streak (flame, bonus, milestones), beat impatient rush customers (serve before half their patience is gone: double pay) and get an S-A-B-C grade every day
+- Dad's Notebook: find lost recipes, nail them, earn bonuses; 68 achievements
+- Fast arcade rhythm: serve flawlessly back to back to build a streak (flame, bonus, milestones), beat impatient rush customers (serve before half their patience is gone: double pay), win over the food critic (flawless service: a good review, bonus and bigger tips) and get an S-A-B-C grade every day
 - Pixel art with an HD layer, 6 languages (TR EN DE FR ES PT)
 - Touch, mouse, keyboard and gamepad; no internet needed, no ads
 
@@ -93,5 +93,6 @@ Bot ve tempo modeli yön gösterir, **insan oyuncu yerine geçmez**. Kapalı tes
 | Müşteri sabrı / yoğunluk (bot hızında kimse kaçmıyor) | `progression_system.f_dayCfg`, `equipment_tuning.gd` |
 | Yükseltme fiyatları (ilk 10 gün) | `data/upg.gd` |
 | Şehir kuralları dengeli mi (İstanbul / Manila yoğun, prim yetiyor mu) | `data/sehir_kural.gd`, `city_rules.ZIYARET_PRIM` |
+| Eleştirmen çok sık / çok acımasız mı (hata yapana bahşiş -%25) | `elestirmen_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `ODUL`, `YORUM`; [ECONOMY.md](ECONOMY.md) "16. tur" |
 | Acele müşteri çok sık / çok zor / çok cömert mi | `acele_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `SABIR`, `ODUL`, `ODUL_HIZLI`; [ECONOMY.md](ECONOMY.md) "15. tur" |
 | Seri primi çok mu cömert / seri göstergesi telefonda okunuyor mu | `seri_system.gd`: `TAVAN`, `ADIM`, `ESIK`; [ECONOMY.md](ECONOMY.md) "15. tur" |

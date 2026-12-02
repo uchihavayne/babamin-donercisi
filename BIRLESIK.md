@@ -660,3 +660,30 @@ Kullanıcı seri primi tavanını %10'da bıraktı ve [KARSILASTIRMA.md](KARSILA
 
 **Bilerek yapılmayanlar:** acele repliği (yukarıdaki gerekçe); acele için ayrı ses (var olan `bell` yeterli, telefonda kısa titreşim de verir); iskenderli / tarifli sipariş acele edilmez (hazırlık süresi sabrı aşar).
 
+## On altıncı tur (2026-12-02): daha çok özel müşteri, görünmeyen metinler, ölü kaydırıcı
+
+Kullanıcı: "oyunu geliştirmeye devam et, başka neler ekleyebiliriz". Aday listesi ve gerekçe: [KARSILASTIRMA.md](KARSILASTIRMA.md) F5 / F6 / bölüm 6.
+
+| Bulgu (nasıl bulundu) | Etki | Çözüm |
+| --- | --- | --- |
+| Özel karakterlerin (kuzeyli, kimyager, çırak, kraliçe, bilge) 6 dilde çevrili esprili repliklerini çizen kod yok: tek çizen yer kullanılmayan `legacy_order_draw` (kod okuma + ekran görüntüsünde satır görünmedi) | Yazılmış ve çevrilmiş mizah oyuncuya hiç ulaşmıyordu | `systems/customers/tanisma_system.gd`: özel karakter tezgâha ilk geldiğinde repliği bir kez gösterir; gizli başarım "Tanıdık Yüzler" (5 karakter) |
+| **Ayarlardaki MÜZİK kaydırıcısı hiçbir şey yapmıyordu** (kod okuma: `native_platform.f_musSet` örnekli sokak sesi varken müzik modunu zorla kapatıyor; sokak / yağmur döngüleri SFX kanalındaydı) | Gerçek ses ayarı yanıltıcı; ortam sesi ayrı kısılamıyordu | Sokak / yağmur / cam yağmuru döngüleri "mus" kanalına alındı, etiket **MÜZİK VE ORTAM** (6 dil); kızartma / para / korna efekt kanalında; `tests/ses_kanallari.gd` iki kaydırıcının ayrı şeyleri kıstığını doğrular |
+| Seri plakası ilk göründüğünde ne olduğunu açıklayan bir şey yok (oyuncu eleştirisi beklenen nokta) | Yeni oyuncu plakayı anlamayabilir | İlk kez zincir 2'ye ulaşınca (öğretici günü hariç) bir kez ipucu |
+| İkinci özel müşteri tipi yok: acele yalnız hızı sınıyor | Tüm "özel" durumlar aynı beceriyi (hız) ister | **Eleştirmen müşteri**: sabır normal, hata kabul etmez (kusursuzluk); iyi yorum +%150 ödül + kalan gün bahşiş +%25, hata / kaçış = kötü yorum, bahşiş -%25; mor balon çerçevesi + yıldız rozeti, HUD'da YORUM plakası; başarım "Yıldızlı Yorum" (5 iyi yorum). Acele ile aynı anda olmaz |
+
+**Yeni testler / araçlar**
+
+- `tests/elestirmen.gd` (103 kontrol): sabit kilidi, ödül / bahşiş çarpanı (yuvarlama), tüm uygunluk koşulları, acele ile karşılıklı dışlama, kısaltma + sabır, aralık / zar / sıra / evsiz, gerçek üretim ve sıradan giriş, varış + ipucu bir kez, iyi / kötü yorum muhasebesi (kendi bahşişi yorumdan etkilenmez, sonraki müşteri +%25 / -%25), kaçış, gün sonunda sıfırlanma, balon / HUD çizimi, başarım, 6 dil. Bozma denemeleri: **34 / 34 yakalandı** (iki eşdeğer yedek kontrol çıkarıldı).
+- `tests/tanisma.gd` (57 kontrol; bozma 6 / 6), `tests/seri.gd` ipucu kontrolleri (bozma 3 / 3), `tests/ses_kanallari.gd` (18).
+- `tests/usta_bot.gd` gün satırına `elestirmen`, `yorum`; `tools/ekran_senaryo.gd`: `elestirmen`, `elestirmen_yorum`, `tanisma`.
+
+**Doğrulama**
+
+- Kaos botu (`--gec 1 --menu 1`, tohum 13 ve 41, 9000 kare, gerçek kabuk + HD): betik hatası 0, ihlal 0; usta bot erken / orta / geç oyun: betik hatası 0, ihlal 0; çeviri taraması 0 eksik; 6 dilde yazı taşması temiz (başarım paneli: "servis" grubu 11 rozet).
+
+**Bilerek yapılmayanlar (karar / veri gerekir)**
+
+- **Müzik motoru** (`native_platform.f_musTick`) hâlâ kapalı: kulakla karar gerektirir (bkz. KARSILASTIRMA.md bölüm 6).
+- **Hızlı Oyun modu**, **dükkân itibarı**, **zor mod**: büyük, ekonomiyi / durum yapısını etkiler; onay bekliyor.
+- Rekor paneline satır eklenmedi: panel zaten dolu; seri / acele / S günü bilgileri gün sonu kartında.
+

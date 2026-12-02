@@ -295,3 +295,19 @@ Bot hiç müşteri kaçırmadığı (zincir gün boyu kopmadığı) için bunlar
 
 Sıklık: erken ~0,6 acele / gün, geç ~1 / gün (gün 72-120 sn kadar kısa olduğu için; günlük tavan 4). Bot yetişkin hızda neredeyse hepsini yetiştirir, yani ödül sütunları **üst sınırdır**; yavaş oyuncu acelelerin çoğunu kaçırır (her biri yalnız bir kaçan müşteri + seri kopması, ek ceza yok) ve ödülü neredeyse hiç göremez. Yani beceri farkı büyüyor: iyi oyuncu geç oyunda seri + acele ile ~%8 daha hızlı kazanırken yavaş oyuncunun payı ~%2'de kalıyor. Ceza kuralları (icra, ihtar, mühür, sabır) **değişmedi**; `tests/tempo.gd` bahşiş / bonus saymadığı için tempo tablosu aynı.
 
+## 16. tur: eleştirmen müşteri (`systems/customers/elestirmen_system.gd`)
+
+Acele hızı sınar, eleştirmen kusursuzluğu: sabır normal; **tüm sipariş kusursuzsa iyi yorum** (satış değerinin **+%150'si** + **kalan gün bahşişler +%25**), **hata ya da kaçış kötü yorum** (kalan gün bahşişler **-%25**, ek ceza yok). Etki yalnız sonraki müşterileri etkiler, gün sonunda sıfırlanır. Gün ≥ 8, günde ≤ 1, iki eleştirmen arası ≥ 6 müşteri, uygun müşteri için %7, aynı anda tek özel müşteri (acele ile birlikte olmaz). Sabitler `elestirmen_system.gd` başında: `ILK_GUN`, `ORAN`, `ARA`, `ILK_BEKLE`, `GUN_MAX`, `SON_SN`, `URUN_MAX`, `ODUL`, `YORUM`.
+
+**Ölçüm (usta bot, 0,6 sn insan hızı; bot hiç hata yapmaz, yani hep iyi yorum alır — üst sınır):**
+
+| Durum | Eleştirmen (gün) | Not |
+| --- | --- | --- |
+| Erken oyun, gün 1-24 (205 müşteri) | 2 / 17 gün (~0,12) | gün 8'den önce çıkmaz; günler kısa ve müşteri az |
+| Orta oyun, gün 30-37 (102 müşteri) | 2 / 8 gün (~0,25) | |
+| Geç oyun, tüm yükseltmeler, gün 60-65 (229 müşteri) | 5 / 6 gün (~0,83) | günde ~38 müşteri: günlük tavan (1) belirleyici |
+
+Eleştirmenli geç oyun günleri ~$4,8-5,1k, eleştirmensiz gün ~$4,3k (aynı koşulda küçük örnek, gürültülü): tahminen eleştirmenli günde ~%5-6 ek (kendi bonusu ~%3 + kalan günün bahşişi ~%2-3). Ortalamada geç oyun mükemmel oyun için **~%4-5**. **Toplam üst sınır** (geç oyun, mükemmel oyuncu): seri primi ~%6,6 + acele ~%1-3 + eleştirmen ~%4-5 = **~%12-14**; hata yapan / yavaş oyuncuda bu pay çok küçük, hatta eleştirmenden kötü yorum alırsa bahşişte -%25 (yani tersine döner). Ceza kuralları (icra, ihtar, mühür, sabır) değişmedi; `tests/tempo.gd` bahşiş / bonus saymadığı için tempo tablosu aynı.
+
+**Ayar kolları:** `ODUL` (1,5 → 1,0 bonusu üçte ikiye indirir), `YORUM` (0,25 → 0,15), `ORAN` / `GUN_MAX` (sıklık). Mükemmel oyunun toplam payı kapalı testte "fazla cömert" bulunursa ilk kısılacak: eleştirmen ödülü, sonra seri tavanı.
+

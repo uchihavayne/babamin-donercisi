@@ -16,7 +16,7 @@ Bu belge, "yemek standı ve yemek hazırlama oyunlarına, özellikle **Shawarma 
 ## 2. Bizim oyun nerede güçlü
 
 - **Borç + icra baskısı**: 5 milyon dolarlık borç, haftalık taksit, ihtar, kepenk mührü — rakiplerin "rahat öğütme"sinden bilinçli olarak farklı, "süreye karşı yarış" tonu.
-- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, 66 başarım.
+- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, 68 başarım.
 - **Tezgâh işi**: et kesme, ızgara, fritöz, sos, iskender, tatlı, telefon siparişi — hazırlık sırası gerçekten oynanıyor.
 - **Sahiplik**: internet gerekmez, reklam yok, uygulama içi satın alma yok, veri toplanmıyor; 6 dil; dokunmatik / fare / klavye / oyun kolu.
 
@@ -61,6 +61,20 @@ Bazen gelen "özel müşteri": **sabrı normalin %55'i**, en çok 2 ürün ister
 - Sabitler tek yerde (`ILK_GUN`, `ORAN`, `ARA`, `GUN_MAX`, `SON_SN`, `SABIR`, `URUN_MAX`, `HIZLI_ESIK`, `ODUL`, `ODUL_HIZLI`).
 - **Bilerek yapılmayan:** müşteri repliği (acele repliği dâhil): mevcut arayüz müşteri konuşma satırlarını zaten çizmiyor (yalnız eski `legacy_order_draw` çiziyordu), bu yüzden eklenmedi.
 
+### F5 — Eleştirmen müşteri (`scripts/systems/customers/elestirmen_system.gd`, çizim `scripts/rendering/ui/elestirmen_draw.gd`) — 16. tur
+
+Acele **hızı** sınar, eleştirmen **kusursuzluğu**: sabır normal, ama hata kabul etmez. Balonu mor çerçeve + yıldız rozeti alır; gelince zil + "ELEŞTİRMEN!" + ilk seferde ipucu.
+
+- **İyi yorum** (tüm sipariş kusursuz): satış değerinin **+%150'si** ve **kalan gün bahşişler +%25**. **Kötü yorum** (hata yaparsan ya da sabrı biterse): kalan gün bahşişler **-%25**. Etki yalnız **sonraki** müşterileri etkiler, gün sonunda sıfırlanır; HUD'da seri plakasının altında "YORUM +25% / -25%" plakası.
+- Gün ≥ 8, günde ≤ 1, iki eleştirmen arası ≥ 6 müşteri, uygun müşteri için %7; tarifli sipariş / evsiz / sıra / Demirkent / kesinti / lider / kapanış yakını değil; **aynı anda tek özel müşteri** (acele ile birlikte olmaz). Sipariş en çok 3 ürün (fazlası kısaltılır).
+- Başarım **Yıldızlı Yorum** (5 iyi yorum; `ACH_ELESTIRMEN_5`).
+
+### F6 — Küçük cilalar (16. tur)
+
+- **Özel karakter tanışması** (`systems/customers/tanisma_system.gd`): kuzeyli, kimyager, çırak, kraliçe ve bilge (günde ≤ 1, birkaç günde bir gelen özel müşteriler) tezgâha ilk geldiğinde esprili repliği bir kez gösterilir. Bu satırlar 6 dilde çevrilmişti ama **hiç görünmüyordu**: müşteri konuşma satırlarını çizen tek kod, kullanılmayan `legacy_order_draw`'taydı. Gizli başarım **Tanıdık Yüzler** (5 karakterin hepsi).
+- **Seri ipucu:** seri plakası ilk göründüğünde (öğretici günü hariç) bir kez ne olduğunu söyler.
+- **Ölü ses kaydırıcısı düzeltildi:** ayarlardaki MÜZİK kaydırıcısı hiçbir şey yapmıyordu (prosedürel müzik motoru, örnekli sokak sesi varken zorla kapatılıyor: `native_platform.f_musSet`). Sokak / yağmur / cam yağmuru ortam döngüleri artık "mus" kanalında ve etiket **MÜZİK VE ORTAM**; kızartma / para / korna efekt kanalında kaldı. (Müzik motoru hâlâ kapalı: bkz. aşağıda öneri.)
+
 ### Doğrulama
 
 - `tests/seri.gd` (118 kontrol): prim oranı / yuvarlama / tavan, eşikler, gerçek teslim akışında zincir + muhasebe (`kazanç = satış + bahşiş + prim`, bahşiş primden bağımsız), kusurlu teslim ve sabrı biten müşteri ile kopma, evsiz misafirin zinciri etkilememesi, gün notu sınırları, 6 dilde çeviri, HUD plakası (görünürlük, `x7`, `+5%`), gün sonu damgası.
@@ -73,9 +87,14 @@ Bazen gelen "özel müşteri": **sabrı normalin %55'i**, en çok 2 ürün ister
 - **Görsel dile dokunma**: yeni gösterge mevcut paletle ve mevcut yazı tipiyle çizildi; hiçbir sprite / HD katman değişmedi.
 - **Cezayı yumuşatma**: icra, ihtar, kepenk mührü, sabır süreleri aynı. Seri primi yalnız beceriye ödül; kopunca prim kaybolur, başka bir ceza eklenmedi.
 
-## 6. Sıradaki öneriler (onay bekliyor)
+## 6. Sıradaki öneriler (karar senin)
 
-1. **Acele müşteri ayarı (kapalı test):** `ORAN`, `SABIR`, `ODUL` insan oyuncuyla izlenmeli (çok sık / çok zor / çok cömert mi?).
-2. **Seri başarımlarının tekrar tasarımı** (10 / 30 / 75): artık görünür olduğu için eşikler yeniden gözden geçirilebilir.
-3. **Müzik / ambiyans çeşitliliği** ve ses lisanslarının doğrulanması (YAYIN.md bölüm 4).
-4. **Gerçek cihazda 20 dakikalık serbest oyun**: seri göstergesinin telefonda boyutu / okunurluğu gerçek parmak ve ekranla teyit edilmeli (masaüstü benzetiminde plaka 15 mantıksal piksel yüksekliğinde).
+Bu turda ve öncekinde yapılanlar (seri, gün notu, acele, eleştirmen, tanışma) hızlı arcade ritmini oturttu. Aday sırası (değer / risk):
+
+1. **Hızlı Oyun (arcade) modu** — kampanyadan bağımsız 90-120 sn'lik tur: borç yok, seri + acele + eleştirmen ile puan, yerel en yüksek skor, kısa oturum için telefonda ideal; mağaza sayfasında "arcade modu" olarak güçlü bir satır. **Büyük** (durum yalıtımı, başlık menüsü, sonuç ekranı): önce senin onayın.
+2. **Dükkân itibarı (yıldız)** — gün notlarından (S/A/B/C) biriken 1-5 yıldız; yüksek itibar = biraz daha çok müşteri + bahşiş, düşük = az. Uzun vadeli hedef ve "kalite önemli" hissi. **Ekonomiyi etkiler**: tempo modeline eklenip yeniden ölçülmeli.
+3. **Müzik** — prosedürel müzik motoru kodda var (`native_platform.f_musTick`, tempo / dizi verisi `j_SCALE`, `j_MEL`) ama kapalı. Açıp "süre azaldıkça tempo artsın" yapmak yarış hissini en çok güçlendirecek tek şey; **ben duyamadığım için** kulakla senin onayın şart (telefonda dene, MÜZİK VE ORTAM kaydırıcısı artık çalışıyor).
+4. **Zor mod / Oyun+** (borç bitince): daha sert sabır, daha sık acele / eleştirmen, ek hedefler.
+5. **Müşteri albümü**: özel karakter koleksiyonu için küçük bir panel (şu an yalnız ipucu + gizli başarım).
+6. **Mağaza görselleri paketi**: 6 dil × yatay telefon ekran görüntüleri (araç hazır: `tools/ekran_senaryo.gd`), özellik grafiği.
+7. **Gerçek cihazda 20 dakikalık serbest oyun** ve **kapalı test** (seri / acele / eleştirmen ayarları: `ORAN`, `SABIR`, `ODUL`, `YORUM`).
