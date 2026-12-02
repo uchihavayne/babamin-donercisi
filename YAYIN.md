@@ -93,6 +93,7 @@ Bot ve tempo modeli yön gösterir, **insan oyuncu yerine geçmez**. Kapalı tes
 | Müşteri sabrı / yoğunluk (bot hızında kimse kaçmıyor) | `progression_system.f_dayCfg`, `equipment_tuning.gd` |
 | Yükseltme fiyatları (ilk 10 gün) | `data/upg.gd` |
 | Şehir kuralları dengeli mi (İstanbul / Manila yoğun, prim yetiyor mu) | `data/sehir_kural.gd`, `city_rules.ZIYARET_PRIM` |
+| Süre bitince gün anında bitiyor (son müşteri yetişmezse kesilir): ilk 12 günde botta kazanç ~%26 düştü; erken günler fazla sert mi? | `progression_system.f_dayCfg` (gün süresi `len`), `game_loop.SON_MUSTERI`, `customer_system.YER_BEKLE`; [ECONOMY.md](ECONOMY.md) "18. tur" |
 | Dükkân itibarı çok mu cömert / 5. yıldız çok mu zor (11 ardışık S günü; bir kötü gün düşürür) | `itibar_system.gd`: `HEDEF`, `ADIM`, `MUSTERI`, `BAHSIS`, `YILDIZ_PAY`; [ECONOMY.md](ECONOMY.md) "17. tur" |
 | Eleştirmen çok sık / çok acımasız mı (hata yapana bahşiş -%25) | `elestirmen_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `ODUL`, `YORUM`; [ECONOMY.md](ECONOMY.md) "16. tur" |
 | Acele müşteri çok sık / çok zor / çok cömert mi | `acele_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `SABIR`, `ODUL`, `ODUL_HIZLI`; [ECONOMY.md](ECONOMY.md) "15. tur" |

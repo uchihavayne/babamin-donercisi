@@ -103,9 +103,7 @@ func run() -> void:
 	game.j_G.day = 10.0
 	c.homeless = true
 	check(not E.f_uygun(c), "a homeless guest is never a critic")
-	c.homeless = false; c.state = "sira"
-	check(not E.f_uygun(c), "a queued customer is never a critic")
-	c.state = "wait"; c.acele = true
+	c.homeless = false; c.state = "wait"; c.acele = true
 	check(not E.f_uygun(c), "a rush customer is never also a critic")
 	c.erase("acele")
 	check(E.f_uygun(musteri([{"kind": "plate"}])), "an iskender order can be judged (a critic tries the signature dish)")
@@ -147,23 +145,22 @@ func run() -> void:
 	E.f_yap(uc)
 	check(uc.items.size() == 2 and absf(float(uc.patMax) - 40.0 * 1.45) < 1e-6, "a short order and its patience stay as they are")
 	check(float(game.j_G.stat.elestirmenVar) == 2.0 and float(game.j_G.stat.elestirmenBekle) == float(E.ARA), "counters: critics today, cooldown reset to %d" % E.ARA)
-	# ---- 4) f_dene: ilk aralik, zar, aralik; sira / evsiz sayilmaz
+	# ---- 4) f_dene: ilk aralik, zar, aralik; evsiz sayilmaz
 	fresh(10.0)
 	var gc: Array = []
 	for i in E.ILK_BEKLE: gc.append(musteri())
-	for i in E.ILK_BEKLE - 1: check(not E.f_dene(gc[i], false, 0.0), "customer %d of the day is never a critic (initial gap %d)" % [i + 1, E.ILK_BEKLE])
-	check(E.f_dene(gc[E.ILK_BEKLE - 1], false, 0.0) and gc[E.ILK_BEKLE - 1].get("elestirmen", false), "customer %d can be a critic when the dice allow" % E.ILK_BEKLE)
+	for i in E.ILK_BEKLE - 1: check(not E.f_dene(gc[i], 0.0), "customer %d of the day is never a critic (initial gap %d)" % [i + 1, E.ILK_BEKLE])
+	check(E.f_dene(gc[E.ILK_BEKLE - 1], 0.0) and gc[E.ILK_BEKLE - 1].get("elestirmen", false), "customer %d can be a critic when the dice allow" % E.ILK_BEKLE)
 	gc[E.ILK_BEKLE - 1].state = "served"
-	for i in E.ARA - 1: check(not E.f_dene(musteri(), false, 0.0), "gap customer %d after a critic is not one" % (i + 1))
+	for i in E.ARA - 1: check(not E.f_dene(musteri(), 0.0), "gap customer %d after a critic is not one" % (i + 1))
 	var yeni := musteri()
 	game.j_G.stat.elestirmenVar = 0.0
-	check(E.f_dene(yeni, false, 0.0), "after %d customers another critic can come (once the daily cap allows)" % E.ARA)
-	check(not E.f_dene(musteri(), false, 1.0), "a bad dice roll never makes a critic")
+	check(E.f_dene(yeni, 0.0), "after %d customers another critic can come (once the daily cap allows)" % E.ARA)
+	check(not E.f_dene(musteri(), 1.0), "a bad dice roll never makes a critic")
 	var bek: float = float(game.j_G.stat.elestirmenBekle)
-	check(not E.f_dene(musteri(), true, 0.0) and float(game.j_G.stat.elestirmenBekle) == bek, "a queued customer neither converts nor eats the gap")
 	var ev := musteri(); ev.homeless = true
-	check(not E.f_dene(ev, false, 0.0) and float(game.j_G.stat.elestirmenBekle) == bek, "a homeless guest neither converts nor eats the gap")
-	# ---- 5) gercek uretim akisi (sabit zar) + siradan giris
+	check(not E.f_dene(ev, 0.0) and float(game.j_G.stat.elestirmenBekle) == bek, "a homeless guest neither converts nor eats the gap")
+	# ---- 5) gercek uretim akisi (sabit zar)
 	fresh(10.0)
 	game.j_G.stat.elestirmenBekle = 0.0
 	E.zar_test = 0.0
@@ -173,14 +170,6 @@ func run() -> void:
 	game.j_G.stat.elestirmenBekle = 0.0
 	game.customer_system.f_spawnCustomer()
 	check(not game.j_G.customers.back().get("elestirmen", false), "a second critic cannot spawn while the first is alive")
-	E.zar_test = 1.0
-	fresh(10.0)
-	game.j_G.stat.elestirmenBekle = 0.0
-	var sirali := musteri()
-	sirali.state = "sira_gir"; sirali.slot = 0.0
-	E.zar_test = 0.0
-	game.customer_system.kapidan_gir(sirali)
-	check(sirali.get("elestirmen", false) and sirali.state == "walkin", "a customer entering from the queue can be a critic")
 	E.zar_test = 1.0
 	# ---- 6) varis: yazi + ilk-sefer ipucu (bir kez)
 	fresh(10.0)

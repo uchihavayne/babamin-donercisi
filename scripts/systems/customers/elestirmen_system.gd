@@ -2,7 +2,7 @@
 # elestirmeni normal sabirla gelir, ama hata kabul etmez: tum siparisi kusursuz (mad olmayan) teslim edersen IYI YORUM
 # (satis degerinin +%150'si + kalan gun bahsisler +%25); hata yaparsan ya da sabri biterse KOTU YORUM (kalan gun bahsisler -%25).
 # Yorum etkisi gunluk stat.yorum'dadir (gun degisince sifirlanir) ve yalnizca SONRAKI musterilerin bahsisini etkiler.
-# Uretim (f_dene; acele_system ile ayni yerlerden): gun >= ILK_GUN; sirada bekleyen / evsiz / tarifli / ferman / kesinti / lider /
+# Uretim (f_dene; acele_system ile ayni yerlerden): gun >= ILK_GUN; evsiz / tarifli / ferman / kesinti / lider /
 # kapanis yakini degil; ayni anda tek ozel musteri (acele dahil), iki elestirmen arasi >= ARA musteri, gunluk tavan, olasilik ORAN.
 # Cizim: rendering/ui/elestirmen_draw.gd. Sabitler tek yerde; ayar notu: ECONOMY.md "16. tur".
 extends "res://scripts/core/game_module.gd"
@@ -37,7 +37,6 @@ func f_uygun(c: Variant) -> bool:
 	if not (G is Dictionary) or not (st is Dictionary) or not (c is Dictionary): return false
 	if J.n(G.get("day", 0.0)) < float(ILK_GUN): return false
 	if J.truth(c.get("homeless")) or J.truth(c.get("acele")) or J.truth(c.get("elestirmen")): return false
-	if str(c.get("state")) == "sira": return false
 	if J.truth(game.progression_system.f_fermanSehri(G)): return false
 	if J.truth(G.get("kesinti")) or J.truth(game.leader_system.f_liderBekliyor()): return false
 	if J.n(G.get("timeLeft", 0.0)) < SON_SN: return false
@@ -49,11 +48,11 @@ func f_uygun(c: Variant) -> bool:
 		if it.get("tarif") != null: return false   # adiyla istenen tarif siparisi (ozel sos kurali) elestirilmez
 	return true
 
-# gelen her yeni (sirasiz, evsiz olmayan) musteri icin bir kez (acele_system.f_dene ile ayni yerden): aralik azalir, kosullar + zar uygunsa elestirmen olur
-func f_dene(c: Variant, kapida: bool, zar: float = -1.0) -> bool:
+# gelen her yeni (evsiz olmayan) musteri icin bir kez (acele_system.f_dene ile ayni yerden): aralik azalir, kosullar + zar uygunsa elestirmen olur
+func f_dene(c: Variant, zar: float = -1.0) -> bool:
 	var st: Variant = _st()
 	if not (st is Dictionary) or not (c is Dictionary): return false
-	if kapida or J.truth(c.get("homeless")): return false
+	if J.truth(c.get("homeless")): return false
 	var bekle: float = maxf(0.0, J.n(st.get("elestirmenBekle", float(ILK_BEKLE))) - 1.0)
 	st["elestirmenBekle"] = bekle
 	if bekle > 0.0 or not f_uygun(c): return false

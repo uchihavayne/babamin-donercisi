@@ -2,28 +2,11 @@
 extends "res://scripts/core/game_module.gd"
 
 # game.js:2525
-# BIRLESIK (9. tur, genel test): gun ani bitiyordu — musteri sure bitimine 2 sn
-# kalana kadar geliyor, sure dolunca sıradakiler sayilmadan kayboluyor ve
-# hazirlanan urun bosa gidiyordu. Artik son SON_MUSTERI sn yeni musteri gelmez;
-# sure dolunca kepenk iner, kapidaki sira gider, iceridekiler servis edilene ya
-# da sabri tukenene kadar (en fazla KAPANIS_SINIR sn) gun surer.
+# BIRLESIK (18. tur, kullanici: "zaman bitince son musterinin zaman bittikten sonra bile kalmasini kaldir; zaman bitti mi gun
+# biter, musteri biter"): sure 0'a inince gun ANINDA biter; iceridekiler (servis edilmemisler dahil) gunle birlikte biter ve
+# kacan sayilmaz. (9. turdaki "kepenk iner, iceridekiler bitene / en cok 45 sn gun surer" kapanis asamasi kaldirildi.) Yine de
+# son SON_MUSTERI sn yeni musteri gelmez: gelen, sure dolmadan servis edilebilsin.
 const SON_MUSTERI := 15.0
-const KAPANIS_SINIR := 45.0
-
-func kapanis_bitti() -> bool:
-	for c in game.j_G.customers:
-		# sira_gir: yeri ayrilmis, kapiya yuruyor (kapanis_basla onu da gonderir)
-		if c.get("state") in ["walkin", "wait", "sira_gir"]: return false
-	return true
-
-func kapanis_basla() -> void:
-	game.j_G.kapanis = {"t": 0.0}
-	# disarida bekleyenler (kapiya yuruyen dahil) sessizce dagilir
-	for c in game.j_G.customers:
-		if c.get("state") in ["sira", "sira_gir"]: game.customer_system.kapidan_don(c)
-	game.session_system.f_say("Kepenk iniyor — içerideki müşterileri bitir")
-	game.effects.f_ftext(game.localization.f_T("SON MÜŞTERİLER"), float(game.j_W) / 2.0, 96.0, game.j_P.au0, {"sc": 2.0, "life": 2.0})
-	J.method(game.j_SFX, "warn", [])
 
 func f_updatePlay(p_dt: Variant = null) -> Variant:
 	var v_hedefA: Variant = null
@@ -57,13 +40,6 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 				J.method(game.j_SFX, "tick", [])
 		if J.le(J.getv(game.j_G, "timeLeft"), 0.0):
 			J.setv(game.j_G, "timeLeft", 0.0)
-			if kapanis_bitti():
-				game.session_system.f_endDay()
-				return null
-			kapanis_basla()
-	elif (not J.truth(v_ogretimde)) and game.j_G.get("kapanis") is Dictionary:
-		game.j_G.kapanis.t = J.n(game.j_G.kapanis.t) + J.n(v_dt)
-		if kapanis_bitti() or J.n(game.j_G.kapanis.t) >= KAPANIS_SINIR:
 			game.session_system.f_endDay()
 			return null
 	game.event_system.f_kesintiGuncelle(v_dt)
@@ -72,7 +48,7 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 	if ((not J.truth(v_ogretimde)) and J.gt(J.getv(game.j_G, "timeLeft"), SON_MUSTERI)):
 		J.setv(game.j_G, "spawnT", (J.getv(game.j_G, "spawnT") - v_dt))
 		if J.le(J.getv(game.j_G, "spawnT"), 0.0):
-			game.customer_system.f_spawnCustomer()
+			var v_geldi: Variant = game.customer_system.f_spawnCustomer()
 			v_wm = (1.75 if J.truth(game.weather_system.f_isRain()) else J.method(game.j_TUN, "havaGelis", [game.j_G]))
 			if J.truth(game.weather_system.f_macDalgada()):
 				v_wm = (v_wm * game.j_MAC_HIZ)
@@ -80,6 +56,7 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 				v_wm = (v_wm * 1.9)
 			v_wm = (v_wm * game.itibar_system.f_aralik())   # 17. tur: dukkan itibari (systems/itibar_system.gd): +-%7,5 musteri sikligi
 			J.setv(game.j_G, "spawnT", (game.math_utils.f_rnd((J.getv(J.getv(game.j_G, "cfg"), "rate") * 0.75), (J.getv(J.getv(game.j_G, "cfg"), "rate") * 1.2)) * v_wm))
+			if v_geldi == false: J.setv(game.j_G, "spawnT", game.customer_system.YER_BEKLE)   # 18. tur: yer yok -> kisa sure sonra tekrar dene (sira yok)
 	if J.gt(J.getv(game.j_G, "shutT"), 0.0):
 		J.setv(game.j_G, "shutT", max(0.0, (J.getv(game.j_G, "shutT") - (float(v_dt) / float(1.5)))))
 		J.setv(game.j_G, "shutSnd", (J.getv(game.j_G, "shutSnd") - v_dt))

@@ -30,7 +30,7 @@ Oyun nesnesine her yerden `game.<modül>.<fonksiyon>` ile erişilir (örn. `game
 
 | İstek | Nereye bak |
 | --- | --- |
-| Müşteri gelişi, sabrı, kapıdaki sıra | `systems/customer_system.gd` (`SIRA_MAX`, `SIRA_SURE`), `progression_system.gd` (`f_dayCfg`) |
+| Müşteri gelişi, sabrı, yer yoksa gelmeme | `systems/customer_system.gd` (`bos_yerler`, `f_spawnCustomer`), `progression_system.gd` (`f_dayCfg`) |
 | Gün süresi / yoğunluk | `progression_system.gd` → `f_dayCfg` |
 | Olaylar (müfettiş, hırsız, kesinti…) | `systems/event_system.gd`, `systems/events/`; eşikler `core/game_setup.gd` (`j_*_DAY`, `j_*_SANS`) |
 | Fiyatlar ve geliştirmeler | `data/upg.gd`, `systems/upgrade_system.gd`, [ECONOMY.md](ECONOMY.md) |
@@ -60,9 +60,9 @@ Oyun nesnesine her yerden `game.<modül>.<fonksiyon>` ile erişilir (örn. `game
 
 ## 4. Kural cetveli (kodla doğrulanmış)
 
-- **Gün süresi:** `min(210, 60 + 2·gün + 2·toplam_geliştirme_seviyesi)` saniye. Süre bitince **son 15 sn** yeni müşteri gelmez; içerideki müşteriler bitene dek (en çok 45 sn) gün sürer.
+- **Gün süresi:** `min(210, 60 + 2·gün + 2·toplam_geliştirme_seviyesi)` saniye. **Son 15 sn** yeni müşteri gelmez; süre 0'a inince gün **anında** biter (içerideki müşteriler gün ile birlikte biter, kaçan sayılmaz).
 - **Müşteri aralığı:** `max(2; min(6.8 − 0.22·gün; 4.6 − 0.08·gün)) / yoğunluk çarpanı` sn (bu değerin 0.75–1.2 katı rastgele).
-- **Yer yoksa:** kapıda camın önünde en çok 3 kişilik sıra; sıradaki 10 sn bekler, yer açılmazsa **yazısız, sessizce** gider. Lider gelince sıra dağılır. Gün sonundaki "kapıdan dönen" yalnız sıraya girip gidenleri sayar.
+- **Yer yoksa:** gelen müşteri **hiç gelmez** (sessizce, kaçan da sayılmaz); camın önünde / kapıda sıra bekleyen yoktur. Atlanan gelişin yerine deneme **1 sn sonra** tekrarlanır (`customer_system.YER_BEKLE`): yer boşalınca yeni müşteri hemen girer, kimse dışarıda beklemez.
 - **Borç:** 5.000.000 $; **6. günden** her günün kazancının %18'i otomatik ödenir (Demirkent hariç).
 - **Olay eşikleri (gün):** müfettiş 4 (%28), kedi 4 (%30), lider 4, evsiz 5 (%30), kesinti 8 (%16, 34 sn), motor arızası 8, rakip/bahis 10, hırsız 12.
 - **Çöp:** müfettiş kontrol ettiği anda çöp %55'in üstündeyse ceza yazar (150–400 $, **borca eklenir**); temizse ceza yok. Kutuya dokunmak **hep çöpü boşaltır**; ürünü atmak için tutup kutuya sürüklenir (kumanda/klavyede "al" basılı).
@@ -84,7 +84,9 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `cutting`, `mouse_slicing`, `mouse_knife` | Döner kesme (fare/dokunma/kol) |
 | `stations`, `counter_input`, `ingredient_input`, `bread_preparation`, `akilli_hedef`, `tek_tik`, `fare_akisi` | Tezgâhta nesne seçimi, malzeme ekleme, öğretici yolu |
 | `economy`, `tempo` | Fiyat ve ilerleme dengesi |
-| `kapanis`, `kapanis_sira` | Oyun sonu hikâyesi; gün sonu ve kapıdaki sıra kuralları |
+| `kapanis` | Oyun sonu (borç bitince) hikâyesi |
+| `sure_sonu` | Süre 0'a inince gün anında biter (kepenk / "son müşteriler" aşaması yok), son 15 sn yeni müşteri gelmez, yer yoksa müşteri gelmez (dışarıda sıra yok), gün sonu kartında "kapıdan dönen" yok |
+| `elde_malzeme` | Elde ürün varken malzeme / lavaş istasyonuna dokunmak (fare, dokunma, kumanda): elindeki geri bırakılır, sonra eylem yapılır; yer yoksa uyarı |
 | `tarif` | Baba'nın Defteri: sayfa bulma, ekipman, sipariş dağılımı, fiyat / usta / menü bonusu, kayıt, düğme-panel-kart akışı |
 | `bahis_input`, `bahis_hedef`, `dev_panel` | Bahis paneli girdisi, bahis hedefleri (son 3 gün ortalaması), geliştirici paneli |
 | `cop_kutusu` | Çöp kutusu: dokunmak boşaltır, sürükleyip bırakmak / basılı tutmak ürünü atar (fare, dokunma, kumanda) |

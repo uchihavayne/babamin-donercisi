@@ -185,7 +185,16 @@ func gunici_oku() -> Dictionary:
 		if not g.get(anahtar) is Dictionary: return {}
 	if not (boards is Array) or not (g.get("customers") is Array) or not (g.grill.get("slots") is Array): return {}
 	if boards.size() < 1: return {}
-	if not (g.get("timeLeft") is float) or J.n(g.timeLeft) < 0.0: return {}
+	# 18. tur: sure 0 olan anlik goruntu gecersiz (gun artik tam o karede biter, kaydi silinir); eski surumun kapanis asamasinda
+	# alinmis bir goruntu yuklenseydi gun hic bitmezdi (saat yalniz sure > 0 iken islenir)
+	if not (g.get("timeLeft") is float) or J.n(g.timeLeft) <= 0.0: return {}
+	# eski surumun anlik goruntusu: kapidaki sira (iceri hic girmemis musteriler) ve kapanis durumu artik yok
+	var iceridekiler: Array = []
+	for c in g.customers:
+		if c is Dictionary and str(c.get("state", "")) in ["sira", "sira_gir", "sira_git"]: continue
+		iceridekiler.append(c)
+	g["customers"] = iceridekiler
+	g.erase("kapanis")
 	return g
 
 # Devam Et: varsa gunu kalinan yerden, molada surdurur. true = gun geri yuklendi.

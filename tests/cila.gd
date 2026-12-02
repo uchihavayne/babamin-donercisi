@@ -103,7 +103,7 @@ func run() -> void:
 	var icerde := 0
 	for g in game.j_G.customers:
 		if g.state == "walkin": icerde += 1
-	check(icerde == 2 and game.customer_system.sira_musterileri().is_empty(), "sorgu surerken iki yer de dolabilir (%d)" % icerde)
+	check(icerde == 2, "sorgu surerken iki yer de dolabilir (%d)" % icerde)
 	# 6) basarim bildirimi: pencere acikken bekler
 	var bildirim := {"b": game.j_BASARIM[0], "t": 0.0}
 	game.j_BSQ.kuyruk = [bildirim]

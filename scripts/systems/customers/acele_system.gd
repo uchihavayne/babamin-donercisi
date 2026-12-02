@@ -3,7 +3,7 @@
 # isaretlenir, sabir cubugunda yarim isareti vardir. Odul: sabrinin YARISI DOLMADAN servis edersen satis degerinin +%100'u (iki kat),
 # gec kalirsan +%50'si (bahsis bunun uzerinden); kusurlu teslimde (mad) odul yok. Kacirirsan yeni bir ceza YOK: mevcut kural
 # (kacan musteri + seri kopar). Ceza kurallari yumusatilmadi; acele, beceriye acik ek risk / odul.
-# Uretim (f_dene, customer_system.f_spawnCustomer'dan): gun >= ILK_GUN; sirada beklemeyen, evsiz olmayan, iskendersiz, tarifsiz
+# Uretim (f_dene, customer_system.f_spawnCustomer'dan): gun >= ILK_GUN; evsiz olmayan, iskendersiz, tarifsiz
 # siparis; ferman sehri / kesinti / lider / kapanis yakini / ogretici degil; ayni anda tek, iki acele arasi en az ARA musteri,
 # gunluk tavan GUN_MAX. Durum: gunluk stat (aceleVar, aceleOk, aceleKacan, aceleKazanc, aceleBekle); kalici stats.acele.
 # Cizim: rendering/ui/acele_draw.gd (balon cercevesi, rozet, yarim isareti, gun sonu etiketi). Sabitler tek yerde.
@@ -42,7 +42,6 @@ func f_uygun(c: Variant) -> bool:
 	if not (G is Dictionary) or not (st is Dictionary) or not (c is Dictionary): return false
 	if J.n(G.get("day", 0.0)) < float(ILK_GUN): return false
 	if J.truth(c.get("homeless")) or J.truth(c.get("acele")) or J.truth(c.get("elestirmen")): return false
-	if str(c.get("state")) == "sira": return false
 	if J.truth(game.progression_system.f_fermanSehri(G)): return false
 	if J.truth(G.get("kesinti")) or J.truth(game.leader_system.f_liderBekliyor()): return false
 	if J.n(G.get("timeLeft", 0.0)) < SON_SN: return false
@@ -55,12 +54,12 @@ func f_uygun(c: Variant) -> bool:
 		if str(items[i].get("kind")) == "plate" or items[i].get("tarif") != null: return false
 	return true
 
-# gelen her yeni (sirasiz, evsiz olmayan) musteri icin bir kez: aralik sayaci azalir, kosullar + zar uygunsa musteri acele olur.
+# gelen her yeni (evsiz olmayan) musteri icin bir kez: aralik sayaci azalir, kosullar + zar uygunsa musteri acele olur.
 # zar < 0: oyunun rastgele zari; testte 0.0 (her zaman) / 1.0 (hic) verilir. Cevrildiyse true.
-func f_dene(c: Variant, kapida: bool, zar: float = -1.0) -> bool:
+func f_dene(c: Variant, zar: float = -1.0) -> bool:
 	var st: Variant = _st()
 	if not (st is Dictionary) or not (c is Dictionary): return false
-	if kapida or J.truth(c.get("homeless")): return false
+	if J.truth(c.get("homeless")): return false
 	var bekle: float = maxf(0.0, J.n(st.get("aceleBekle", float(ILK_BEKLE))) - 1.0)
 	st["aceleBekle"] = bekle
 	if bekle > 0.0 or not f_uygun(c): return false

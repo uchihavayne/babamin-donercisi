@@ -1,9 +1,8 @@
 # Hud draw. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
-# BIRLESIK (11. tur, "sureye karsi yaris" hissi): son 10 saniyede (ve kapanista, saat
-# 0:00 iken icerideki musteriler bitirilirken) saat kutusundan her saniye disa
-# dogru kirmizi bir halka yayilir (kalp atisi). Yalniz gorsel; kurala, sureye,
+# BIRLESIK (11. tur, "sureye karsi yaris" hissi): son 10 saniyede saat kutusundan her
+# saniye disa dogru kirmizi bir halka yayilir (kalp atisi). Yalniz gorsel; kurala, sureye,
 # sese dokunmaz. Mola / ders / hesap ekraninda cizilmez.
 const HALKA_SN := 10.0
 
@@ -11,9 +10,7 @@ func son_saniye_halkasi(x: Variant, y: Variant, h: Variant, kalan: Variant) -> v
 	if J.getv(game.j_G, "scene") != "play": return
 	var k: float = J.n(kalan)
 	var faz := -1.0
-	if game.j_G.get("kapanis") is Dictionary:
-		faz = fposmod(J.n(game.j_G.kapanis.t), 1.0)
-	elif k > 0.0 and k <= HALKA_SN:
+	if k > 0.0 and k <= HALKA_SN:
 		faz = 1.0 - (k - floorf(k))
 	if faz < 0.0: return
 	var g: float = floorf(faz * 8.0)
@@ -131,7 +128,6 @@ func f_drawHUD(p_t: Variant = null) -> Variant:
 	# BIRLESIK (11. tur): molada saat 0:00 gorunuyordu; kalan sure gorunur
 	v_tl = (J.getv(game.j_G, "timeLeft") if J.getv(game.j_G, "scene") in ["play", "pause"] else 0.0)
 	v_low = (J.gt(v_tl, 0.0) if J.lt(v_tl, 20.0) else J.lt(v_tl, 20.0))
-	if game.j_G.get("kapanis") is Dictionary: v_low = true # kapanis: 0:00 kirmizi yanip soner
 	v_tcol = (("#ff5a3a" if J.gt(sin((v_t * 10.0)), 0.0) else "#a03020") if J.truth(v_low) else "#ff9a4a")
 	game.text_draw.f_txt(game.math_utils.f_fmtTime(v_tl), J.add(v_tx, 21.0), J.add(v_ty0, (5.0 if J.truth(v_kompakt) else 6.0)), v_tcol, {"align": "c", "mono": true})
 	son_saniye_halkasi(v_tx, v_ty0, v_th, v_tl)

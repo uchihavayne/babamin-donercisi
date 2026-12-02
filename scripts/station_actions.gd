@@ -297,6 +297,9 @@ func accept(down: bool, source := "accept") -> void:
 	if not down: release(source); return
 	var a := primary()
 	if not a.is_empty(): press(a.id,source)
+	elif game.J.truth(game.j_G.hand) and target().get("group", "") == "ingredient":
+		# elde urun var ve tezgahta o malzemeyi isteyen acik urun yok (tek dürüm elde): yine de elindekini geri birak, nedenini soyle
+		press("fries" if selected == "friesT" else selected, source)
 	else: action_feedback(selected)
 
 func action_feedback(id: String) -> void:
@@ -361,9 +364,25 @@ func prompt() -> String:
 	var fiiller := {"order":"sec","bread":"al","pide":"al","meat":"ekle","pickle":"ekle","yogurt":"ekle","fries":"ekle","tomato":"ekle","pepper":"ekle","hot":"sos","garlic":"sos","butter":"ekle","roll":"sar","paper":"kagitla","take":"al","put":"birak","serve":"ver","collect":"topla","pour":"doldur","drink_take":"al","grill_put":"izgara","grill_take":"al","grill_open":"sec","potato":"al","chop":"dogra","fry":"al" if game.j_G.fryer.state == "done" else "kizart","crate":"kapat" if game.j_G.crate.open else "ac","trash":"at","cat":"besle","pide_chop":"dogra","phone":"cevapla","uncle":"ver","sweet":"al","fbox":"al" if game.j_G.fbox.ready > 0 else "doldur"}
 	return fiil(fiiller.get(a.id, "doldur" if a.id.begins_with("refill:") else "ekle"))
 
+# BIRLESIK (18. tur, kullanici: "turşuya basiyorum bazen doldurmuyor"): elde urun varken malzeme / lavas istasyonuna dokunmak
+# dokunmatik, kumanda ve klavyede SESSIZCE hicbir sey yapmiyordu (eylemler "elde urun yok" ister; fare yolu ise elindekini
+# tezgaha geri birakip malzemeyi ekliyordu). Artik her aygitta ayni: elindeki geri birakilir, sonra eylem yapilir; yer yoksa
+# fare yolundaki uyari verilir ve hicbir sey tuketilmez.
+func geri_birak() -> bool:
+	if not game.J.truth(game.j_G.hand): return true
+	if game.drag_system.f_returnItem(game.j_G.hand):
+		game.j_G.hand = null
+		game.J.method(game.j_SFX,"pick",[])
+		return true
+	game.J.method(game.j_SFX,"bad",[])
+	game.session_system.f_say("Koyacak yer yok — tezgâhta yer aç")
+	return false
+
 func press(id: String, source := "world") -> void:
 	if not available() or not holding.is_empty() or game.controls.quick_cut_active: return
 	refresh()
+	if game.J.truth(game.j_G.hand) and target().get("group", "") == "ingredient" and (id in MALZEMELER or id in ["bread","pide"]):
+		if not geri_birak(): return
 	var chosen: Dictionary = {}
 	for a in actions():
 		if a.id == id and a.enabled: chosen = a; break

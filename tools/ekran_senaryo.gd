@@ -14,7 +14,7 @@
 #   --cikti KLASOR   PNG'lerin yazilacagi klasor (varsayilan res://artifacts)
 # Senaryolar: kalabalik mufettis5 mufettis2 lider ferman hesap gunsonu dukkan subeler
 #   kisisel rekor borc ses_dukkan basarim ses rekor_baslik mola giris ogretici telefon
-#   gece_caldi son_saniye kapanis yardim ayarlar defter yeni_sayfa dukkan_defter tarif_balon
+#   gece_caldi son_saniye yardim ayarlar defter yeni_sayfa dukkan_defter tarif_balon
 #   patates_ucus fritoze_koy (akicilik: ucan patates / fritoze koyma kareleri; --adim N kare araligi, --say N goruntu)
 #   patates_tahta (tezgahtaki patates tahtasi, oyun donuk: --durum bos|patates|kesim|dolu, --seviye N = tum gelistirmeler N. kademe, yoksa hepsi tam)
 #   kesme_efekt (patates kesme animasyonu kare serisi: fare tahtada basili; --seviye N (varsayilan 2), --adim N oyun karesi / goruntu (2), --say N goruntu (110), --bekle N ilk kare)
@@ -217,7 +217,7 @@ func calis() -> void:
 		"gunsonu":
 			kur(18.0, false, -1, 2)
 			G.stat.wraps = 21.0; G.stat.isk = 4.0; G.stat.drinks = 9.0; G.stat.boxes = 6.0; G.stat.sweets = 3.0
-			G.stat.lost = 2.0; G.stat.yerYok = 17.0; G.stat.earned = 1840.0; G.stat.tips = 212.0
+			G.stat.lost = 2.0; G.stat.earned = 1840.0; G.stat.tips = 212.0
 			G.money = 1840.0
 			g.session_system.f_endDay()
 			await adim(40)
@@ -317,14 +317,6 @@ func calis() -> void:
 			await adim(20)
 			await kaydet("_a")
 			await adim(60)
-			await kaydet("_b")
-		"kapanis":
-			kur(15.0, true)
-			doldur()
-			G.timeLeft = 0.2
-			await adim(40)
-			await kaydet("_a")
-			await adim(150)
 			await kaydet("_b")
 		"defter", "dukkan_defter":
 			# Baba'nin Defteri: bulunmus sayfalar, farkli ustalik seviyeleri; --sayfa N secili sekme

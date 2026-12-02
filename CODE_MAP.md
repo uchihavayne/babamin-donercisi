@@ -8,7 +8,7 @@ Aşağıdaki yollar `scripts/` klasörüne göredir.
 
 | Düzenlemek istediğin bölüm | Dosya ve başlangıç noktası |
 | --- | --- |
-| Müşterinin gelişi, beklemesi, ayrılması ve ödeme | `systems/customer_system.gd`: `f_spawnCustomer`, `f_updateCustomers`, `f_deliver`, `f_payCustomer`; yer yokken camın dışındaki sıra: `sira_guncelle`, `sira_x`, `kapidan_don` (çizimi `rendering/street_draw.gd`: `sira_yaya`) |
+| Müşterinin gelişi, beklemesi, ayrılması ve ödeme | `systems/customer_system.gd`: `f_spawnCustomer`, `f_updateCustomers`, `f_deliver`, `f_payCustomer`; `bos_yerler` (yer yoksa gelen müşteri **hiç gelmez**: camın önünde / kapıda sıra yok, 18. tur); süre 0'a inince gün **anında** biter (`core/game_loop.gd`: yalnız `SON_MUSTERI`, son 15 sn yeni müşteri gelmez) |
 | Telefon siparişi ve kurye | `systems/customers/phone_system.gd`: `f_updatePhone`, `f_phoneClick`, `f_giveToCourier` |
 | Dayı ve motor yardımı | `systems/customers/helper_system.gd` |
 | Müşterinin rastgele yüz/kıyafet seçimi | `systems/customers/appearance_system.gd` |
@@ -129,7 +129,7 @@ flowchart TD
 
 ## Sık yapılan değişiklikler
 
-- **Bir kesişte verilen et:** `systems/equipment/cutting_system.gd` başındaki `MEAT_PER_CUT`. Şu anda 3; tepsi kapasitesi uygulanır. `game.gd` aynı sabiti dışarıya sunar.
+- **Bir kesişte verilen et:** `systems/equipment/cutting_system.gd` başındaki `MEAT_PER_CUT`. Şu anda 3; tepsi kapasitesi (`equipment_tuning.meat_cap`, şu anda 24 = 6 dürüm) uygulanır. `game.gd` aynı sabiti dışarıya sunar.
 - **Bıçağın temposu:** `systems/equipment_tuning.gd` içindeki `shave_cd`. `shave_dist` gereken hareket mesafesidir; `meat_per_click` dürüme eklenen maşa miktarıdır.
 - **Tarif miktarı/fiyatı:** `systems/recipe_system.gd` başındaki sabitler. Porsiyon değiştirirken `order_system.gd` özel sipariş kontrolünü ve `order_draw.gd` göstergelerini de kontrol et; mevcut tarif dört birimliktir.
 - **Müşteri yoğunluğu ve sabrı:** `progression_system.gd` içindeki `f_dayCfg`, `equipment_tuning.gd` içindeki `patience` ve `slots`; hareketler `customer_system.gd` içindedir.

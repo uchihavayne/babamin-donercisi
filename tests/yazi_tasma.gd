@@ -317,7 +317,7 @@ func gun_sonu_ve_gece(dil: String) -> void:
 	kur(18.0, 2)
 	var G: Dictionary = game.j_G
 	G.stat.wraps = 121.0; G.stat.isk = 34.0; G.stat.drinks = 99.0; G.stat.boxes = 66.0; G.stat.sweets = 33.0
-	G.stat.lost = 12.0; G.stat.yerYok = 117.0; G.stat.earned = 18400.0; G.stat.tips = 2120.0
+	G.stat.lost = 12.0; G.stat.earned = 18400.0; G.stat.tips = 2120.0
 	G.stat.musteri = 321.0; G.stat.seriEn = 123.0; G.stat.seriPrim = 1234.0   # 15. tur: gun notu damgasi + en uzun seri yazisi
 	G.money = 18400.0
 	game.session_system.f_endDay()
@@ -337,7 +337,7 @@ func gun_sonu_ve_gece(dil: String) -> void:
 	kur(18.0, 2)
 	G = game.j_G
 	G.stat.wraps = 121.0; G.stat.isk = 34.0; G.stat.drinks = 99.0; G.stat.boxes = 66.0; G.stat.sweets = 33.0
-	G.stat.lost = 12.0; G.stat.yerYok = 117.0; G.stat.earned = 18400.0; G.stat.tips = 2120.0
+	G.stat.lost = 12.0; G.stat.earned = 18400.0; G.stat.tips = 2120.0
 	G.money = 18400.0
 	game.session_system.f_endDay()
 	game.j_G.sceneT = 5.0

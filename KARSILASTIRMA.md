@@ -66,7 +66,7 @@ Bazen gelen "özel müşteri": **sabrı normalin %55'i**, en çok 2 ürün ister
 Acele **hızı** sınar, eleştirmen **kusursuzluğu**: sabır normal, ama hata kabul etmez. Balonu mor çerçeve + yıldız rozeti alır; gelince zil + "ELEŞTİRMEN!" + ilk seferde ipucu.
 
 - **İyi yorum** (tüm sipariş kusursuz): satış değerinin **+%150'si** ve **kalan gün bahşişler +%25**. **Kötü yorum** (hata yaparsan ya da sabrı biterse): kalan gün bahşişler **-%25**. Etki yalnız **sonraki** müşterileri etkiler, gün sonunda sıfırlanır; HUD'da seri plakasının altında "YORUM +25% / -25%" plakası.
-- Gün ≥ 8, günde ≤ 1, iki eleştirmen arası ≥ 6 müşteri, uygun müşteri için %7; tarifli sipariş / evsiz / sıra / Demirkent / kesinti / lider / kapanış yakını değil; **aynı anda tek özel müşteri** (acele ile birlikte olmaz). Sipariş en çok 3 ürün (fazlası kısaltılır).
+- Gün ≥ 8, günde ≤ 1, iki eleştirmen arası ≥ 6 müşteri, uygun müşteri için %7; tarifli sipariş / evsiz / Demirkent / kesinti / lider / kapanış yakını değil; **aynı anda tek özel müşteri** (acele ile birlikte olmaz). Sipariş en çok 3 ürün (fazlası kısaltılır).
 - Başarım **Yıldızlı Yorum** (5 iyi yorum; `ACH_ELESTIRMEN_5`).
 
 ### F6 — Küçük cilalar (16. tur)

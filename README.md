@@ -71,11 +71,11 @@ Günde 6 doğru siparişlik kontrollü ekonomi senaryosunda ilk maşa 4. gün ye
 
 ## Daha dolgun kesişler — 0.5.3
 
-Her başarılı kesiş **3 dilim et** kazandırır; üç et parçası tepsiye uçar ve kısa bir `+3` görünür. Başlangıç bıçağı tekrar 0,5 saniyelik temposundadır: 16 dilimlik tepsi **6 kesişte**, sürekli girişte yaklaşık **2,5–2,7 saniyede** dolar. Son kesiş yalnızca kalan boşluğu doldurur; parça sayısı ve gösterge gerçek miktarı izler. Fare, dokunma, kol ve otomatik kesici aynı kesiş verimini kullanır. Geliştirmelerin kesme aralıkları 0,38 / 0,30 / 0,24 / 0,18 saniye; otomatik kesicinin aralığı 0,16 saniyedir. Kesim miktarı `scripts/systems/equipment/cutting_system.gd` içindeki `MEAT_PER_CUT` sabitinden düzenlenebilir.
+Her başarılı kesiş **3 dilim et** kazandırır; üç et parçası tepsiye uçar ve kısa bir `+3` görünür. Başlangıç bıçağı tekrar 0,5 saniyelik temposundadır: 24 dilimlik tepsi (dolu tepsi 6 dürüm eder) **8 kesişte**, sürekli girişte yaklaşık **3,5–3,8 saniyede** dolar. Son kesiş yalnızca kalan boşluğu doldurur; parça sayısı ve gösterge gerçek miktarı izler. Fare, dokunma, kol ve otomatik kesici aynı kesiş verimini kullanır. Geliştirmelerin kesme aralıkları 0,38 / 0,30 / 0,24 / 0,18 saniye; otomatik kesicinin aralığı 0,16 saniyedir. Kesim miktarı `scripts/systems/equipment/cutting_system.gd` içindeki `MEAT_PER_CUT` sabitinden düzenlenebilir.
 
 ## Fareyle kesme — 0.5.1
 
-Döner üzerinde **tıklamadan kısa yatay/dikey/çapraz hareketler** keser. Aynı kare içindeki gidiş–dönüş mesafesi kaybolmaz; fare durunca biriken hareketten ek dilim çıkmaz. Bıçak hareketi takip eder, kenarda küçük sapmalarda kaybolmaz ve paket fişi/tezgâhın önünde çizilir. Bıçak hızı ve 16 dilim tepsi sınırı korunur; dolduğunda bıçak görünmeye devam eder ve “TEPSİ DOLU” belirtilir. Yeni kodu denemek için çalışan oyunu durdurup F5 ile yeniden başlat.
+Döner üzerinde **tıklamadan kısa yatay/dikey/çapraz hareketler** keser. Aynı kare içindeki gidiş–dönüş mesafesi kaybolmaz; fare durunca biriken hareketten ek dilim çıkmaz. Bıçak hareketi takip eder, kenarda küçük sapmalarda kaybolmaz ve paket fişi/tezgâhın önünde çizilir. Bıçak hızı ve 24 dilim tepsi sınırı korunur; dolduğunda bıçak görünmeye devam eder ve “TEPSİ DOLU” belirtilir. Yeni kodu denemek için çalışan oyunu durdurup F5 ile yeniden başlat.
 
 ## Sipariş döngüsü — 0.5.0
 

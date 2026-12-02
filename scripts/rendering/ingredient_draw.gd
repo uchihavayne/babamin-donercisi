@@ -15,7 +15,7 @@ func f_drawMeatTray(p_x: Variant = null, p_y: Variant = null, p_w: Variant = nul
 	var v_t: Variant = p_t
 	var v_fx: Variant = p_fx
 	v_fx = (v_fx if J.truth(v_fx) else 0.0)
-	v_kap = (J.method(game.j_TUN, "meatCap", []) if (not J.eq(J.kind(game.j_TUN), "undefined") and J.truth(J.getv(game.j_TUN, "meatCap"))) else 16.0)
+	v_kap = (J.method(game.j_TUN, "meatCap", []) if (not J.eq(J.kind(game.j_TUN), "undefined") and J.truth(J.getv(game.j_TUN, "meatCap"))) else 24.0)
 	v_lvl = game.math_utils.f_clamp((float(v_n) / float(v_kap)), 0.0, 1.0)
 	game.f_trayBase(v_x, v_y, v_w, v_h)
 	if J.le(v_n, 0.0):

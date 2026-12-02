@@ -1,5 +1,5 @@
 # ACELE MUSTERI (birlesik surum, 15. tur, kullanici karari): bazen gelen, sabri kisa, odulu yuksek musteri (systems/customers/acele_system.gd).
-# Gercek uretim / varis / odeme / kacis akisi uzerinden: kosullar (gun, evsiz, sira, iskender, tarif, ferman, kesinti, lider, kapanis,
+# Gercek uretim / varis / odeme / kacis akisi uzerinden: kosullar (gun, evsiz, iskender, tarif, ferman, kesinti, lider, kapanis,
 # gunluk tavan, ayni anda tek, aralik), sabir ve urun kisaltma, hizli (+%100) / gec (+%50) odul, kusurlu teslimde odul yok, bahsis bonus
 # dahil degerden, seri ile birlikte calisma, kacirinca mevcut kural (kayip + seri kopar), cizim, gun sonu etiketi, 6 dilde ceviri.
 #   godot --headless --path . --script tests/acele.gd --quit-after 3000 -- --test
@@ -100,9 +100,6 @@ func run() -> void:
 	c.homeless = true
 	check(not A.f_uygun(c), "a homeless guest is never rush")
 	c.homeless = false
-	c.state = "sira"
-	check(not A.f_uygun(c), "a customer waiting in the queue is never rush")
-	c.state = "wait"
 	var cp := musteri([{"kind": "plate"}])
 	check(not A.f_uygun(cp), "an iskender order is never rush")
 	var ct := musteri([{"kind": "wrap", "tarif": "acili"}])
@@ -143,20 +140,19 @@ func run() -> void:
 	# ---- 4) f_dene: ilk aralik, zar, aralik, tek-aktif, kuyruk / evsiz sayilmaz
 	fresh(6.0)
 	var a1 := musteri(); var a2 := musteri(); var a3 := musteri()
-	check(not A.f_dene(a1, false, 0.0), "first customer of the day is never rush (initial gap %d)" % A.ILK_BEKLE)
-	check(A.f_dene(a2, false, 0.0) and a2.get("acele", false), "second customer can be rush when the dice allow")
-	check(not A.f_dene(a3, false, 0.0), "the next customer is not rush (a rush is alive / gap %d)" % A.ARA)
+	check(not A.f_dene(a1, 0.0), "first customer of the day is never rush (initial gap %d)" % A.ILK_BEKLE)
+	check(A.f_dene(a2, 0.0) and a2.get("acele", false), "second customer can be rush when the dice allow")
+	check(not A.f_dene(a3, 0.0), "the next customer is not rush (a rush is alive / gap %d)" % A.ARA)
 	check(A.f_aktif(), "an active rush is detected")
 	a2.state = "served"
-	for i in A.ARA - 2: check(not A.f_dene(musteri(), false, 0.0), "gap customer %d is not rush" % (i + 2))
+	for i in A.ARA - 2: check(not A.f_dene(musteri(), 0.0), "gap customer %d is not rush" % (i + 2))
 	var b1 := musteri()
-	check(A.f_dene(b1, false, 0.0) and b1.get("acele", false), "after %d customers the next can be rush again (the first one is done)" % A.ARA)
-	check(not A.f_dene(musteri(), false, 1.0), "a bad dice roll (1.0) never makes a rush")
+	check(A.f_dene(b1, 0.0) and b1.get("acele", false), "after %d customers the next can be rush again (the first one is done)" % A.ARA)
+	check(not A.f_dene(musteri(), 1.0), "a bad dice roll (1.0) never makes a rush")
 	var bek: float = float(game.j_G.stat.aceleBekle)
-	check(not A.f_dene(musteri(), true, 0.0) and float(game.j_G.stat.aceleBekle) == bek, "a queued customer neither converts nor eats the gap")
 	var evsiz := musteri(); evsiz.homeless = true
-	check(not A.f_dene(evsiz, false, 0.0) and float(game.j_G.stat.aceleBekle) == bek, "a homeless guest neither converts nor eats the gap")
-	# ---- 5) gercek uretim akisi: sabit zar ile f_spawnCustomer rush uretir (yalniz bir tane, sira / evsiz degil)
+	check(not A.f_dene(evsiz, 0.0) and float(game.j_G.stat.aceleBekle) == bek, "a homeless guest neither converts nor eats the gap")
+	# ---- 5) gercek uretim akisi: sabit zar ile f_spawnCustomer rush uretir (yalniz bir tane, evsiz degil)
 	fresh(6.0)
 	game.j_G.stat.aceleBekle = 0.0
 	A.zar_test = 0.0
@@ -168,20 +164,6 @@ func run() -> void:
 	var ikinci: Dictionary = game.j_G.customers.back()
 	check(not ikinci.get("acele", false), "a second rush cannot spawn while the first is alive")
 	A.zar_test = 1.0
-	# ---- 5b) siradan giren musteri de acele olabilir (kalabalik anlarda da acele gelsin)
-	fresh(6.0)
-	game.j_G.stat.aceleBekle = 0.0
-	var sirali := musteri([{"kind": "wrap"}])
-	sirali.state = "sira_gir"; sirali.slot = 0.0
-	A.zar_test = 0.0
-	game.customer_system.kapidan_gir(sirali)
-	check(sirali.get("acele", false) and sirali.state == "walkin", "a customer entering from the queue can become a rush customer")
-	A.zar_test = 1.0
-	var sirali2 := musteri([{"kind": "wrap"}])
-	sirali2.state = "sira_gir"; sirali2.slot = 1.0
-	game.j_G.stat.aceleBekle = 0.0
-	game.customer_system.kapidan_gir(sirali2)
-	check(not sirali2.get("acele", false), "a bad dice roll makes no rush at the door either")
 	# ---- 6) varis: tezgaha ulasinca ses + yazi + acele replik + ilk-sefer ipucu (bir kez)
 	fresh(6.0)
 	game.j_G.stats.erase("aceleGordu")

@@ -55,7 +55,7 @@ Mevcut seviye etkileri korunur. Mağaza kartı artık gerçekten kullanılan aya
 - **Maşa:** işlem başına 1 → 2 → 3 → 4 malzeme.
 - **Fritöz:** 8,5 → 6,5 → 4,8 → 3,4 → 2,4 saniye; sepet 26 → 32 → 40 → 50 → 62.
 - **İçecek standı:** ilk alımda 3,2 saniye; ardından 2,2 → 1,3 → 0,6. Son seviye otomatik.
-- **Bıçak:** 0,50 → 0,38 → 0,30 → 0,24 → 0,18 saniye. Her kesişte 3 et, tepsi kapasitesi 16; son seviye otomatik kesici. Önceki kesme hissi korunur.
+- **Bıçak:** 0,50 → 0,38 → 0,30 → 0,24 → 0,18 saniye. Her kesişte 3 et, tepsi kapasitesi **24** (18. tur: 16 → 24; dolu tepsi 6 dürüm, 8 kesiş, taban bıçakla ~3,6 sn); son seviye otomatik kesici. Önceki kesme hissi korunur.
 - **Kağıt makinesi:** 0,85 → 0,40 → 0,20 saniye; son seviye otomatik sarma.
 
 ## 12 günlük ekonomi senaryosu
@@ -344,3 +344,28 @@ Yani tipik pay becerili oyuncuda **%4-8**, yavaş oyuncuda **%0-3**; **5 yıldı
 **Neden üssel ortalama:** ilk taslak günlük ± puandı (S +0,30, A +0,12, B -0,05, C -0,30). Usta botta becerili oyuncu ~3 haftada 5 yıldıza yapışıp orada kalıyordu (ilerleme çubuğu, beceri ölçüsü değil) ve "Beş Yıldız" başarımı sıradan olurdu; üssel ortalamada her şey sınırlı, kendini dengeleyen ve anlaşılır ("dükkânın son günlerde ne kadar iyiyse o kadar").
 
 **Ayar kolları** (`itibar_system.gd` başı): `MUSTERI` (0,03 → 0,02: müşteri etkisi ±%5), `BAHSIS` (0,05 → 0,03), `ADIM` (0,20: 0,10 itibarı yavaş / kalıcı yapar), `HEDEF` (A 3,5 → 3,0 daha sert, S 5 → 4,8 5. yıldızı kolaylaştırır), `GOSTER_GUN`. Mükemmel oyunun toplam payı kapalı testte "fazla cömert" bulunursa ilk kısılacaklar sırasıyla: `BAHSIS`, `MUSTERI`.
+
+
+## 18. tur: dışarıda sıra yok, süre bitince gün biter, dolu tepsi 24 (`core/game_loop.gd`, `systems/customer_system.gd`, `systems/equipment_tuning.gd`)
+
+Kullanıcı: "dışarda müşteri sıra bekleme olayını kaldır ayrıca zaman bitince son müşterinin zaman bittikten sonra bile kalmasını kaldır zaman bitti mi gün biter müşteri biter" (ve "dolu tepsi 4-5, hatta 5-6 dürüm"). Ekonomiyi dolaylı değiştiren üç kural:
+
+| Kural | Önce | Şimdi | Yer |
+| --- | --- | --- | --- |
+| Süre 0'a inince | kepenk iner, kapıdaki sıra dağılır; içerideki müşteriler servis edilene ya da sabırları tükenene kadar (en çok **45 sn**) gün sürer | gün **anında** biter; içerideki servis edilmemişler gün ile gider, **kaçan sayılmaz** | `game_loop.f_updatePlay` |
+| Yer yok (tüm yerler dolu) | gelen müşteri camın önünde **sıra bekler** (`SIRA_*` kuralları), yer açılınca içeri girer; sığmayan "kapıdan dönen" sayılır | gelen müşteri **gelmez** (sessiz, kaçan sayılmaz); atlanan gelişin yerine deneme **1 sn sonra** tekrarlanır, yer açılınca yenisi hemen girer | `customer_system.YER_BEKLE` |
+| Et tepsisi | 16 birim (4 dürüm) | **24** birim (6 dürüm); garnitür stokları aynı (turşu / yoğurt 24, patates sepeti 32) | `equipment_tuning.meat_cap` |
+| Son müşteri penceresi | son **15 sn** yeni müşteri gelmez | aynı (`SON_MUSTERI`) | `game_loop.SON_MUSTERI` |
+
+**Ölçüm (usta bot, 0,6 sn insan hızı; eski = bu turdan önceki commit, yeni = bu tur; aynı tohumlar, 3'er koşu, bot hep 0 betik hatası / 0 ihlal):**
+
+| Profil | Günlük kazanç eski → yeni | Servis edilen müşteri / gün | Gelen müşteri / gün |
+| --- | --- | --- | --- |
+| Taze oyun, gün 1-12 | 355 → 263 (**-%26**; ilk 6 gün 210 → 179, -%15) | 8,50 → 7,44 | 8,56 → 7,89 |
+| Yavaş bot (1,1 sn), gün 1-12 | 167 → 111 (**-%33**; ilk 6 gün 126 → 90, -%29) | 5,86 → 4,53 | 5,92 → 5,28 |
+| Geç oyun, tüm yükseltmeler, gün 60-63 | 4566 → 4532 (**-%0,7**) | 35,5 → 35,2 | 36,3 → 36,1 |
+| Demirkent, tüm yükseltmeler, gün 60-63 | 4442 → 4161 (**-%6,3**, gürültü dahil) | 32,0 → 31,4 | 33,1 → 32,6 |
+
+**Dürüst yorum.** Erken oyunda ilerleme belirgin **yavaşlar**; geç oyunda neredeyse hiç değişmez. İki neden: (1) gün sonu uzatması kalktı: botun gün 1'deki toplam süresi 71 sn → 61 sn (eski kapanış ortalama +10 sn; gün formülü `min(210, 60 + 2·gün + 2·yükseltme)` olduğu için erken günlerde bu **~%14 çalışma süresi**, geç günlerde %5'in altı) ve gün bitiminde içeride kalan müşteri (botta günde ~0,4) servis edilemeden gidiyor; (2) kapıdaki sıra dolu dükkânın gelen müşterisini yedekliyordu, artık yer yoksa o müşteri hiç gelmiyor (erken oyunda yalnız 2 yer var; 1 sn'lik yeniden deneme farkı kısmen kapatır). Kazanç birikimli olduğu için (erken yükseltmeler gecikir) fark gün ilerledikçe büyür. `tests/tempo.gd` modeli ("oyuncu gelen müşterinin sabit oranına yetişir") kapanış uzatmasını ve yer kuralını modellemediği için **aynı kalır**; ama gerçek oyuncunun erken günlerdeki etkin yetişme oranı botta ~%12 düştü (servis edilen müşteri), yani tablo erken günler için o kadar iyimser okunmalı.
+
+**Karar: ayar yapılmadı (kasıtlı).** İstek açık: "zaman bitti mi gün biter, müşteri biter" ve "dışarıda bekleyen olmasın"; ceza kuralları yumuşatılmaz ilkesi gereği kaybı telafi etmek için gün uzatılmadı. Gün uzatsaydık (a) son 15 sn yeni müşteri gelmediği için oyuncu gün sonunda boş kalırdı, ya da (b) gelen müşteri sayısı eski değerin üstüne çıkardı. Tavsiye edilen kol sırası (hepsi tek sabit): `progression_system.f_dayCfg` içinde gün süresi `len` (+6-8 sn erken kaybı yaklaşık kapatır, ama son 15 sn'lik pencereyle birlikte düşünülmeli); `game_loop.SON_MUSTERI` 15 → 20 (gün sonunda kesilen müşteri sayısını azaltır, ama günde ~0,9 gelen müşteri götürür); `customer_system.YER_BEKLE` (1 sn; büyütmek dolu dükkânda gelen müşteriyi azaltır, küçültmek yer açılınca girişi hızlandırır). İnsan oyuncuyla ölçülmeden önce ilk 12 günün hissi için [YAYIN.md](YAYIN.md) bölüm 7'ye madde eklendi.

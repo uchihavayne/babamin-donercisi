@@ -108,6 +108,7 @@ func tum_etiket_yok(v: Variant) -> bool:
 	return true
 
 func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://artifacts"))   # yalitilmis kopyada (bozma denemesi) artifacts/ yoktur
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(YOL))
 	game = yeni_oyun()
 	game.storage.values = {}
@@ -182,7 +183,7 @@ func run() -> void:
 	game2.session_system.f_endDay()
 	check(game2.storage.getItem(game2.save_system.gunici_anahtar()) == null, "gun bitince anlik goruntu silinir")
 	# 4) gecersiz kayitlar kullanilmaz, Devam Et girise gider
-	for durum in ["baska gun", "bozuk", "eski surum", "tahta sayisi"]:
+	for durum in ["baska gun", "bozuk", "eski surum", "tahta sayisi", "sure bitmis"]:
 		var depo: Dictionary = depo0.duplicate(true)
 		var ham: String = str(depo[anahtar])
 		var veri: Dictionary = JSON.parse_string(ham)
@@ -197,6 +198,9 @@ func run() -> void:
 			"tahta sayisi":
 				veri["G"]["boards"].append(null)
 				depo[anahtar] = JSON.stringify(veri)
+			"sure bitmis":   # 18. tur: eski surumun kapanis asamasinda alinmis goruntu (sure 0): yuklense gun hic bitmezdi
+				veri["G"]["timeLeft"] = 0.0
+				depo[anahtar] = JSON.stringify(veri)
 		var f := FileAccess.open(YOL, FileAccess.WRITE)
 		f.store_string(JSON.stringify(depo)); f.close()
 		var g4 := yeniden_ac()
@@ -204,6 +208,24 @@ func run() -> void:
 		check(str(g4.j_G.scene) == "intro", "[%s] gecersiz anlik goruntu: Devam Et giris kartina gider (sahne %s)" % [durum, g4.j_G.scene])
 		check(g4.storage.getItem(anahtar) == null, "[%s] gecersiz anlik goruntu silinir" % durum)
 		g4.free()
+	# 4b) 18. tur: eski surumun anlik goruntusundeki kapidaki sira musterisi ve kapanis durumu yuklenirken ayiklanir; kalanlar aynen gelir
+	var depo_eski: Dictionary = depo0.duplicate(true)
+	var veri_eski: Dictionary = JSON.parse_string(str(depo_eski[anahtar]))
+	var onceki_say: int = veri_eski["G"]["customers"].size()
+	veri_eski["G"]["customers"].append({"slot": -1.0, "state": "sira", "x": 400.0, "y": 152.0, "items": [{"kind": "wrap"}], "done": [false], "patience": 20.0, "patMax": 40.0, "t": 1.0})
+	veri_eski["G"]["customers"].append({"slot": -1.0, "state": "sira_gir", "x": 380.0, "y": 152.0, "items": [{"kind": "wrap"}], "done": [false], "patience": 20.0, "patMax": 40.0, "t": 1.0})
+	veri_eski["G"]["kapanis"] = {"t": 3.0}
+	depo_eski[anahtar] = JSON.stringify(veri_eski)
+	var f_eski := FileAccess.open(YOL, FileAccess.WRITE)
+	f_eski.store_string(JSON.stringify(depo_eski)); f_eski.close()
+	var g4b := yeniden_ac()
+	g4b.save_system.f_loadAndGo()
+	var sira_kalan := 0
+	for c in g4b.j_G.customers:
+		if str(c.state) in ["sira", "sira_gir", "sira_git"]: sira_kalan += 1
+	check(str(g4b.j_G.scene) == "pause" and sira_kalan == 0 and g4b.j_G.customers.size() == onceki_say, "eski kayit: kapidaki sira musterileri ayiklanir, icerdekiler aynen gelir (sahne %s, %d musteri / %d)" % [g4b.j_G.scene, g4b.j_G.customers.size(), onceki_say])
+	check(not g4b.j_G.has("kapanis"), "eski kayit: kapanis durumu (artik yok) yuklenmez")
+	g4b.free()
 	# ogretici (1. gun) suruyorken kaydedilmez
 	var g5 := yeni_oyun()
 	g5.storage.values = {}

@@ -67,7 +67,7 @@ func run() -> void:
 		check(game.j_G.meat == 12, "base knife rate at " + str(fps) + " FPS")
 	check(counts.max() - counts.min() <= 1, "hold rate does not depend on frame rate")
 	fresh(3); trigger(1); step(120); trigger(0)
-	check(game.j_G.meat == 16, "upgraded knife still fills the tray faster")
+	check(game.j_G.meat == 24, "upgraded knife still fills the (24-unit) tray faster")
 	fresh(); trigger(1); step(1200)
 	check(game.j_G.meat == game.J.method(game.j_TUN,"meatCap",[]), "full tray never overflows")
 	check(game.cut_marks.is_empty(), "full tray cannot produce fake success effects")
@@ -122,11 +122,11 @@ func run() -> void:
 	key.pressed = false; game._input(key); step(60)
 	check(game.j_G.meat == 3, "keyboard release stops cut")
 	# Stock, visible strips and the badge must agree, including a nearly full tray.
-	for stock in [0,13,14,15,16]:
+	for stock in [0,21,22,23,24]:
 		fresh(); game.j_G.meat = stock
 		game.pointer(Vector2(game.j_LAY.spit.cx,110))
 		game.f_doSlice()
-		var gained := mini(3,16-stock)
+		var gained := mini(3,24-stock)
 		check(game.j_G.meat == stock+gained,"cut yield is capped at remaining tray space: "+str(stock))
 		check(game.j_G.flyMeat.size() == gained,"only gained meat gets a flying strip: "+str(stock))
 		if gained > 0:
@@ -134,23 +134,23 @@ func run() -> void:
 		else:
 			check(game.cut_marks.is_empty(),"full tray produces no gain badge")
 	fresh()
-	for cut in 6:
+	for cut in 8:
 		game.f_doSlice()
-		check(game.j_G.meat == mini((cut+1)*3,16),"tray fills in six substantial cuts: "+str(cut+1))
+		check(game.j_G.meat == mini((cut+1)*3,24),"tray fills in eight substantial cuts: "+str(cut+1))
 	game.cutting_system.f_updateFlyMeat(2.0)
-	check(game.j_G.meat == 16 and game.j_G.flyMeat.is_empty(),"landing the bundle cannot add stock a second time")
+	check(game.j_G.meat == 24 and game.j_G.flyMeat.is_empty(),"landing the bundle cannot add stock a second time")
 	fresh(4); step(10)
 	check(game.j_G.meat == 3,"automatic cutter uses the same yield at its existing interval")
 	var fill_times: Dictionary = {}
 	for fps in [30,60,120]:
 		fresh(); trigger(1)
 		var frames := 0
-		while game.j_G.meat < 16 and frames < fps*4:
+		while game.j_G.meat < 24 and frames < fps*6:
 			step(1,fps); frames += 1
 		trigger(0)
 		var seconds: float = float(frames)/fps
 		fill_times[str(fps)] = seconds
-		check(game.j_G.meat == 16 and seconds >= 2.5 and seconds <= 3.2,"base knife fills a tray in about three seconds at "+str(fps)+" FPS")
+		check(game.j_G.meat == 24 and seconds >= 3.4 and seconds <= 4.4,"base knife fills a (24-unit) tray in about four seconds at "+str(fps)+" FPS")
 	var report := {"checks":checks,"failures":failures,"two_second_base_knife_counts":counts,"full_tray_seconds":fill_times,"input":"synthetic controller/touch/keyboard on macOS"}
 	var file := FileAccess.open("res://validation/cutting/results.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t")); file.close()

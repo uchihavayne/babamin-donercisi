@@ -35,8 +35,12 @@ func auto_shave(_args: Array, _captures: Dictionary = {}) -> Variant:
 	return J.ge(game.equipment_system.f_UV(v_G, "knife"), 4.0)
 	return null
 
+# BIRLESIK (18. tur, kullanici: "doneri tam kestigimizde tepsi 4-5, hatta 5-6 durum yapacak et olmali; garnituler daha erken
+# bitebilir"): tepsi 16 -> 24 birim. Bir durum MEAT_NEED (4) birim et ister; eskiden dolu tepsi tam 4 durumdu ve et, 24'luk
+# turşu / yogurt stokundan (6 durum) ONCE bitiyordu. Simdi dolu tepsi 6 durum eder: et artik garnitur stokundan (turşu /
+# yogurt 24 = 6 durum) once bitmez. Bir bicak darbesi MEAT_PER_CUT (3) birim; tepsiyi doldurmak 8 darbe.
 func meat_cap(_args: Array, _captures: Dictionary = {}) -> Variant:
-	return 16.0
+	return 24.0
 	return null
 
 func cut_time(_args: Array, _captures: Dictionary = {}) -> Variant:

@@ -1,140 +1,30 @@
 # Customer system. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
-# BIRLESIK (9. tur, genel test): yer doluyken gelen musteri eskiden hic
-# dogmuyordu (gelme denemelerinin %45-75'i sessizce kayboluyordu; Tabela
-# Dukkani Buyut olmadan etkisizdi, oyuncu kacirdigini gormuyordu). Artik
-# camin disinda, kapinin (sag uc) onunde en fazla SIRA_MAX kisi bekler
-# (sokakta yaya olarak cizilir); yer acilinca kapiya yurur ve iceri girer,
-# SIRA_SURE dolunca kaldirimdan uzaklasir (kacan sayilmaz, gun sonunda
-# "kapidan donen").
-# 10. tur (kullanici: "musteri kacti vs diye yazi cikmasin; camin disinda
-# yakinda siralansinlar, yer yoksa ayrilsinlar"): giden icin yazi / ses yok;
-# sira camin dibinde (bisiklet ve cop kutusuyla ayni hizada) durur, gelen ve
-# giden onlarin arkasindan kaldirim seridinde yurur.
-const SIRA_MAX := 3
-const SIRA_SURE := 10.0
-const SIRA_ARA := 11.0
-const SIRA_HIZ := 26.0
-const GIRIS_HIZ := 40.0 # siranin ilki kapiya biraz daha hizli yurur
-# sokakta cizilen (henuz iceri girmemis ya da kapidan donen) musteri durumlari
-const SOKAK := ["sira", "sira_gir", "sira_git"]
-
-func sokakta(c: Dictionary) -> bool:
-	return c.get("state") in SOKAK
-
-func sira_musterileri() -> Array:
-	var out: Array = []
-	for c in game.j_G.customers:
-		if c.get("state") == "sira": out.append(c)
-	return out
-
-# kaldirimda k. siradakinin yeri (0: kapiya en yakin). Camin sag ucu, Dukkani
-# Buyut son seviyesindeki 5. yerin musterisinin arkasinda kaliyordu (sira tam
-# doluyken hic gorunmuyordu); sira son iki musteri yerinin arasindaki, hicbir
-# yer duzeninde ortulmeyen bosluga dizilir.
-func sira_x(k: int) -> float:
-	var S: Array = game.j_LAY.custSlots
-	var orta: float = (J.n(S[S.size() - 2].x) + J.n(S[S.size() - 1].x)) / 2.0
-	return orta + SIRA_ARA - k * SIRA_ARA
-
-# siranin durdugu cizgi: camin dibi (yakin esyalarla ayni derinlik)
-func sira_y() -> float:
-	var M: Dictionary = game.street_background.f_stM()
-	return J.n(M.gy) + J.n(M.gh) - 1.0
-
-# gelenin / gidenin yurudugu serit: siranin arkasi, bordure yakin
-func yol_y() -> float:
-	var M: Dictionary = game.street_background.f_stM()
-	return J.n(M.curb2) + 3.0
-
-# kapi: camin sag ucunun ardi; siranin ilki buraya yuruyup iceri girer
-func kapi_x() -> float:
-	var M: Dictionary = game.street_background.f_stM()
-	return J.n(M.gx) + J.n(M.gw) + 8.0
-
-func bos_yerler() -> Array:
-	var dolu := {}
-	for c in game.j_G.customers:
-		# "sorgu": cikarken kapida gozcuye yakalanan musteri (Demirkent); yerini birakmistir
-		if not c.get("state") in ["leave", "sorgu", "sira", "sira_git"]: dolu[int(J.n(c.get("slot", -1)))] = true
-	var out: Array = []
-	for s in int(J.n(game.j_G.cfg.slots)):
-		if not dolu.has(s): out.append(s)
-	return out
-
-# sessizce siradan cikip gider (yazi / ses yok). sayilir: gun sonundaki
-# "kapidan donen" = sirada bekleyip giden (sabri biten ya da kapanista dagilan);
-# lider gelince dagilan sira sayilmaz, siraya hic girmeyen de sayilmaz
-func kapidan_don(c: Dictionary, sayilir := true) -> void:
-	c.state = "sira_git"; c.mood = "angry"; c.slot = -1.0
-	if sayilir: game.j_G.stat.yerYok = J.n(game.j_G.stat.get("yerYok", 0.0)) + 1.0
-
-# kapiya varan musteri iceri girer (sagdan, yerine yurur)
-func kapidan_gir(c: Dictionary) -> void:
-	var ks: Dictionary = game.j_LAY.custSlots[int(J.n(c.slot))]
-	c.tx = ks.x; c.y = ks.y; c.state = "walkin"; c.mood = "wait"
-	c.x = J.add(game.j_W, 24.0)
-	game.acele_system.f_dene(c, false)   # 15. tur: siradan giren musteri de acele olabilir (kalabalikta da acele gelsin)
-	game.elestirmen_system.f_dene(c, false)
-	J.method(game.j_SFX, "door", [])
-	if J.truth(c.get("homeless")): evsiz_geldi(c)
+# BIRLESIK (18. tur, kullanici: "disarda musteri sira bekleme olayini kaldir"): camin onunde / kapida sira bekleyen musteri
+# kaldirildi (9-11. turdaki SIRA_* kurallari, sokak yayasi cizimi, "kapidan donen" sayaci). Yer yoksa gelen musteri HIC gelmez:
+# sessizce, kacan da sayilmaz. Gelis denemesi YER_BEKLE sn sonra tekrarlanir (core/game_loop.gd): yer bosalinca yeni musteri hemen
+# gelir, yani eskiden kapida bekleyenin saglayacagi akis korunur ama kimse disarida beklemez (gorunur sira yok).
+const YER_BEKLE := 1.0
 
 func evsiz_geldi(c: Dictionary) -> void:
 	c.line = game.math_utils.f_pick(game.j_LINES_HOMELESS)
 	c.lineT = 3.2
 	game.session_system.f_say("Aç bir misafir geldi — dürüm verirsen şansın açılır")
 
-# sokakta cizim icin: yurur (yuruyus karesi) ve yon (-1 sola, 1 saga)
-func _sokak_adim(c: Dictionary, hx: float, hy: float, dt: float, yuz: float) -> void:
-	var x0 := float(c.x)
-	var y0 := J.n(c.get("sy", hy))
-	c.x = game.math_utils.f_approach(x0, hx, dt * SIRA_HIZ)
-	c.sy = game.math_utils.f_approach(y0, hy, dt * 20.0)
-	var dx: float = float(c.x) - x0
-	c.yurur = absf(dx) > 0.0001 or absf(float(c.sy) - y0) > 0.0001
-	if absf(dx) > 0.0001: c.yon = signf(dx)
-	elif not c.yurur: c.yon = yuz
-
-func sira_guncelle(dt: float) -> void:
-	var M: Dictionary = game.street_background.f_stM()
-	var i: int = game.j_G.customers.size() - 1
-	while i >= 0:
-		var g: Dictionary = game.j_G.customers[i]
-		if g.get("state") == "sira_git":
-			# siranin arkasindaki seride gecip sola yurur, camin disina cikinca silinir
-			_sokak_adim(g, float(g.x) - 1000.0, yol_y(), dt, -1.0)
-			if float(g.x) < J.n(M.gx) - 12.0: game.j_G.customers.remove_at(i)
-		elif g.get("state") == "sira_gir":
-			_sokak_adim(g, kapi_x(), sira_y(), dt * GIRIS_HIZ / SIRA_HIZ, 1.0)
-			if absf(float(g.x) - kapi_x()) < 0.5: kapidan_gir(g)
-		i -= 1
-	var sira := sira_musterileri()
-	if sira.is_empty(): return
-	var bekler: bool = not J.truth(game.gameplay_input.f_tutBusy())
-	for k in sira.size():
-		var c: Dictionary = sira[k]
-		var hx := sira_x(k)
-		# yeni gelen siradakilerin arkasindan yurur, yerine varinca cama yanasir;
-		# sira ilerleyince camin dibinde bir adim one kayar
-		if absf(float(c.x) - hx) < 3.0: c.dizide = true
-		_sokak_adim(c, hx, sira_y() if J.truth(c.get("dizide")) else yol_y(), dt, 1.0)
-		if bekler: c.siraT = J.n(c.get("siraT", 0.0)) + dt
-	var bos := bos_yerler()
-	if not bos.is_empty():
-		# yer ayrilir; siranin ilki kapiya yurur (sira_gir), kapida iceri girer
-		var ilk: Dictionary = sira[0]
-		ilk.slot = float(game.math_utils.f_pick(bos)); ilk.state = "sira_gir"
-		return
-	for c in sira:
-		if J.n(c.siraT) > J.n(c.siraMax): kapidan_don(c)
+# bos musteri yerleri: cikmakta olan ("leave") ve kapida gozcuye yakalanan ("sorgu", Demirkent) musteri yerini birakmistir
+func bos_yerler() -> Array:
+	var dolu := {}
+	for c in game.j_G.customers:
+		if not c.get("state") in ["leave", "sorgu"]: dolu[int(J.n(c.get("slot", -1)))] = true
+	var out: Array = []
+	for s in int(J.n(game.j_G.cfg.slots)):
+		if not dolu.has(s): out.append(s)
+	return out
 
 # game.js:2085
 func f_spawnCustomer() -> Variant:
-	var v_used: Variant = null
-	var v_i: Variant = null
 	var v_free: Variant = null
-	var v_s: Variant = null
 	var v_slot: Variant = null
 	var v_homeless: Variant = null
 	var v_items: Variant = null
@@ -142,28 +32,10 @@ func f_spawnCustomer() -> Variant:
 	var v_pat: Variant = null
 	var v_look: Variant = null
 	var v_c: Variant = null
-	v_used = {}
-	v_i = 0.0
-	while J.lt(v_i, J.getv(J.getv(game.j_G, "customers"), "length")):
-		if not J.getv(J.getv(J.getv(game.j_G, "customers"), v_i), "state") in ["leave", "sorgu"]:
-			J.setv(v_used, J.getv(J.getv(J.getv(game.j_G, "customers"), v_i), "slot"), 1.0)
-		v_i = J.add(v_i, 1.0)
-	v_free = []
-	v_s = 0.0
-	while J.lt(v_s, J.getv(J.getv(game.j_G, "cfg"), "slots")):
-		if (not J.truth(J.getv(v_used, v_s))):
-			J.method(v_free, "push", [v_s])
-		v_s = J.add(v_s, 1.0)
-	# yer yoksa ya da kapida sira varsa yeni gelen sirada bekler (siranin onune gecmez)
-	var sira_n: int = sira_musterileri().size()
-	var kapida: bool = (not J.truth(J.getv(v_free, "length"))) or sira_n > 0
-	if kapida and sira_n >= SIRA_MAX:
-		# BIRLESIK (11. tur, kullanici karari): sira doluyken gelen HIC girmez ve
-		# sayilmaz; "kapidan donen" yalniz sirada bekleyip giden musteridir (oyuncunun
-		# gordugu kayip). Eskiden gorunmeyen gelenler de sayiliyordu (tam gelistirmede
-		# gunde 60-230).
-		return null
-	v_slot = -1.0 if kapida else game.math_utils.f_pick(v_free)
+	v_free = bos_yerler()
+	# yer yoksa gelen musteri hic gelmez (sessizce; kacan sayilmaz): false doner, spawn sayaci kisa sureye kurulur
+	if v_free.is_empty(): return false
+	v_slot = float(game.math_utils.f_pick(v_free))
 	J.setv(game.j_G, "macDalga", game.weather_system.f_macDalgada())
 	v_homeless = (game.f_chance((float(game.j_HOMELESS_CHANCE) / float(14.0))) if (J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY) and (not J.truth(J.getv(game.j_G, "hadHomeless")))) else ((not J.truth(J.getv(game.j_G, "hadHomeless"))) if J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY) else J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY)))
 	v_items = ([{"kind": "wrap"}] if J.truth(v_homeless) else game.recipe_system.f_makeOrder(game.j_G))
@@ -180,19 +52,13 @@ func f_spawnCustomer() -> Variant:
 		J.setv(v_look, "shirt", 5.0)
 		J.setv(v_look, "hair", 2.0)
 		J.setv(v_look, "acc", "cap")
-	if not kapida: J.method(game.j_SFX, "door", []) # siradaki kapidan girince calar
-	v_c = {"slot": v_slot, "homeless": v_homeless, "look": v_look, "mac": (not (not J.truth(J.getv(game.j_G, "macDalga")))), "items": v_items, "done": J.method(v_items, "map", [game.customer_system._closure_249.bind({})]), "patMax": v_pat, "patience": 1.0, "t": 0.0, "mood": "wait", "state": "walkin", "x": J.add(game.j_W, 24.0), "y": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), (0.0 if kapida else v_slot)), "y"), "tx": (0.0 if kapida else J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "x")), "bubble": 0.0, "line": "", "lineT": 0.0, "wrongT": 0.0, "earn": 0.0}
-	if kapida:
-		v_c.state = "sira"; v_c.siraT = 0.0
-		# kaldirimin sagindan (kapi tarafi) siranin arkasindaki seritten gelir
-		v_c.x = kapi_x() + 8.0; v_c.sy = yol_y()
-		v_c.siraMax = SIRA_SURE * J.n(J.method(game.j_TUN, "patience", [game.j_G]))
-	game.acele_system.f_dene(v_c, kapida)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
-	game.elestirmen_system.f_dene(v_c, kapida)   # 16. tur: bazen elestirmen (systems/customers/elestirmen_system.gd; acele ile ayni anda olmaz)
+	J.method(game.j_SFX, "door", [])
+	v_c = {"slot": v_slot, "homeless": v_homeless, "look": v_look, "mac": (not (not J.truth(J.getv(game.j_G, "macDalga")))), "items": v_items, "done": J.method(v_items, "map", [game.customer_system._closure_249.bind({})]), "patMax": v_pat, "patience": 1.0, "t": 0.0, "mood": "wait", "state": "walkin", "x": J.add(game.j_W, 24.0), "y": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "y"), "tx": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "x"), "bubble": 0.0, "line": "", "lineT": 0.0, "wrongT": 0.0, "earn": 0.0}
+	game.acele_system.f_dene(v_c)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
+	game.elestirmen_system.f_dene(v_c)   # 16. tur: bazen elestirmen (systems/customers/elestirmen_system.gd; acele ile ayni anda olmaz)
 	J.method(J.getv(game.j_G, "customers"), "push", [v_c])
-	# ac misafir sirada beklerse duyuru iceri girince (kapidan_gir)
-	if J.truth(v_homeless) and not kapida: evsiz_geldi(v_c)
-	return null
+	if J.truth(v_homeless): evsiz_geldi(v_c)
+	return true
 
 # game.js:2125
 func f_updateCustomers(p_dt: Variant = null) -> Variant:
@@ -201,7 +67,6 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 	var v_kr: Variant = null
 	var v_sr: Variant = null
 	var v_dt: Variant = p_dt
-	sira_guncelle(float(v_dt))
 	v_i = (J.getv(J.getv(game.j_G, "customers"), "length") - 1.0)
 	while J.ge(v_i, 0.0):
 		v_c = J.getv(J.getv(game.j_G, "customers"), v_i)

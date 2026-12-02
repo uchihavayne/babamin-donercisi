@@ -228,7 +228,7 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	game.text_draw.f_txt(J.add(game.localization.f_T("GÜN "), J.getv(game.j_G, "day")), (float(game.j_W) / float(2.0)), J.add(v_y, 10.0), J.getv(game.j_P, "red1"), {"align": "c", "sc": 2.0})
 	v_cfg = game.progression_system.f_dayCfg(J.getv(game.j_G, "day"), game.j_G)
 	v_sy2 = J.add(v_y, 34.0)
-	game.text_draw.f_txt(J.add(J.add(J.add(game.localization.f_T("Süre: "), game.math_utils.f_fmtTime(J.getv(v_cfg, "len"))), game.localization.f_T("    Sıra: ")), J.getv(v_cfg, "slots")), (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), {"align": "c"})
+	game.text_draw.f_txt(J.add(J.add(J.add(game.localization.f_T("Süre: "), game.math_utils.f_fmtTime(J.getv(v_cfg, "len"))), game.localization.f_T("    Yer: ")), J.getv(v_cfg, "slots")), (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), {"align": "c"})
 	v_sy2 = J.add(v_sy2, 12.0)
 	if J.gt(J.getv(game.j_G, "debt"), 0.0):
 		game.text_draw.f_txt(J.add(J.add(game.localization.f_T("Kalan borç: $"), game.math_utils.f_fmtMoney(J.getv(game.j_G, "debt"))), (J.add(J.add("   •   ", J.getv(game.j_G, "branch")), game.localization.f_T(" şube")) if J.truth(J.getv(game.j_G, "branch")) else "")), (float(game.j_W) / float(2.0)), v_sy2, "#a83a2a", {"align": "c"})

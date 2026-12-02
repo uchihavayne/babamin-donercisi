@@ -26,8 +26,11 @@ func fresh(up := {}) -> void:
 	game.j_G.customers = []
 	game.j_FT.clear()
 	game.j_G.stats.itibarGordu = 1.0   # 17. tur: itibar ipucu da ilk odemede cikar; bu test yalniz SERI ipucunu olcer
+	game.acele_system.zar_test = 1.0; game.elestirmen_system.zar_test = 1.0   # 18. tur: acele / elestirmen zari kapali (odul / prim hesabi yalniz seriyi olcsun)
 
 func musteri(items: Array = [{"kind": "wrap"}]) -> Dictionary:
+	# servis edilmis / giden musteriler gercek oyunda yurur gider ve yerini birakir (yer yoksa gelen musteri gelmez)
+	game.j_G.customers = game.j_G.customers.filter(func(x): return not (str(x.state) in ["served", "leave"]))
 	game.customer_system.f_spawnCustomer()
 	var c: Dictionary = game.j_G.customers.back()
 	c.state = "wait"; c.x = c.tx; c.items = items; c.done = []; c.earn = 0; c.patience = 0.9; c.homeless = false

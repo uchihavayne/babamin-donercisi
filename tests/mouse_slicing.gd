@@ -47,8 +47,8 @@ func run() -> void:
 	check(not game.f_hitST("spit"),"edge tolerance does not steal the chef's station")
 	fresh(); move(Vector2(66,100)); step(); move(Vector2(200,100)); step(); move(Vector2(66,100)); step()
 	check(game.j_G.meat==0,"leaving and re-entering cannot count the gap as cutting")
-	game.j_G.meat=16; move(Vector2(66,140)); step(); step(60)
-	check(game.j_G.meat==16 and game.cut_marks.is_empty(),"full tray blocks slices and success particles")
+	game.j_G.meat=24; move(Vector2(66,140)); step(); step(60)
+	check(game.j_G.meat==24 and game.cut_marks.is_empty(),"full tray blocks slices and success particles")
 	game.j_G.meat=12; step(60)
 	check(game.j_G.meat==12,"freeing tray capacity cannot trigger a stored cut")
 	move(Vector2(66,110)); step()
@@ -62,7 +62,7 @@ func run() -> void:
 	check(counts.max()-counts.min()<=1,"mouse cutting cadence is independent of frame rate")
 	fresh(3); move(Vector2(54,110)); step()
 	for i in 120: move(Vector2(78 if i%2==0 else 54,110)); step()
-	check(game.j_G.meat==16,"knife upgrade still fills the tray faster")
+	check(game.j_G.meat==24,"knife upgrade still fills the (24-unit) tray faster")
 	fresh(); move(Vector2(66,100)); step(); game.overlay_open=true
 	move(Vector2(66,140)); step(); game.overlay_open=false; step(60)
 	check(game.j_G.meat==0,"modal input cannot queue a cut for later")
@@ -74,11 +74,11 @@ func run() -> void:
 	for fps in [30,60,120]:
 		fresh(); move(Vector2(54,110)); step()
 		var frames := 0
-		while game.j_G.meat < 16 and frames < fps*4:
+		while game.j_G.meat < 24 and frames < fps*6:
 			move(Vector2(78 if frames%2==0 else 54,110)); step(1,fps); frames += 1
 		var seconds: float = float(frames)/fps
 		fill_times[str(fps)] = seconds
-		check(game.j_G.meat==16 and seconds>=2.5 and seconds<=3.2,"continuous mouse movement fills the tray in about three seconds at "+str(fps)+" FPS")
+		check(game.j_G.meat==24 and seconds>=3.4 and seconds<=4.4,"continuous mouse movement fills the (24-unit) tray in about four seconds at "+str(fps)+" FPS")
 	var report:={"checks":checks,"failures":failures,"two_second_mouse_counts":counts,"full_tray_seconds":fill_times}
 	var f:=FileAccess.open("res://validation/cutting/mouse-slicing-results.json",FileAccess.WRITE); f.store_string(JSON.stringify(report,"\t")); f.close()
 	print("MOUSE SLICING ",JSON.stringify(report)); game.free(); quit(0 if failures.is_empty() else 1)
