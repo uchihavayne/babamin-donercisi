@@ -1211,4 +1211,11 @@ const VALUE = {
 	"Her sabah kuralı okudum; kepenk açık kaldı.": "I read the rules each morning; the shutter stayed up.",
 	"Sofra eksiksiz.": "The table was complete.",
 	"Ama sofrada boş sandalyeler kaldı.": "But some chairs stayed empty.",
+	"SERİ": "STREAK",
+	"SERİ BOZULDU": "STREAK LOST",
+	"ISINIYOR!": "HEATING UP!",
+	"ALEV ALDI!": "ON FIRE!",
+	"DURDURULAMAZ!": "UNSTOPPABLE!",
+	"EFSANE!": "LEGENDARY!",
+	"en uzun seri ": "best streak ",
 }

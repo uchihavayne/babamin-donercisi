@@ -60,6 +60,13 @@ func f_drawDayEnd(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney(J.getv(v_st, "earned"))), J.add((float(game.j_W) / float(2.0)), 92.0), (v_ly - 3.0), J.getv(game.j_P, "red1"), {"align": "r", "sc": 2.0})
 	if J.gt(J.getv(game.j_G, "sceneT"), 1.6):
 		game.text_draw.f_txt(J.add(J.add(game.localization.f_T("(bahşiş dahil $"), game.math_utils.f_fmtMoney(J.getv(v_st, "tips"))), ")"), J.add((float(game.j_W) / float(2.0)), 92.0), J.add(v_ly, 14.0), J.getv(game.j_P, "ui3"), {"align": "r"})
+	# 15. tur: gunun en uzun serisi bahsis satirinin soluna (iki yazi sigmiyorsa gosterilmez) + gun notu damgasi (sag ust kose)
+	if J.gt(J.getv(game.j_G, "sceneT"), 1.6) and J.n(v_st.get("seriEn", 0.0)) >= 3.0:
+		var v_sl: String = str(game.localization.f_T("en uzun seri ")) + str(int(J.n(v_st.seriEn)))
+		var v_sr: String = str(game.localization.f_T("(bahşiş dahil $")) + str(game.math_utils.f_fmtMoney(J.getv(v_st, "tips"))) + ")"
+		if J.n(game.f_textW(v_sl)) + J.n(game.f_textW(v_sr)) + 8.0 <= 184.0:
+			game.text_draw.f_txt(v_sl, (float(game.j_W) / float(2.0)) - 92.0, J.add(v_ly, 14.0), J.getv(game.j_P, "ui3"))
+	game.seri_draw.f_gunNotu((float(game.j_W) / float(2.0)) + 82.0, v_y - 11.0, v_t, J.getv(game.j_G, "sceneT"))
 	v_dy2 = 0.0
 	if (J.gt(J.n(v_st.get("branchBrut", 0.0)), 0.0) and J.gt(J.getv(game.j_G, "sceneT"), 1.65)):
 		var v_sg: Variant = game.text_draw.f_txt(J.add((J.getv(game.j_G, "branch") if J.truth(J.getv(game.j_G, "branch")) else 0.0), game.localization.f_T(" ŞUBE GELİRİ")), ((float(game.j_W) / float(2.0)) - 92.0), J.add(v_ly, 26.0), J.getv(game.j_P, "au2"))

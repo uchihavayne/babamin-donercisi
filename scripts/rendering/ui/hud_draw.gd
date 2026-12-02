@@ -162,6 +162,9 @@ func f_drawHUD(p_t: Variant = null) -> Variant:
 		game.f_rrectOut(v_mx, 4.0, v_mw, 16.0, 4.0, J.getv(game.j_P, "au0"))
 	game.icon_draw.f_icon("coin", J.add(v_mx, 9.0), (12.0 - floor((v_mpop * 2.0) + 0.5)), v_t)
 	game.text_draw.f_txt(v_ms, (J.add(v_mx, v_mw) - 5.0), (8.0 - floor((v_mpop * 2.0) + 0.5)), ("#ff6a56" if J.lt(v_mval, 0.0) else J.getv(game.j_P, "au0")), {"align": "r", "mono": true})
+	# 15. tur: seri gostergesi (para plakasinin altinda; sag kenar mola dugmesinin sag kenari = HUD kenar boslugu, boylece uzun
+	# etiketli diller (PT "SEQUENCIA") ortadaki rakip bahis paneline (x 125..355) binmez; systems/seri_system.gd)
+	game.seri_draw.f_ciz(v_t, v_Wr - 4.0)
 	if J.eq(J.getv(game.j_G, "weather"), "rain"):
 		var hy0 := f_havaYer()
 		v_wx = hy0.x

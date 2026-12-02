@@ -1315,4 +1315,11 @@ const VALUE = {
 	"Her sabah kuralı okudum; kepenk açık kaldı.": "Je lisais la règle chaque matin ; le rideau est resté levé.",
 	"Sofra eksiksiz.": "La table est restée complète.",
 	"Ama sofrada boş sandalyeler kaldı.": "Mais certaines chaises sont restées vides.",
+	"SERİ": "SÉRIE",
+	"SERİ BOZULDU": "SÉRIE BRISÉE",
+	"ISINIYOR!": "ÇA CHAUFFE !",
+	"ALEV ALDI!": "EN FEU !",
+	"DURDURULAMAZ!": "INARRÊTABLE !",
+	"EFSANE!": "LÉGENDAIRE !",
+	"en uzun seri ": "meilleure série ",
 }

@@ -245,7 +245,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 						J.setv(v_c, "line", game.math_utils.f_pick(game.j_LINES_ANGRY))
 						J.setv(v_c, "lineT", 2.2)
 						J.setv(J.getv(game.j_G, "stat"), "lost", J.add(J.getv(J.getv(game.j_G, "stat"), "lost"), 1.0))
-						J.setv(J.getv(game.j_G, "stat"), "seri", 0.0)
+						game.seri_system.f_boz(v_c)
 						J.method(game.j_SFX, "angry", [])
 						game.effects.f_shake(2.5)
 			else:
@@ -483,6 +483,11 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 		v_val = J.n(v_val) + v_bonus
 		game.effects.f_ftext(str(game.localization.f_T("MENÜ BONUSU +$")) + str(game.math_utils.f_fmtMoney(v_bonus)), J.getv(v_c, "x"), (J.getv(v_c, "y") - 74.0), J.getv(game.j_P, "ok"), {"life": 1.7})
 	v_tip = floor(((((v_val * 0.22) * game.math_utils.f_clamp(J.getv(v_c, "patience"), 0.0, 1.0)) * J.method(game.j_TUN, "havaBahsis", [game.j_G])) * (1.55 if J.truth(J.getv(v_c, "mac")) else 1.0)) + 0.5)
+	# 15. tur: seri primi (systems/seri_system.gd) bahsisten SONRA eklenir; temiz teslimde zincir bu musteriyle uzar
+	var v_sp: float = 0.0
+	if not J.truth(J.getv(v_c, "mad")):
+		v_sp = game.seri_system.f_prim(J.n(v_val), game.seri_system.f_sayi() + 1)
+		v_val = J.n(v_val) + v_sp
 	J.setv(v_c, "state", "served")
 	J.setv(v_c, "servedAt", J.getv(v_c, "t"))
 	J.setv(v_c, "mood", ("angry" if J.truth(J.getv(v_c, "mad")) else "served"))
@@ -490,12 +495,7 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 	J.setv(v_c, "lineT", 1.8)
 	J.setv(J.getv(game.j_G, "stat"), "earned", J.add(J.getv(J.getv(game.j_G, "stat"), "earned"), J.add(v_val, v_tip)))
 	J.setv(J.getv(game.j_G, "stat"), "tips", J.add(J.getv(J.getv(game.j_G, "stat"), "tips"), v_tip))
-	if (not J.truth(J.getv(v_c, "mad"))):
-		J.setv(J.getv(game.j_G, "stat"), "seri", J.add((J.getv(J.getv(game.j_G, "stat"), "seri") if J.truth(J.getv(J.getv(game.j_G, "stat"), "seri")) else 0.0), 1.0))
-		if J.gt(J.getv(J.getv(game.j_G, "stat"), "seri"), (J.getv(J.getv(game.j_G, "stats"), "enSeri") if J.truth(J.getv(J.getv(game.j_G, "stats"), "enSeri")) else 0.0)):
-			J.setv(J.getv(game.j_G, "stats"), "enSeri", J.getv(J.getv(game.j_G, "stat"), "seri"))
-	else:
-		J.setv(J.getv(game.j_G, "stat"), "seri", 0.0)
+	game.seri_system.f_teslimSonu(v_c, not J.truth(J.getv(v_c, "mad")), v_sp)
 	if J.gt(v_tip, (J.getv(J.getv(game.j_G, "stats"), "enBahsis") if J.truth(J.getv(J.getv(game.j_G, "stats"), "enBahsis")) else 0.0)):
 		J.setv(J.getv(game.j_G, "stats"), "enBahsis", v_tip)
 	if (J.truth(J.getv(v_c, "items")) and J.ge(J.getv(J.getv(v_c, "items"), "length"), 4.0)):

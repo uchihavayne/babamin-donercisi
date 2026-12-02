@@ -24,6 +24,8 @@
 #   icra_tamam / icra_ihtar / icra_muhur (sabah kapida icra memuru karti; --bekle N kare), icra_uyari (dukkan cubugu: --gun N, --kasa $), icra_hud (oyun ici etiket: --gun N, --kasa $),
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
+#   gun_notu (gun sonu karti damgasi: --kacan N, --musteri N, --seri N, --ceza $, --kare N)
+#   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
 #   hikaye (gun sonu hikaye karti: --yazi KIMLIK), epilog_demirkent (kapanis hikayesinin Demirkent sahnesi: --varyant uyum|sifa|direnis, --eksik 1)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
 #   (defter: --sayfa 1-8, --gun N bulunan sayfalarin gunu; yeni_sayfa: --gun N, --sayfa 1-8, --kare N)
@@ -465,6 +467,39 @@ func calis() -> void:
 			g.assembly_system.f_addMeat()
 			for i in int(arg("--say", "20")):
 				await adim(int(arg("--adim", "1")))
+				await kaydet("_%02d" % i)
+		"seri", "seri_kirik":
+			# oyun ici seri gostergesi (alev + SERI xN + prim % + esige ilerleme); seri_kirik: zincir koptu (gri alev + SERI BOZULDU)
+			kur(float(arg("--gun", "25")), true)
+			doldur(3)
+			G.stat.seri = float(int(arg("--n", "7"))); G.stat.musteri = G.stat.seri
+			if ad == "seri_kirik":
+				G.stat.seriKirikT = float(G.t) - float(arg("--k", "0.2")); G.stat.seriKirikN = G.stat.seri; G.stat.seri = 0.0
+			await adim(int(arg("--bekle", "30")))
+			await kaydet()
+		"gun_notu":
+			# gun sonu karti: gun notu damgasi (S/A/B/C) + en uzun seri; --kacan N kacan musteri, --musteri N, --seri N, --ceza $
+			kur(float(arg("--gun", "9")), false, -1, 2)
+			G.stat.wraps = 21.0; G.stat.isk = 4.0; G.stat.drinks = 9.0; G.stat.boxes = 6.0; G.stat.sweets = 3.0
+			G.stat.lost = float(arg("--kacan", "0")); G.stat.musteri = float(arg("--musteri", "34")); G.stat.seriEn = float(arg("--seri", "14"))
+			G.stat.fine = float(arg("--ceza", "0")); G.stat.earned = 1840.0; G.stat.tips = 212.0; G.stat.seriPrim = 61.0
+			G.money = 1840.0
+			g.session_system.f_endDay()
+			g.hikaye_system.f_durum().sira = []
+			g.tarif_system.f_durum().yeni = []
+			await adim(int(arg("--kare", "150")))
+			await kaydet()
+		"seri_kutla":
+			# kilometre tasi: seri N-1 iken kusursuz teslim -> N (5 = ISINIYOR!, 10 = ALEV ALDI!); kare serisi
+			kur(float(arg("--gun", "25")), true)
+			doldur(3)
+			G.stat.seri = float(int(arg("--n", "4"))); G.stat.musteri = G.stat.seri
+			var c0: Dictionary = G.customers[0]
+			c0.items = [{"kind": "wrap"}]; c0.done = [false]; c0.earn = 0; c0.patience = 0.9
+			G.hand = {"kind": "wrap", "meat": 4, "pickleN": 4, "yogurtN": 4, "friesN": 4, "sauce": null, "state": "ready", "paper": true, "grilled": true, "burnt": false}
+			g.f_deliver(c0)
+			for i in int(arg("--say", "10")):
+				await adim(int(arg("--adim", "6")))
 				await kaydet("_%02d" % i)
 		"yeni_alim":
 			# dukkanda alinanlar gunun ilk saniyelerinde: ust ortada YENI plakasi + istasyonlar parlar (platform_game.yeni_alim_ciz)
