@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Godot WEB dışa aktarma şablonlarını (yalnız web olanlar, ~20 MB) indirip Godot'un şablon klasörüne koyar.
+"""Godot dışa aktarma şablonlarını (yalnız istenen platformlar) indirip Godot'un şablon klasörüne koyar.
 
-Neden: Editörün "Manage Export Templates → Download" düğmesi TÜM platformların şablonlarını (~1,3 GB) indirir.
-Web için yalnız iki küçük zip yeter. Bu araç büyük .tpz arşivinin içinden yalnız onları HTTP Range ile çeker.
+Neden: Editörün "Manage Export Templates → Download" düğmesi TÜM platformların şablonlarını (~2 GB açılmış, 1,3 GB indirme)
+indirir. Bu araç büyük .tpz arşivinin içinden yalnız istenenleri HTTP Range ile çeker (web ~20 MB, Linux ~70 MB,
+Windows ~105 MB, macOS ~120 MB, Android ~225 MB, iOS ~195 MB).
 
 Kullanım:
-    python tools/web_sablon_indir.py                 # 4.7.2, bu bilgisayarın Godot şablon klasörüne
+    python tools/web_sablon_indir.py                          # yalnız web (varsayılan), 4.7.2, Godot'un şablon klasörüne
+    python tools/web_sablon_indir.py --platform linux,windows,macos
+    python tools/web_sablon_indir.py --platform hepsi          # web + linux + linux-arm64 + windows + macos + android + ios
+    python tools/web_sablon_indir.py --platform windows --debug  # debug şablonlarını da indir (yalnız release yeter)
+    python tools/web_sablon_indir.py --liste                    # arşivin içindekileri (ad, boyut) yaz
     python tools/web_sablon_indir.py --surum 4.7.3
-    python tools/web_sablon_indir.py --hedef KLASOR  # başka klasöre (deneme)
-    python tools/web_sablon_indir.py --zorla         # var olanların üzerine yaz
+    python tools/web_sablon_indir.py --hedef KLASOR           # başka klasöre (deneme)
+    python tools/web_sablon_indir.py --zorla                  # var olanların üzerine yaz
 
-Sonra: GODOT=/godot/yolu sh tools/web_derle.sh
+Sonra: GODOT=/godot/yolu sh tools/web_derle.sh   (web)  ya da  sh tools/paketle.sh   (masaüstü / mobil paketleri)
 Yalnız standart kütüphane kullanır; HTTPS_PROXY ortam değişkenine uyar.
 """
 import argparse
@@ -22,7 +27,28 @@ import urllib.request
 import zipfile
 
 URL = "https://github.com/godotengine/godot/releases/download/{s}-stable/Godot_v{s}-stable_export_templates.tpz"
-ISTENEN = ["templates/version.txt", "templates/web_nothreads_release.zip", "templates/web_nothreads_debug.zip"]
+# platform -> (release dosyaları, debug dosyaları). Debug yalnız --debug ile (web için varsayılan: ikisi de, eski davranış).
+PLATFORMLAR = {
+    "web": (["templates/web_nothreads_release.zip"], ["templates/web_nothreads_debug.zip"]),
+    "linux": (["templates/linux_release.x86_64"], ["templates/linux_debug.x86_64"]),
+    "linux-arm64": (["templates/linux_release.arm64"], ["templates/linux_debug.arm64"]),
+    "windows": (["templates/windows_release_x86_64.exe", "templates/windows_release_x86_64_console.exe"],
+                ["templates/windows_debug_x86_64.exe", "templates/windows_debug_x86_64_console.exe"]),
+    "macos": (["templates/macos.zip"], []),
+    "android": (["templates/android_release.apk", "templates/android_source.zip"], ["templates/android_debug.apk"]),
+    "ios": (["templates/ios.zip"], []),
+}
+ISTENEN = ["templates/version.txt", "templates/web_nothreads_release.zip", "templates/web_nothreads_debug.zip"]   # geriye dönük (tests/web_ortam.gd bu dosyanın varlığına bakar)
+
+
+def istenenler(platformlar, debug: bool):
+    liste = ["templates/version.txt"]
+    for p in platformlar:
+        rel, dbg = PLATFORMLAR[p]
+        liste += rel
+        if debug or p == "web":
+            liste += dbg
+    return liste
 
 
 def sablon_klasoru(surum: str) -> str:
@@ -95,27 +121,44 @@ class UzakDosya(io.RawIOBase):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--surum", default="4.7.2", help="Godot sürümü (varsayılan 4.7.2)")
+    ap.add_argument("--platform", default="web", help="virgülle ayrılmış: %s ya da hepsi (varsayılan web)" % ", ".join(PLATFORMLAR))
+    ap.add_argument("--debug", action="store_true", help="debug şablonlarını da indir (release yeter; web her zaman ikisini alır)")
+    ap.add_argument("--liste", action="store_true", help="arşivin içindekileri yaz ve çık")
     ap.add_argument("--hedef", default="", help="şablonların yazılacağı klasör (varsayılan: Godot'un şablon klasörü)")
     ap.add_argument("--zorla", action="store_true", help="var olan dosyaların üzerine yaz")
     a = ap.parse_args()
+    platformlar = list(PLATFORMLAR) if a.platform == "hepsi" else [p.strip() for p in a.platform.split(",") if p.strip()]
+    bilinmeyen = [p for p in platformlar if p not in PLATFORMLAR]
+    if bilinmeyen:
+        print("HATA: bilinmeyen platform: %s (geçerli: %s)" % (", ".join(bilinmeyen), ", ".join(PLATFORMLAR)), file=sys.stderr)
+        return 2
     hedef = a.hedef or sablon_klasoru(a.surum)
-    gerekli = [os.path.basename(p) for p in ISTENEN]
-    if not a.zorla and all(os.path.isfile(os.path.join(hedef, g)) for g in gerekli):
-        print("Web şablonları zaten kurulu: %s" % hedef)
+    url = URL.format(s=a.surum)
+    istenen = istenenler(platformlar, a.debug)
+    if not a.liste and not a.zorla and all(os.path.isfile(os.path.join(hedef, os.path.basename(p))) for p in istenen):
+        print("Şablonlar zaten kurulu (%s): %s" % (", ".join(platformlar), hedef))
         return 0
     os.makedirs(hedef, exist_ok=True)
-    url = URL.format(s=a.surum)
-    print("İndiriliyor (yalnız web şablonları): %s" % url)
     try:
         arsiv = zipfile.ZipFile(UzakDosya(url))
         bulunan = {i.filename: i for i in arsiv.infolist()}
-        for ad in ISTENEN:
+        if a.liste:
+            for ad, i in sorted(bulunan.items()):
+                print("%8.1f MB  %s" % (i.file_size / 1048576, ad))
+            return 0
+        print("İndiriliyor (%s): %s" % (", ".join(platformlar), url))
+        for ad in istenen:
             if ad not in bulunan:
-                print("HATA: arşivde %s yok (sürüm numarası doğru mu?)" % ad, file=sys.stderr)
+                print("HATA: arşivde %s yok (sürüm numarası doğru mu? --liste ile bak)" % ad, file=sys.stderr)
                 return 1
             yol = os.path.join(hedef, os.path.basename(ad))
+            if not a.zorla and os.path.isfile(yol) and os.path.getsize(yol) == bulunan[ad].file_size:
+                print("  var: %s" % yol)
+                continue
             with arsiv.open(bulunan[ad]) as kaynak, open(yol, "wb") as hdf:
                 shutil.copyfileobj(kaynak, hdf)
+            if not sys.platform.startswith("win") and not yol.endswith((".zip", ".apk", ".txt", ".dat")):
+                os.chmod(yol, 0o755)
             print("  yazıldı: %s (%.1f MB)" % (yol, os.path.getsize(yol) / 1048576))
     except Exception as e:
         print("HATA: şablonlar indirilemedi (%s). Ağ erişimini ya da sürüm numarasını kontrol et;" % e, file=sys.stderr)

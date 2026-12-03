@@ -66,6 +66,8 @@ def res_yollari():
     kalip = re.compile(r'"(res://[^"\n]*)"')
     eksik = defaultdict(list)
     harf = defaultdict(list)
+    disarida = defaultdict(list)
+    PAKETE_GIRMEYEN = ("tools/", "tests/", "art/", "source/", "validation/", "qa/", "blender/")
     taranan = 0
     for g in DOSYALAR:
         if g.startswith(("qa/", "tests/", "tools/", "blender/", "source/", "art/", "web/", "validation/")):
@@ -81,6 +83,9 @@ def res_yollari():
                 yol = m.group(1)[6:]
                 if not yol or yol.endswith("/") or any(c in yol for c in "%{*") or yol.startswith((".godot", "user:")):
                     continue
+                if yol.startswith(PAKETE_GIRMEYEN):
+                    disarida[yol].append((g, no))   # üretim kodu paketten dışlanan bir klasöre başvuruyor: paketlenmiş oyunda dosya yok
+                    continue
                 if yol in TAM_KUME or yol in KLASOR_KUME or yol.startswith(("artifacts/", "exports/")):
                     continue   # artifacts/ ve exports/ çalışma anında üretilir (testler / derleme)
                 kucuk = yol.lower()
@@ -93,6 +98,8 @@ def res_yollari():
     for yol, yerler in harf.items():
         bulgu("YÜKSEK", "C11", "Büyük-küçük harf uyumsuz yol: Linux / Android / macOS'ta dosya bulunamaz",
               "res://%s  (gerçekte: %s)" % (yol, ", ".join(KUCUK_HARITA.get(yol.lower(), [KLASOR_KUCUK.get(yol.lower(), "?")]))), yerler[0][0], yerler[0][1])
+    for yol, yerler in disarida.items():
+        bulgu("YÜKSEK", "C12", "Üretim kodu paketten dışlanan klasöre başvuruyor", "res://%s  (%d yerde): dışa aktarım süzgeci bu klasörü paketlemez, paketlenmiş oyunda dosya bulunamaz" % (yol, len(yerler)), yerler[0][0], yerler[0][1])
     for yol, yerler in eksik.items():
         bulgu("YÜKSEK", "C1", "Eksik dosya: koddaki res:// yolu bulunamıyor", "res://%s  (%d yerde)" % (yol, len(yerler)), yerler[0][0], yerler[0][1])
     return taranan

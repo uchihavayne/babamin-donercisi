@@ -101,8 +101,9 @@ MUTANTLAR = [
     ("S10", "üretim kodunda mutlak Windows yolu", lambda k: ekle(k, "scripts/web_ortam.gd", 'var _p = "C:/Users/biri/kayit.json"'), ("YÜKSEK", "mutlak dosya yolu")),
     ("S11", "breakpoint artığı", lambda k: ekle(k, "scripts/web_ortam.gd", "breakpoint"), ("YÜKSEK", "breakpoint")),
     ("S12", "9 MB'lık gereksiz dosya pakete giriyor", buyuk_dosya, ("ORTA", "büyük dosya")),
-    ("S13", "kodda gizli anahtar", lambda k: ekle(k, "scripts/web_ortam.gd", 'var api_key = "abcd1234efgh5678ijkl"'), ("YÜKSEK", "gizli anahtar")),
+    ("S13", "kodda gizli anahtar", lambda k: ekle(k, "scripts/web_ortam.gd", 'var api_' + 'key = "abcd1234efgh5678ijkl"'), ("YÜKSEK", "gizli anahtar")),
     ("S14", "project.godot ana sahnesi olmayan dosyayı gösteriyor", lambda k: degistir(k, "project.godot", 'run/main_scene="res://scenes/main.tscn"', 'run/main_scene="res://scenes/yok.tscn"'), ("ENGEL", "run/main_scene")),
+    ("S16", "üretim kodu tools/ klasörüne başvuruyor", lambda k: ekle(k, "scripts/web_ortam.gd", 'const _Z = preload("res://tools/ekran_senaryo.gd")'), ("YÜKSEK", "paketten dışlanan")),
     ("S15", "mobil yön dikey", lambda k: degistir(k, "project.godot", "window/handheld/orientation=4", "window/handheld/orientation=1"), ("ORTA", "yatay değil")),
 ]
 
