@@ -382,3 +382,12 @@ Kullanıcı: "sos standını aldım, acı sos ve sarımsak sos geldi beraber, sa
 | Stand + sayfa | ikisi açık | ikisi açık (%60 / %40 dağılım aynı) |
 
 **Etki:** sosun fiyat payı (`sauceBonus` $5) acı ve sarımsaklı sos için aynı; sos isteyen sipariş sayısı (`sauceOn` ve %45 zarı) ve rastgele sayı tüketimi (acı / sarımsak zarı kilitliyken de atılır) değişmedi. Yani günlük kazanç ve gün sonu istatistikleri **aynı**; yalnız standın alındığı gün ile 8. gün sonu (sayfa bulunur) arasındaki siparişler sarımsaksız olur ve Annenin tarifi ilk kez oyuncuya gerçek bir açılış sunar (sayfa bulununca "Hazır · sarımsak sosu açıldı"). Sarımsaklı tarifler (`hafif`, `sarimsakli`) sos açılmadan "yapılabilir" sayılmaz. Eski kayıtlar: sayfa zaten bulunmuşsa (gün ≥ 9) bir şey değişmez.
+
+
+## 20. tur: dönerin kesme animasyonu (salt görsel; ekonomi ve oyun zamanı değişmedi)
+
+Kullanıcı: "bütün döneri kesme animasyonu kötü". Animasyon baştan yapıldı (ayrıntı [BIRLESIK.md](BIRLESIK.md) "Yirminci tur"). **Dokunulmayanlar:** kesme kuralı (`MEAT_PER_CUT`, `shaveDist`, `shaveCd`, tepsi sınırı, stok), uçan dilimlerin **süresi ve tepsiye iniş anı** (`flyMeat[].t` / `sp`), oyunun rastgele sayı tüketimi. Animasyonun kullandığı her şey çizim katmanında (kendi deterministik sayacı `fx_rnd`, bıçak / yüz / şerit çizimi).
+
+**Kanıt:** usta bot, 10 koşu (taze 12 gün × 3 tohum, yavaş 1,1 sn × 3, tam yükseltme gün 60-63 × 2, Demirkent gün 60-63 × 2): betik hatası 0, ihlal 0 ve **gün kayıtları 19. turla (dolayısıyla 18. turla) birebir aynı**. Test düzeyinde ayrıca `doner_kesme_fx` aynı betiği animasyonsuz taban oyunla ve animasyonlu oyunla 2 tohumda 700 kare koşturup rastgele sayı / stok / uçan dilim / tepsi durumunun aynı gittiğini sınar.
+
+**Dürüst not:** ilk yazışta şeritlere görsel gecikme verirken oyunun `t` / `sp` alanlarını değiştirmiştim; tepsiye iniş anı kaydığı için (iniş patlaması oyunun rastgele sayısını tüketir) 10 botun 10'unda gün kayıtları 19. turdan ayrılmıştı (taze tohum 1, gün 1: kazanç 144 → 143). Kural / zorluk değişmemişti, ama "salt görsel" iddiası yanlış olurdu; gecikme yalnız görsele taşındı ve bot karşılaştırması bu yüzden yeniden koşuldu.
