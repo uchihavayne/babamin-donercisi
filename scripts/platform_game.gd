@@ -584,25 +584,13 @@ func f_drawShaveHint(time: Variant = null) -> Variant:
 	return null
 
 # 19. tur: egimli bicak. HD'de sprite ucu etrafinda doner (remake_gorsel.f_hdBicakEgik); eski cizimde (HD kapali) egim yok, duz bicak.
-func ciz_bicak(x: float, y: float, aci: float, kirp: Rect2 = Rect2()) -> void:
+# 21. tur: bicak HER SEYIN USTUNDE cizilir (Baba'nin portresi dahil; 20. turdaki "portrenin arkasindan cikar" kirpmasi kalkti: kullanici
+# "bicak arkada kaliyor, layer olarak yukarda olmasi lazim" dedi). Cizim sirasi: f_drawPlay'in EN SONU (draw_cut_blade).
+func ciz_bicak(x: float, y: float, aci: float) -> void:
 	var kademe: Variant = equipment_system.f_UV(j_G, "knife")
-	var sinirsiz := Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
 	# ~1.7 dereceden kucuk egimde duz (piksel-net) bicak: dondurulmus cizim dokuyu hafif yumusatir, bu kadar egim zaten gorunmez
-	if absf(aci) > EGIM_ESIK and f_hdBicakEgik(x, y, aci, kademe, 1.0, kirp if kirp.size.x > 0.0 else sinirsiz): return
-	if kirp.size.x > 0.0 and j_ctx.get("clip_rect") != null:
-		j_ctx.save()
-		j_ctx.clip_rect = Rect2i(int(kirp.position.x), -1000, int(kirp.size.x), 3000)
-		f_drawKesimBicagi(x, y, -1.0, kademe)
-		j_ctx.restore()
-	else:
-		f_drawKesimBicagi(x, y, -1.0, kademe)
-
-# Baba'nin portre cercevesi (sol altta, j_ST.uncle): bicak orada cercevenin ARKASINDAN cikar (sapi Baba'nin yuzunun ustune binmesin).
-# Rect2() = kirpma yok; aksi halde bu dikdortgenin ICI cizilir
-func bicak_kirpma(y: float) -> Rect2:
-	var u: Dictionary = j_ST.uncle
-	if y < float(u.y) - 8.0: return Rect2()
-	return Rect2(float(u.x) + float(u.w) + 2.0, -1000.0, 2000.0, 3000.0)
+	if absf(aci) > EGIM_ESIK and f_hdBicakEgik(x, y, aci, kademe): return
+	f_drawKesimBicagi(x, y, -1.0, kademe)
 
 func draw_cut_blade(time: Variant = null) -> void:
 	var d := bicak_durumu()
@@ -614,7 +602,7 @@ func draw_cut_blade(time: Variant = null) -> void:
 			var bx := float(d.x)
 			var by := float(d.y)
 			# (19. turdaki soluk "hareket izi" hayaletleri kalkti: cam gibi acik bir dikdortgen ve doner uzerinde koyu leke birakiyordu)
-			ciz_bicak(bx, by, bicak_aci, bicak_kirpma(by))
+			ciz_bicak(bx, by, bicak_aci)
 			var progress := mouse_cut_travel / mouse_cut_distance()
 			counter_draw.f_bar(j_LAY.spit.cx-19,j_LAY.spit.bot+8,38,4,progress,j_P.au1)
 			if j_G.meat >= J.method(j_TUN,"meatCap",[]):
@@ -624,12 +612,9 @@ func draw_cut_blade(time: Variant = null) -> void:
 			var cx: float = j_LAY.spit.cx
 			# Put a larger blade at the doner's surface, where it stays visible above the finger.
 			j_ctx.save()
-			var kt := bicak_kirpma(float(d.y))
 			var kademe_t: Variant = equipment_system.f_UV(j_G, "knife")
 			# HD: 1,35x buyutulmus HD sprite (olcekli piksel baglaminda HD kapali kalir, kaba bir cubuk cikardi); HD yoksa eski olcekli cizim
-			var kirp_t := Rect2(kt.position.x, -1000.0, kt.size.x, 3000.0) if kt.size.x > 0.0 else Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
-			if not f_hdBicakEgik(float(d.x), float(d.y), 0.0, kademe_t, 1.0, kirp_t, 1.35):
-				if kt.size.x > 0.0 and j_ctx.get("clip_rect") != null: j_ctx.clip_rect = Rect2i(int(kt.position.x), -1000, int(kt.size.x), 3000)
+			if not f_hdBicakEgik(float(d.x), float(d.y), 0.0, kademe_t, 1.0, 1.35):
 				j_ctx.translate(float(d.x), float(d.y))
 				j_ctx.scale(1.35, 1.35)
 				f_drawKesimBicagi(0.0, 0.0, -1.0, kademe_t)
@@ -644,7 +629,7 @@ func draw_cut_blade(time: Variant = null) -> void:
 		"supurme":
 			j_ctx.save()
 			j_ctx.globalAlpha = float(d.alfa)
-			ciz_bicak(float(d.x), float(d.y), float(d.aci), bicak_kirpma(float(d.y)))
+			ciz_bicak(float(d.x), float(d.y), float(d.aci))
 			j_ctx.restore()
 
 # 19. tur: buhar / yag kivilcimi / kirinti parcaciklari (kesisten dogar; salt gorsel)

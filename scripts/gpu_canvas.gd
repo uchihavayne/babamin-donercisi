@@ -676,9 +676,7 @@ func texture_hd_y(tex: Texture2D, src: Rect2, lx: float, ly: float, sy: float, a
 # mantik pikseli, aci radyan (saat yonu, ekran koordinati), sx / sy yerel eksen olcegi.
 # Dogrusal ornekleme (atlasta parcalar arasi 2 px bosluk var); yalniz ctx ofseti uygulanir.
 # Kaydedilen (baked) katmanlara girmez: yalniz hareketli nesneler icindir.
-# 20. tur: `kirp` (mantik px, kanvas oteleme eklenmis uzayda) verilirse donmus dortgen bu dikdortgene kirpilir (Sutherland-Hodgman; doku
-# koordinatlari ara degerlenir). Varsayilan: sonsuz = eski davranis (kirpma yok; clip_rect donmus parcalarda hala yok sayilir).
-func texture_hd_donuk(tex: Texture2D, src: Rect2, cx: float, cy: float, aci: float, sx: float = 1.0, sy: float = 1.0, alpha: float = 1.0, renk: Color = Color.WHITE, kirp: Rect2 = Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)) -> void:
+func texture_hd_donuk(tex: Texture2D, src: Rect2, cx: float, cy: float, aci: float, sx: float = 1.0, sy: float = 1.0, alpha: float = 1.0, renk: Color = Color.WHITE) -> void:
 	var a: float = clampf(float(globalAlpha), 0, 1) * alpha
 	if a <= 0.0: return
 	var yw := src.size.x * 0.25 * sx   # HD piksel -> mantik piksel (x0.5) -> yarim genislik (x0.5)
@@ -699,57 +697,8 @@ func texture_hd_donuk(tex: Texture2D, src: Rect2, cx: float, cy: float, aci: flo
 	var cl := Color(renk.r, renk.g, renk.b, a)
 	if item_mat != _varsayilan(): _segment(_varsayilan())
 	_flush()
-	if kirp.size.x < 1.0e8:
-		var poli: Array = _kirp_poligon(p, uv, kirp)
-		if poli.size() < 3: return
-		var pk := PackedVector2Array()
-		var uk := PackedVector2Array()
-		var ck := PackedColorArray()
-		var ik := PackedInt32Array()
-		for e in poli:
-			pk.append(e[0]); uk.append(e[1]); ck.append(cl)
-		for i in range(1, poli.size() - 1):
-			ik.append(0); ik.append(i); ik.append(i + 1)
-		RenderingServer.canvas_item_add_triangle_array(item, ik, pk, ck, uk, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
-		stat_images += 1
-		return
 	RenderingServer.canvas_item_add_triangle_array(item, PackedInt32Array([0, 1, 2, 0, 2, 3]), p, PackedColorArray([cl, cl, cl, cl]), uv, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 	stat_images += 1
-
-# konveks dortgeni (P, UV) bir dikdortgene kirpar; sonuc [[nokta, uv], ...] (< 3 eleman: tamamen disarida)
-func _kirp_poligon(P: PackedVector2Array, U: PackedVector2Array, r: Rect2) -> Array:
-	var poli: Array = []
-	for i in P.size(): poli.append([P[i], U[i]])
-	for duzlem in 4:
-		var yeni: Array = []
-		for i in poli.size():
-			var a: Array = poli[i]
-			var b: Array = poli[(i + 1) % poli.size()]
-			var ai := _kirp_icinde(a[0], duzlem, r)
-			var bi := _kirp_icinde(b[0], duzlem, r)
-			if ai: yeni.append(a)
-			if ai != bi:
-				var t := _kirp_kesim(a[0], b[0], duzlem, r)
-				yeni.append([(a[0] as Vector2).lerp(b[0], t), (a[1] as Vector2).lerp(b[1], t)])
-		poli = yeni
-		if poli.size() < 3: return []
-	return poli
-
-func _kirp_icinde(n: Vector2, duzlem: int, r: Rect2) -> bool:
-	match duzlem:
-		0: return n.x >= r.position.x
-		1: return n.x <= r.end.x
-		2: return n.y >= r.position.y
-		_: return n.y <= r.end.y
-
-func _kirp_kesim(a: Vector2, b: Vector2, duzlem: int, r: Rect2) -> float:
-	var d := 0.0
-	match duzlem:
-		0: d = (r.position.x - a.x) / (b.x - a.x) if absf(b.x - a.x) > 1.0e-9 else 0.0
-		1: d = (r.end.x - a.x) / (b.x - a.x) if absf(b.x - a.x) > 1.0e-9 else 0.0
-		2: d = (r.position.y - a.y) / (b.y - a.y) if absf(b.y - a.y) > 1.0e-9 else 0.0
-		_: d = (r.end.y - a.y) / (b.y - a.y) if absf(b.y - a.y) > 1.0e-9 else 0.0
-	return clampf(d, 0.0, 1.0)
 
 # MALZEMELI HD DOKU (remake): texture_hd ile ayni yerlesim, cizim bir
 # malzemeyle (ton shader'i) yapilir; renk modulate'den shader'a gider.

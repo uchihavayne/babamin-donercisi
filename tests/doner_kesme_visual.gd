@@ -5,7 +5,7 @@
 #     kesimsiz kareye BIREBIR doner (artik yok)
 #  2) supurme: bicak gorunmeyen kesimde taze yuz bicagin GECTIGI yerde acilir: sup. ortasinda ustte acik, bicagin henuz gelmedigi altta kapali
 #  3) bicak yuzeye DEGER: fare bicaginin ucu (duz ve egik) donerin sol kenarina degen noktada biter (havada asili degil, koniyi delmez)
-#  4) bicak Baba'nin portresinin ARKASINDAN cikar: portre alanindaki hicbir piksel bicakla degismez
+#  4) bicak HER SEYIN USTUNDE (21. tur): Baba'nin portresinin uzerinden de tam gorunur (fare, egik, basili tutma)
 #  5) soyulan seritler cizilir (ucusta) ve henuz soyulmamis (t < baslat) serit cizilmez
 #  6) eski suzulen bicak (kesimden sonra koninin yaninda yukaridan asagi gecen) cizilmez
 #   godot --path . --script tests/doner_kesme_visual.gd --quit-after 3000 -- --test --gpu-test
@@ -83,6 +83,14 @@ func acik_say(img: Image, r: Rect2i) -> int:
 # celik (bicak) rengi: gri-beyaz (duvar mavi, doner turuncu)
 func celik(c: Color) -> bool:
 	return c.r > 0.55 and absf(c.r - c.b) < 0.12 and absf(c.g - c.b) < 0.12
+
+func celik_say(img: Image, r: Rect2i) -> int:
+	var n := 0
+	var p := r.intersection(Rect2i(0, 0, 960, 540))
+	for y in range(p.position.y, p.end.y):
+		for x in range(p.position.x, p.end.x):
+			if celik(img.get_pixel(x, y)): n += 1
+	return n
 
 # satirda donerin en soldaki turuncu / kahve pikseli (HD x), yoksa -1
 func doner_sol_x(img: Image, y: int, x0: int, x1: int) -> int:
@@ -193,38 +201,29 @@ func run() -> void:
 	check(absf(float(tipx3) - 2.0 * float(dt.x)) <= 3.0, "and exactly where the game puts it (drawn tip %d vs computed %s, HD px)" % [tipx3, 2.0 * float(dt.x)])
 	g.j_IN.down = false
 	g.controls.set_mode("mouse")
-	# ---- 4) bicak Baba'nin portresinin arkasindan cikar
+	# ---- 4) bicak HER SEYIN USTUNDE: Baba'nin portresinin uzerinden de tam gorunur (21. tur: "bicak arkada kaliyor, layer olarak yukarda olmasi lazim")
 	hazirla(); uzakta()
 	var G0: Image = await ciz()
 	var ur: Dictionary = g.j_ST.uncle
+	var portre := Rect2i(2 * int(ur.x), 2 * int(ur.y), 2 * int(ur.w), 2 * int(ur.h))
 	for aci in [0.0, -0.2]:
 		g.j_IN.x = cx - 8.0; g.j_IN.y = 150.0
 		g.bicak_aci = aci
 		var G1: Image = await ciz()
 		check(float(g.bicak_ucu().y) > float(ur.y), "the blade is level with the portrait (y %s vs %s)" % [g.bicak_ucu().y, ur.y])
-		var portre := Rect2i(2 * int(ur.x), 2 * int(ur.y), 2 * int(ur.w) + 2, 2 * int(ur.h))
-		check(fark(G0, G1, portre) == 0, "[tilt %s] the knife handle never covers Father's portrait (%d px changed)" % [aci, fark(G0, G1, portre)])
-		# ... ama bicak yine gorunur (kirpma bicagi silmiyor): portrenin SAG kenarinin yaninda celik pikseller var
-		var sag := 0
-		for y in range(2 * int(g.bicak_ucu().y) - 12, 2 * int(g.bicak_ucu().y) + 12):
-			for x in range(2 * (int(ur.x) + int(ur.w)) + 4, 2 * 70):
-				if celik(G1.get_pixel(x, y)): sag += 1
-		check(sag >= 4, "[tilt %s] and the part of the blade to the right of the portrait is still drawn (%d px)" % [aci, sag])
+		var yeni_celik := celik_say(G1, portre) - celik_say(G0, portre)
+		check(yeni_celik >= 40, "[tilt %s] the blade is drawn ABOVE Father's portrait: its steel shows over the frame (%d new steel pixels)" % [aci, yeni_celik])
+		check(fark(G0, G1, portre) >= 80, "[tilt %s] and covers the portrait pixels it passes over (%d px changed)" % [aci, fark(G0, G1, portre)])
 	g.bicak_aci = 0.0
-	# dokunma / kumanda bicagi (basili tutma, 1,35x buyuk) da portrenin arkasindan cikar
+	# dokunma / kumanda bicagi (basili tutma, 1,35x buyuk) da portrenin ustunde
 	hazirla(); uzakta()
 	var T0: Image = await ciz()
 	g.controls.set_mode("touch")
 	g.j_IN.x = cx - 8.0; g.j_IN.y = 150.0; g.j_IN.down = true
 	var T1: Image = await ciz()
-	var portre_t := Rect2i(2 * int(ur.x), 2 * int(ur.y), 2 * int(ur.w) + 2, 2 * int(ur.h))
 	check(str(g.bicak_durumu().get("tur", "")) == "tut", "a finger held on the doner shows the large hold blade")
-	check(fark(T0, T1, portre_t) == 0, "the hold blade never covers Father's portrait either (%d px changed)" % fark(T0, T1, portre_t))
-	var sag_t := 0
-	for y in range(2 * 140, 2 * 160):
-		for x in range(2 * (int(ur.x) + int(ur.w)) + 4, 2 * 70):
-			if celik(T1.get_pixel(x, y)): sag_t += 1
-	check(sag_t >= 4, "and the part of it to the right of the portrait is still drawn (%d px)" % sag_t)
+	var yeni_celik_t := celik_say(T1, portre) - celik_say(T0, portre)
+	check(yeni_celik_t >= 60, "the hold blade is drawn above Father's portrait too (%d new steel pixels)" % yeni_celik_t)
 	g.j_IN.down = false
 	g.controls.set_mode("mouse")
 	# ---- 5) seritler

@@ -12,7 +12,7 @@
 #  6) KESIM BANDI: taze yuz bicagin gectigi satirda acilir, bicak gelmeden acilmaz, iyilesme suresinde kapanir; en cok 2 canli bant; shader'a gider
 #  7) SOYULAN SERITLER: bicagin ucundan (fare / dokunma; ust uste binmeden, gecikmeli) ya da yol boyunca (gorunmeyen bicak); adet / stok ayni
 #  8) SUPURME: bicagin gorunmedigi kesimde bicak tum doner boyunca YUZEYE degerek suzulur, kivilcim saçar, sonra kaybolur
-#  9) TEMIZLIK: eski suzulen bicak / soluk diyagonal cizgi / bicakla ilgisiz parcacik YOK; dolu tepside hicbir sey dogmaz; bicak Baba'nin portresinin ARKASINDAN cikar
+#  9) TEMIZLIK: eski suzulen bicak / soluk diyagonal cizgi / bicakla ilgisiz parcacik YOK; dolu tepside hicbir sey dogmaz; bicak HER SEYIN USTUNDE (Baba'nin portresi dahil)
 # 10) kon kesisten sonra kisa titrer ve durur; cizim: parcaciklar gorunur, henuz soyulmamis (t < 0) serit cizilmez
 #   godot --headless --path . --script tests/doner_kesme_fx.gd --quit-after 3000 -- --test
 extends SceneTree
@@ -364,11 +364,36 @@ func run() -> void:
 	tuval_ciz()
 	check(game.j_PS.size() == ps_once, "drawing the cone right after a cut adds no legacy white sparks (%d -> %d)" % [ps_once, game.j_PS.size()])
 	game.j_G.spit.sliceT = 0.0
-	# bicak Baba'nin portresinin ARKASINDAN cikar (sapi yuzunun ustune binmesin)
+	# bicak HER SEYIN USTUNDE (21. tur): Baba'nin portresinin uzerinden de cizilir (eski cizim, 480x270 kanvas)
+	game.j_G.up = {"uncle": 1.0}
+	fresh(); game.j_G.up = {"uncle": 1.0}
+	hareket(Vector2(300, 120)); temizle()
+	var bicaksiz := tuval_ciz()
+	hareket(Vector2(cx - 8.0, 150.0)); temizle()
+	game.cut_fx.clear()
+	var bicakli := tuval_ciz()
 	var u2: Dictionary = game.j_ST.uncle
-	check(game.bicak_kirpma(float(u2.y) - 9.0).size.x == 0.0, "above the portrait the blade is not clipped")
-	var kp: Rect2 = game.bicak_kirpma(float(u2.y) + 4.0)
-	check(kp.size.x > 0.0 and is_equal_approx(kp.position.x, float(u2.x) + float(u2.w) + 2.0), "level with the portrait the blade is clipped behind its frame (%s)" % kp)
+	var portre := Rect2i(int(u2.x), int(u2.y), int(u2.w), int(u2.h))
+	var ustte := 0
+	for y in range(portre.position.y, portre.end.y):
+		for x in range(portre.position.x, portre.end.x):
+			if bicaksiz.get_pixel(x, y) != bicakli.get_pixel(x, y): ustte += 1
+	check(float(game.bicak_ucu().y) > float(u2.y) and ustte >= 40, "the blade is drawn above Father's portrait: it changes the portrait's pixels (%d px, tip y %s, portrait y %s)" % [ustte, game.bicak_ucu().y, u2.y])
+	check(not game.has_method("bicak_kirpma"), "no portrait clipping remains (the knife layer is topmost)")
+	# alttaki bir kesimde "+N" rozeti Baba'nin portre cercevesinin ustune binmez
+	var bos2 := preload("res://scripts/pixel_canvas.gd").new()
+	bos2.width = 480; bos2.height = 270; bos2.ensure()
+	var onceki_ctx2: Variant = game.j_ctx
+	game.j_ctx = bos2
+	game.cut_marks.clear(); game.cut_fx.clear()
+	game.cut_marks.append({"age": 0.0, "y": 150.0, "amount": 3, "x": 50.0})
+	game.draw_cut_feedback()
+	game.j_ctx = onceki_ctx2
+	var rozet_portrede := 0
+	for y in range(portre.position.y, portre.end.y):
+		for x in range(portre.position.x, portre.end.x):
+			if bos2.image.get_pixel(x, y).a > 0.0: rozet_portrede += 1
+	check(rozet_portrede == 0, "the +N badge of a low cut stays off Father's portrait frame (%d px inside it)" % rozet_portrede)
 	# ---- 6b) dolu tepside sahte basari yok
 	fresh()
 	hareket(Vector2(cx, 100)); temizle()

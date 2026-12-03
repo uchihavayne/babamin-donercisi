@@ -2808,7 +2808,7 @@ static func uc_etrafinda(ux: float, uy: float, dx: float, dy: float, aci: float)
 
 # 20. tur: `olcek` (varsayilan 1) bicagi ucu sabit kalacak sekilde buyutur (dokunma / kumanda bicagi 1,35x: parmagin ustunde okunsun). Olcekli
 # piksel baglaminda HD kapali kaldigi icin eskiden bu bicak kaba, piksel bir cubuk olarak cikiyordu; simdi HD sprite'in kendisi buyutulur.
-func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha: float = 1.0, kirp: Rect2 = Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9), olcek: float = 1.0) -> bool:
+func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha: float = 1.0, olcek: float = 1.0) -> bool:
 	if not hd("arac"): return false
 	var A := atlas("arac")
 	var k := clampi(int(floorf(J.n(kademe) + 0.5)), 0, 3)
@@ -2822,7 +2822,7 @@ func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha:
 	var dx := (float(p[4]) + float(p[2]) / hk * 0.5) * olcek
 	var dy := (float(p[5]) + float(p[3]) / hk * 0.5) * olcek
 	var m := uc_etrafinda(X, Y, dx, dy, aci)
-	draw_context.texture_hd_donuk(A.tex, Rect2(p[0], p[1], p[2], p[3]), m.x, m.y, aci, olcek, olcek, alpha, Color.WHITE, kirp)
+	draw_context.texture_hd_donuk(A.tex, Rect2(p[0], p[1], p[2], p[3]), m.x, m.y, aci, olcek, olcek, alpha)
 	return true
 
 func f_hdOtoTiras(rx0: Variant, top: Variant, t: Variant) -> bool:
