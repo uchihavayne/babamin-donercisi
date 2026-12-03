@@ -1,6 +1,14 @@
 # Gameplay input. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
+# 19. tur: tezgahin ustune cizilen, tiklamayi kendisi isleyen panel (acik DEPO) noktayi kapsiyor mu? Kapsiyorsa altindaki nesneler
+# (kagit makinesi, tahtadaki durum, patates kutusu, kedi) o basistan SURUKLEME baslatamaz: drag_system.f_updateDrag bunu sorar.
+func f_panelUstunde(x: float, y: float) -> bool:
+	if J.truth(J.getv(J.getv(game.j_G, "crate"), "open")):
+		var r: Array = game.stock_system.f_cratePanelRect()
+		if Rect2(J.n(r[0]), J.n(r[1]), J.n(r[2]), J.n(r[3])).has_point(Vector2(x, y)): return true
+	return false
+
 # game.js:2613
 func f_handleInput() -> Variant:
 	var v_mx: Variant = null

@@ -189,6 +189,12 @@ func sauce_on(_args: Array, _captures: Dictionary = {}) -> Variant:
 	return J.ge(game.equipment_system.f_UV(v_G, "sauce"), 1.0)
 	return null
 
+# 19. tur (kullanici: "sos standını aldım, acı sos ve sarımsak sos beraber geldi; sarımsak niye açık? onu annenin tarifiyle açmıyor muyduk?"):
+# sarimsakli sos Sos Standi'nin kendisiyle degil, Baba'nin Defteri'ndeki "Annenin Sarimsaklisi" sayfasi bulununca (8. gun sonu) acilir;
+# stand yalniz ACI sosu verir. Sayfa daha once bulunduysa stand alinir alinmaz ikisi birden gelir (tarif zaten elde).
+func garlic_on(_args: Array, _captures: Dictionary = {}) -> Variant:
+	return J.truth(sauce_on(_args)) and game.tarif_system.f_bulundu(game.tarif_system.SARIMSAK_SAYFA)
+
 func sauce_late(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null
 	v_G = J.arg(_args, 0)

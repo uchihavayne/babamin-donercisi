@@ -281,5 +281,57 @@ func f_drawTestPanel(p_t: Variant = null) -> Variant:
 			J.method(game.j_SFX, "bad", [])
 	game.text_draw.f_txt("SEÇİM+MÜŞ: müşteri \"turşusuz\" ister — turşu koyarsan kızar", v_ebx, J.add(v_eby, 18.0), J.getv(game.j_P, "ui2"))
 	game.text_draw.f_txt("Kısayollar oyunu görebilmek için paneli kapatır (T ile geri aç)", v_ebx, J.add(v_eby, 28.0), J.getv(game.j_P, "ui3"))
+	f_testSatir2(v_ebx, J.add(v_eby, 40.0))
 	return null
+
+# 19. tur (kullanici: "dev konsolunu acalim, her seyi tekrar test edelim"): ikinci satir; her duğme tek tikla bir sistemi sinama durumuna sokar.
+#   DEFTER+ / DEFTER HEPSI: Baba'nin Defteri sayfalari (sarimsakli sos 2. sayfa = Annenin tarifi ile acilir)  |  GUN +10: ileri atla
+#   ITIBAR: 0 -> 1,5 -> 2,5 -> 3,5 -> 5 dongusu  |  ELESTIRMEN / ACELE: sipariş veren bir ozel musteri  |  MUFETTIS: kapida mufettis
+func f_testSatir2(p_x: float, p_y: float) -> void:
+	var G: Dictionary = game.j_G
+	if game.f_tinyBtn(p_x, p_y, 54.0, 14.0, "DEFTER+", "#8a6a3a"):
+		var d: Dictionary = game.tarif_system.f_durum()
+		var bulundu := false
+		for t in game.tarif_system.f_liste():
+			if not (str(t.id) in d.bulunan):
+				d.bulunan.append(str(t.id)); d.yeni.append(str(t.id)); bulundu = true
+				break
+		J.method(game.j_SFX, "ui" if bulundu else "bad", [])
+		if bulundu: game.session_system.f_say("Defterde yeni sayfa: dükkâna git")
+		game.save_system.f_saveAll()
+	if game.f_tinyBtn(p_x + 58.0, p_y, 70.0, 14.0, "DEFTER HEPSİ", "#8a6a3a"):
+		var d2: Dictionary = game.tarif_system.f_durum()
+		for t2 in game.tarif_system.f_liste():
+			if not (str(t2.id) in d2.bulunan): d2.bulunan.append(str(t2.id))
+		J.method(game.j_SFX, "levelup", [])
+		game.save_system.f_saveAll()
+	if game.f_tinyBtn(p_x + 132.0, p_y, 50.0, 14.0, "GÜN +10", "#b0602a"):
+		J.setv(G, "day", J.n(G.day) + 10.0)
+		game.f_startDay()
+		J.setv(G, "test", true)
+		J.method(game.j_SFX, "bell", [])
+	var itibar: float = game.itibar_system.f_deger()
+	if game.f_tinyBtn(p_x + 186.0, p_y, 62.0, 14.0, "İTİBAR " + game.math_utils.f_fmtOndalik(itibar, 1), "#7a6a9a"):
+		var sira := [0.0, 1.5, 2.5, 3.5, 5.0]
+		var sonraki: float = sira[0]
+		for v in sira:
+			if v > itibar + 0.01: sonraki = v; break
+		G.stats["itibar"] = sonraki
+		J.method(game.j_SFX, "ui", [])
+	if game.f_tinyBtn(p_x + 252.0, p_y, 62.0, 14.0, "ELEŞTİRMEN", "#7a4a6a"):
+		if game.customer_system.f_spawnCustomer() == true and G.customers.back() is Dictionary:
+			var c: Dictionary = G.customers.back()
+			if not J.truth(c.get("homeless")): game.elestirmen_system.f_yap(c)
+		J.setv(G, "test", false)
+		J.method(game.j_SFX, "ui", [])
+	if game.f_tinyBtn(p_x + 318.0, p_y, 44.0, 14.0, "ACELE", "#9a5a3a"):
+		if game.customer_system.f_spawnCustomer() == true and G.customers.back() is Dictionary:
+			var c2: Dictionary = G.customers.back()
+			if not J.truth(c2.get("homeless")) and not J.truth(c2.get("elestirmen")): game.acele_system.f_yap(c2)
+		J.setv(G, "test", false)
+		J.method(game.j_SFX, "ui", [])
+	if game.f_tinyBtn(p_x + 366.0, p_y, 62.0, 14.0, "MÜFETTİŞ", "#5a7a4a"):
+		J.setv(G, "inspect", {"state": "wait", "t": 0.0, "x": float(game.j_W) + 26.0, "y": 152.0, "tx": game.event_system.mufettis_x(), "dirty": false, "fine": 0.0, "line": ""})
+		J.setv(G, "test", false)
+		J.method(game.j_SFX, "ui", [])
 

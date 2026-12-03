@@ -12,6 +12,9 @@ const SANS := 0.14
 const USTA_ESIK := [5, 15, 40]
 const USTA_ARTIS := 0.10
 
+# 19. tur: bu sayfanin bulunmasi sarimsakli sosu acar (equipment_tuning.garlic_on); cizim ve testler tek yerden okur
+const SARIMSAK_SAYFA := "sarimsakli"
+
 # ---------------------------------------------------------------- durum
 func f_durum() -> Dictionary:
 	var g: Variant = J.getv(game.j_G, "tarif")
@@ -128,6 +131,8 @@ func f_yapilabilir(id: String) -> bool:
 	if t.is_empty(): return false
 	for k in t.get("gerek", []):
 		if not f_ekipmanVar(str(k)): return false
+	# 19. tur: sarimsakli sos Annenin tarifiyle acilir; sarimsakli bir tarif ancak o sos acikken yapilabilir
+	if str(t.get("sos", "")) == "garlic" and not _tun("garlicOn"): return false
 	return true
 
 # eksik yukseltmelerin gorunur (cevrilmis) adlari: "Gerekli: ..." satirinda gosterilir

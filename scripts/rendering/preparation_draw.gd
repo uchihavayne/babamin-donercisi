@@ -132,6 +132,30 @@ func f_lockedStation(p_s: Variant = null, p_label: Variant = null, p_t: Variant 
 	game.text_draw.f_txt(v_label, v_cx, J.add(v_cy, 9.0), "rgba(255,255,255,.5)", {"align": "c"})
 	return null
 
+# 19. tur: Sos Standi alindi ama Annenin tarifi (Baba'nin Defteri, 8. gun sayfasi) henuz bulunmadiysa sarimsak sisesi kilitli gorunur
+# (stand yalniz aciyi verir). Yalniz stand sosunun ORTA ucte biri: sise sonuk + asma kilit; yazi yok (alan dar).
+# NOT: yeni tezgah tasariminda game.f_lockedStation bos (counter_design.f_lockedStation); bu yuzden kilit burada dogrudan cizilir
+# (ilk surumde f_lockedStation cagriliyordu: testte sayac artiyor ama ekranda HICBIR sey gorunmuyordu).
+var kilitli_cizim: int = 0   # YALNIZ TESTLER: cizilen sarimsak kilidi sayaci
+
+func f_kilitliSarimsak(p_t: Variant = null) -> void:
+	if not J.truth(J.method(game.j_TUN, "sauceOn", [game.j_G])) or J.truth(J.method(game.j_TUN, "garlicOn", [game.j_G])): return
+	kilitli_cizim += 1
+	var s: Dictionary = game.j_ST.sauce
+	var cx := float(s.x) + float(s.w) * 0.5                 # orta sisenin ekseni (f_drawSauceStation: x + (i + .5) * w / 3, i = 1)
+	var alt := float(s.y) + float(s.h) - 2.0                # sisenin tabani
+	var ctx: Variant = game.j_ctx
+	J.setv(ctx, "globalAlpha", 0.6)
+	game.f_rrect(cx - 6.0, alt - 24.0, 12.0, 26.0, 2.0, "#2a3036")
+	J.setv(ctx, "globalAlpha", 0.7)
+	game.f_rrectOut(cx - 6.0, alt - 24.0, 12.0, 26.0, 2.0, "#5a626c")
+	J.setv(ctx, "globalAlpha", 1.0)
+	var cy := alt - 11.0
+	if not game.f_hdKilitIkon(cx, cy):
+		game.f_fr(cx - 4.0, cy - 1.0, 9.0, 7.0, "#8a929b")
+		game.f_fr(cx - 3.0, cy, 7.0, 5.0, "#b6bec6")
+		game.f_rc(cx - 3.0, cy - 5.0, 7.0, 5.0, "#8a929b")
+
 # game.js:3164
 func f_drawDonerBicak(p_kx: Variant = null, p_ky: Variant = null) -> Variant:
 	var v_kx: Variant = p_kx

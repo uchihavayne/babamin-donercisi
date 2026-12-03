@@ -142,6 +142,7 @@ func f_drawShopStatic(p_t: Variant = null, p_mono: Variant = null) -> Variant:
 		game.f_drawSauceStation(J.getv(J.getv(game.j_ST, "sauce"), "x"), J.getv(J.getv(game.j_ST, "sauce"), "y"), J.getv(J.getv(game.j_ST, "sauce"), "w"), J.getv(J.getv(game.j_ST, "sauce"), "h"), J.method(game.j_TUN, "sauceOn", [game.j_G]), J.method(game.j_TUN, "iskOn", [game.j_G]), null, v_t)
 	else:
 		game.f_lockedStation(J.getv(game.j_ST, "sauce"), "SOS", v_t)
+	game.preparation_draw.f_kilitliSarimsak(v_t)   # 19. tur: Annenin tarifi bulunana kadar sarimsak sisesi kilitli
 	if J.ge(J.method(game.j_TUN, "secLevel", [game.j_G]), 3.0):
 		game.window_draw.f_drawWallCam(v_t, false)
 	game.f_drawTrash(J.getv(J.getv(game.j_ST, "trash"), "x"), J.getv(J.getv(game.j_ST, "trash"), "y"), J.getv(J.getv(game.j_ST, "trash"), "w"), J.getv(J.getv(game.j_ST, "trash"), "h"), v_t, 0.0)

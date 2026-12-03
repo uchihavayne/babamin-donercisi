@@ -135,7 +135,9 @@ func _gerekli(id: String, w: float) -> Array:
 func _durum(id: String, x: float, y: float, w: float) -> float:
 	var satirlar: Array = _gerekli(id, w)
 	if satirlar.is_empty():
-		game.text_draw.f_txt("Hazır", x, y, "#2f7a3a")
+		# 19. tur: Annenin tarifi sayfasi sarimsakli sosu ACAR; sayfa hazirsa (stand var) bunu soyle
+		var hazir: String = "Hazır · sarımsak sosu açıldı" if id == game.tarif_system.SARIMSAK_SAYFA else "Hazır"
+		game.text_draw.f_txt(hazir, x, y, "#2f7a3a")
 		return 9.0
 	var sy := y
 	for l in satirlar:

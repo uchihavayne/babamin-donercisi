@@ -1,5 +1,6 @@
 # Game setup. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
+const WebOrtam = preload("res://scripts/web_ortam.gd")
 
 func initialize_game() -> void:
 	# REMAKE: HTML surumu __DEV_BUILD'i test derlemesinde aciyordu (T ile test
@@ -7,7 +8,9 @@ func initialize_game() -> void:
 	# release export'ta kapali.
 	# Otomatik testlerde (--test) kapali: taban projenin piksel anlik
 	# goruntuleri DEV dugmesiz kaydedildi.
-	game.j_window = {"__DEV_BUILD": OS.is_debug_build() and not "--test" in OS.get_cmdline_user_args(), "__ERRS": []}
+	# 19. tur (kullanici: "dev konsolunu acalim, tekrar test edelim"): yayin derlemesinde de acilabilir: web ?dev=1 / window.DONER_DEV /
+	# masaustu --dev (scripts/web_ortam.gd dev_istek); varsayilan yayin derlemesinde kapali
+	game.j_window = {"__DEV_BUILD": (OS.is_debug_build() or WebOrtam.dev_istek()) and not "--test" in OS.get_cmdline_user_args(), "__ERRS": []}
 	game.j_navigator = {"maxTouchPoints": 0}
 	game.j_localStorage = game.storage
 	# i18n.js
@@ -248,6 +251,7 @@ func initialize_game() -> void:
 		"garnishOn": game.equipment_tuning.garnish_on.bind({}),
 		"garnishMax": game.equipment_tuning.garnish_max.bind({}),
 		"sauceOn": game.equipment_tuning.sauce_on.bind({}),
+		"garlicOn": game.equipment_tuning.garlic_on.bind({}),
 		"sauceLate": game.equipment_tuning.sauce_late.bind({}),
 		"iskOn": game.equipment_tuning.isk_on.bind({}),
 		"iskMeat": game.equipment_tuning.isk_meat.bind({}),

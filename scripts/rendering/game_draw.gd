@@ -207,6 +207,7 @@ func f_drawPlay(p_t: Variant = null) -> Variant:
 		game.f_drawSauceStation(J.getv(J.getv(game.j_ST, "sauce"), "x"), J.getv(J.getv(game.j_ST, "sauce"), "y"), J.getv(J.getv(game.j_ST, "sauce"), "w"), J.getv(J.getv(game.j_ST, "sauce"), "h"), J.method(game.j_TUN, "sauceOn", [game.j_G]), J.method(game.j_TUN, "iskOn", [game.j_G]), J.getv(game.j_G, "sauceFx"), _cells["t"][0])
 	else:
 		game.f_lockedStation(J.getv(game.j_ST, "sauce"), "SOS", _cells["t"][0])
+	game.preparation_draw.f_kilitliSarimsak(_cells["t"][0])   # 19. tur: Annenin tarifi bulunana kadar sarimsak sisesi kilitli
 	if J.truth(J.method(game.j_TUN, "fboxOn", [game.j_G])):
 		game.packaging_draw.f_drawFboxStation(J.getv(J.getv(game.j_ST, "fbox"), "x"), J.getv(J.getv(game.j_ST, "fbox"), "y"), J.getv(J.getv(game.j_ST, "fbox"), "w"), J.getv(J.getv(game.j_ST, "fbox"), "h"), J.getv(J.getv(game.j_G, "fbox"), "ready"), _cells["t"][0])
 		if (J.gt(J.getv(J.getv(game.j_G, "fbox"), "busy"), 0.0) and (not J.truth(J.getv(J.getv(game.j_G, "fbox"), "fly")))):

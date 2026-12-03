@@ -23,7 +23,8 @@ func blade_pixels(label: String) -> void:
 	var actual: Image=shell.game_viewport.get_texture().get_image()
 	var blade: Variant=g.sprite_library.get_sprite("knife/0/-1")
 	var offset: Array=g.sprite_library.manifest["knife/0/-1"].offset
-	var origin:=Vector2i(roundi(g.j_IN.x-5),roundi(clampf(g.j_IN.y,g.j_LAY.spit.top+8,g.j_LAY.spit.bot-12)))+Vector2i(offset[0],offset[1])
+	# 19. tur: kesisten hemen sonra bicak doneri iter (bicak_itme, <= 2.5 px): beklenen konuma ayni itme payi eklenir
+	var origin:=Vector2i(floori(float(g.j_IN.x)-5.0+g.bicak_itme()+0.5),roundi(clampf(g.j_IN.y,g.j_LAY.spit.top+8,g.j_LAY.spit.bot-12)))+Vector2i(offset[0],offset[1])
 	var wrong:=0
 	# BIRLESIK: oyun gorunumu 2x HD tuvale cizilir (960x540); mantik pikselini
 	# kendi bloğunun ilk pikselinden oku

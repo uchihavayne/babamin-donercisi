@@ -61,6 +61,7 @@ func run() -> void:
 	# Siparis sirasi dayatilmaz: yeni durum ilk musteriye baglanir ama baska bir
 	# musterinin siparisine uyarsa ona gecer ve sarilir; hicbirine uymazsa da sarilir.
 	fresh({"secim":2.0,"sauce":1.0})
+	if not "sarimsakli" in game.tarif_system.f_durum().bulunan: game.tarif_system.f_durum().bulunan.append("sarimsakli")   # 19. tur: sarimsak = stand + Annenin tarifi
 	var c1 := customer([{"kind":"wrap","sauce":"hot"}])
 	var c2 := customer([{"kind":"wrap","sauce":"garlic"}])
 	game.f_newWrap()

@@ -4,6 +4,7 @@
 #   --tek    exports/babamin-donercisi.html: motor + oyun verisi icinde TEK dosya (~20 MB; file:// ile bile acilir)
 #   --zip    exports/babamin-donercisi-web.zip dosyasini da uretir (index.html ZIP'in kokunde)
 #   --debug  debug sablonuyla derler (konsol ayrintisi, "DEV" etiketi; yayin icin KULLANMA)
+#   --dev    (--tek ile) exports/babamin-donercisi-dev.html: AYNI yayin derlemesi, ama gelistirici paneli (T / DEV dugmesi) acik; yayin icin KULLANMA
 # Onkosul: Godot 4.7.2 + web sablonlari. Sablonlar yoksa (yalniz ~20 MB):  python tools/web_sablon_indir.py
 # Sonuc: exports/web (oyun + embed-ornek.html + OKU-BENI.txt + web_sunucu.py). Denemek: python tools/web_sunucu.py
 set -e
@@ -13,12 +14,14 @@ GODOT="${GODOT:-godot}"
 KIP="--export-release"
 ZIP=0
 TEK=0
+DEV=0
 PY=python3
 command -v python3 > /dev/null 2>&1 || PY=python
 for a in "$@"; do
 	case "$a" in
 		--zip) ZIP=1 ;;
 		--tek) TEK=1 ;;
+		--dev) DEV=1 ;;
 		--debug) KIP="--export-debug" ;;
 		*) echo "bilinmeyen secenek: $a" >&2; exit 2 ;;
 	esac
@@ -40,6 +43,9 @@ echo "Web surumu hazir: $CIKTI ($(du -sk "$CIKTI" | cut -f1) KB)"
 ls -l "$CIKTI" | awk 'NR>1 {printf "  %10d  %s\n", $5, $9}'
 if [ "$TEK" = "1" ]; then
 	"$PY" tools/web_tek_dosya.py "$CIKTI" exports/babamin-donercisi.html
+	if [ "$DEV" = "1" ]; then
+		"$PY" tools/web_tek_dosya.py "$CIKTI" exports/babamin-donercisi-dev.html --dev
+	fi
 fi
 if [ "$ZIP" = "1" ]; then
 	"$PY" - "$CIKTI" exports/babamin-donercisi-web.zip <<'PYEOF'

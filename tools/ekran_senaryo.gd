@@ -24,6 +24,10 @@
 #   icra_tamam / icra_ihtar / icra_muhur (sabah kapida icra memuru karti; --bekle N kare), icra_uyari (dukkan cubugu: --gun N, --kasa $), icra_hud (oyun ici etiket: --gun N, --kasa $),
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
+#   doner_kes (dönerin kesme animasyonu kare serisi: fare donerde yukari-asagi; --say N, --adim N, --seviye N bicak, --x px)
+#   sarimsak_kilit (Sos Standi var, sarimsakli sos kilitli: orta sise asma kilit; --bulundu 1: Annenin tarifi bulunmus, kilit yok)
+#   dev_konsol (gelistirici konsolu acik: tum dugmeler; --gun N)
+#   isabet (isabet haritasi: her istasyonun gercek tiklama dikdortgeni ekranda cizgiyle; --depo 1 acik depo, --gun N, --seviye N; "cizilen alan = tiklanan alan" taramasi)
 #   elestirmen / elestirmen_yorum (elestirmen balonu; HUD yorum plakasi: --yorum 0.25|-0.25, --n seri)
 #   tanisma (ozel karakter ilk gelis repligi: --kalip kuzeyli|kimyager|cirak|kralice|bilge, --bekle kare)
 #   giris (gun giris karti: --hava rain|kar|sicak, --mac 0|1, --itibar 0-5 dukkan itibari satiri; gun >= 3 iken gorunur)
@@ -564,6 +568,75 @@ func calis() -> void:
 					c.done = [false, true, false, false]
 			await adim(200)
 			await kaydet()
+		"doner_kes":
+			# dönerin kesme animasyonu kare serisi (19. tur): fare donerin ustunde yukari-asagi fircalar (oyunun GERCEK fare kesme yolu);
+			# --say N goruntu (36), --adim N oyun karesi / goruntu (3), --seviye N bicak kademesi (1), --x px (70), --bekle N ilk kare (20)
+			kur(12.0, false, -1, int(arg("--seviye", "1")))
+			G.meat = 0.0
+			g.controls.set_mode("mouse")
+			g.mouse_in_game = true
+			var gx: float = float(arg("--x", "70"))
+			g.pointer(Vector2(gx, 30.0))
+			await adim(int(arg("--bekle", "20")))
+			var kare := 0
+			for i in int(arg("--say", "36")):
+				for _a in int(arg("--adim", "3")):
+					kare += 1
+					# 0,9 sn'lik gidis-donus: 60..150 arasi (ucgen dalga)
+					var u: float = fposmod(float(kare) / 54.0, 1.0)
+					var yy: float = 60.0 + 90.0 * (u * 2.0 if u < 0.5 else 2.0 - u * 2.0)
+					var nokta := Vector2(gx, yy)
+					g.pointer(nokta)
+					g.record_mouse_cut(nokta)
+					await adim(1)
+				await kaydet("_%03d" % i)
+			print("ET ", G.meat)
+		"sarimsak_kilit":
+			# Sos Standi alindi, "Annenin Sarimsaklisi" sayfasi bulunmadi (19. tur): orta sise kilitli; --bulundu 1: sayfa bulunmus (kilit yok); --gun N (5)
+			kur(float(arg("--gun", "5")), false, -1, 1)
+			G.up["sauce"] = 1.0
+			if arg("--bulundu", "0") == "1":
+				var d: Dictionary = g.tarif_system.f_durum()
+				if not ("sarimsakli" in d.bulunan): d.bulunan.append("sarimsakli")
+			else:
+				g.tarif_system.f_durum().bulunan.erase("sarimsakli")
+			await adim(30)
+			await kaydet()
+		"dev_konsol":
+			# gelistirici konsolu (19. tur): panel acik, ikinci dugme satiri (DEFTER+ / GUN +10 / ITIBAR / ELESTIRMEN / ACELE / MUFETTIS); --gun N (9)
+			kur(float(arg("--gun", "9")), true)
+			g.j_window.__DEV_BUILD = true
+			G.test = true
+			await adim(12)
+			await kaydet()
+		"isabet":
+			# ISABET HARITASI (19. tur, "cizilen alan = tiklanan alan" taramasi): her istasyonun / nesnenin GERCEK tiklama dikdortgeni
+			# (stations.targets) ekran goruntusune renkli cizgiyle bindirilir; satirlar stdout'a "ISABET kimlik x y w h" yazilir.
+			# --depo 1: depo paneli acik; --gun N (25); --seviye N (yoksa hepsi tam)
+			kur(float(arg("--gun", "25")), arg("--seviye", "") == "", -1, int(arg("--seviye", "-1")))
+			doldur()
+			g.f_newWrap(0)
+			G.boards[0].meat = 4.0; G.boards[0].pickleN = 2.0
+			G.kedi = {"faz": "bekle", "t": 0.0, "girisT": 0.0, "miyav": 0.0, "x": 40.0, "doydu": false}
+			if arg("--depo", "0") == "1":
+				G.crate.open = true; G.crate.a = 1.0
+			await adim(150)
+			g.stations.refresh()
+			await RenderingServer.frame_post_draw
+			var img: Image = root.get_texture().get_image()
+			var olcek: float = float(img.get_width()) / float(g.j_W)
+			var renkler := {"ingredient": Color(0.1, 1.0, 0.1), "board": Color(0.2, 0.5, 1.0), "customer": Color(1.0, 0.2, 1.0), "crate": Color(1.0, 0.6, 0.0), "coin": Color(1.0, 1.0, 0.0)}
+			for t in g.stations.targets:
+				var r: Rect2 = t.rect
+				var c: Color = Color(0.0, 1.0, 1.0) if t.id == "spit" else renkler.get(t.group, Color(1.0, 0.1, 0.1))
+				var px := Rect2i(int(r.position.x * olcek), int(r.position.y * olcek), maxi(2, int(r.size.x * olcek)), maxi(2, int(r.size.y * olcek)))
+				img.fill_rect(Rect2i(px.position.x, px.position.y, px.size.x, 2), c)
+				img.fill_rect(Rect2i(px.position.x, px.position.y + px.size.y - 2, px.size.x, 2), c)
+				img.fill_rect(Rect2i(px.position.x, px.position.y, 2, px.size.y), c)
+				img.fill_rect(Rect2i(px.position.x + px.size.x - 2, px.position.y, 2, px.size.y), c)
+				print("ISABET ", t.id, " ", r.position.x, " ", r.position.y, " ", r.size.x, " ", r.size.y)
+			img.save_png(klasor + "/" + ad + ".png")
+			print("KAYIT ", ad)
 	for satir in g.j_FT: print("YAZI ", satir.s)
 	print("BITTI ", ad)
 	quit(0)

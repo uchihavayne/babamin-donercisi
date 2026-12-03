@@ -87,6 +87,11 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `kapanis` | Oyun sonu (borç bitince) hikâyesi |
 | `sure_sonu` | Süre 0'a inince gün anında biter (kepenk / "son müşteriler" aşaması yok), son 15 sn yeni müşteri gelmez, yer yoksa müşteri gelmez (dışarıda sıra yok), gün sonu kartında "kapıdan dönen" yok |
 | `elde_malzeme` | Elde ürün varken malzeme / lavaş istasyonuna dokunmak (fare, dokunma, kumanda): elindeki geri bırakılır, sonra eylem yapılır; yer yoksa uyarı |
+| `depo_tikla` | Açık DEPO paneli: iki satırın (turşu, yoğurt) her noktası doldurur (fare + dokunma, boş tezgâh ve tahtada açık durumla); sürükleme / sarma başlamaz, depo kapanmaz; elde ürünle depoyu açmak / doldurmak / patates çuvalı: üç aygıtta aynı kural, yer yoksa uyarı |
+| `doner_alan` | Dönerin tıklama alanı (44-96, Baba'yla örtüşmez): alan içinde her x'te fırçalamak keser; açık depo fareyle kesmeyi engellemez; elde ürün varken dönerde gezmek nedenini yazar (tekrarlamaz) |
+| `sarimsak_kilit` | Sarımsaklı sos = Sos Standı + "Annenin Sarımsaklısı" sayfası: kilit kuralı, sipariş üretimi (kilitliyken hiç sarımsaklı sos istenmez), fare / dokunma / kumanda tıklaması, 8. gün sonunda açılma, kilitli şişede asma kilit çizimi, 6 dilde kart metni |
+| `doner_kesme_fx` | Kesme animasyonu cilası: buhar / kıvılcım / kırıntı doğar-sınırlı-biter, oyunun rastgele sayısına **dokunmaz**, bıçak itmesi, dikey hıza bağlı eğim (yön + sınır), dilimler bıçağın ucundan çıkar, dolu tepside sahte etki yok, koni titremesi, parçacıklar çizimde görünür |
+| `dev_konsol` | Geliştirici konsolu: `--test`'te kapalı, T ile açılır; ikinci satırdaki yedi düğme gerçek fare tıklamasıyla çalışır (DEFTER+ / HEPSİ, GÜN +10, İTİBAR döngüsü, ELEŞTİRMEN, ACELE, MÜFETTİŞ), panelin içinde kalır, hiçbiri oyunu bozmaz |
 | `tarif` | Baba'nın Defteri: sayfa bulma, ekipman, sipariş dağılımı, fiyat / usta / menü bonusu, kayıt, düğme-panel-kart akışı |
 | `bahis_input`, `bahis_hedef`, `dev_panel` | Bahis paneli girdisi, bahis hedefleri (son 3 gün ortalaması), geliştirici paneli |
 | `cop_kutusu` | Çöp kutusu: dokunmak boşaltır, sürükleyip bırakmak / basılı tutmak ürünü atar (fare, dokunma, kumanda) |
@@ -111,6 +116,8 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `*_visual` | Gerçek GPU penceresiyle ekran kontrolleri (`--gpu-test`). Piksel karşılaştırırken oyunu dondur (`set_process(false)`, `advance(0.0)`), girdiyi kapat ve **döner ile sokak sahnesini pencerenin dışında bırak**: `shaders/sis.gdshader` motorun `TIME`'ını kullanır, sokak sahnesi de durmuşken değişir; ikisi aynı durumdaki iki karede bile farklı piksel verir |
 
 **Botlar:** `tests/usta_bot.gd` oyunu insan hızında baştan oynar (kural/çökme avı; `--tam`, `--sehir N`, `--tohum`); `tests/kaos.gd` rastgele eylemlerle kırmaya çalışır (`--gec 1`: gün 2-130, şube, şehir, borç / icra / hikâye durumları; `--menu 1`: başlık, giriş, dükkân, gün sonu, kartlar ve panellerde rastgele fare / **dokunma** / tuş + takılma ve değişmezlik denetimi; GPU gerekir: `xvfb-run … --rendering-driver opengl3 … --script tests/kaos.gd -- --test --gpu-test --kare 9000 --tohum 7 --gec 1 --menu 1`).
+
+**Geliştirici konsolu (test paneli).** Oyun içinde **T** tuşu ya da sağ alttaki **DEV** düğmesi açar: yükseltmeler (HEPSİ MAX / SIFIRLA / tek tek ±), para, stok, gün atlama, olay düğmeleri (kedi, elektrik, rakip, maç, hava, seçim+müşteri, bahis) ve ikinci satırda **DEFTER+** (sıradaki defter sayfası), **DEFTER HEPSİ**, **GÜN +10**, **İTİBAR** (0 → 1,5 → 2,5 → 3,5 → 5 döngüsü), **ELEŞTİRMEN** / **ACELE** (sipariş veren özel müşteri), **MÜFETTİŞ**. Konsol yalnız geliştirme derlemelerinde vardır; yayın HTML'inde kapalıdır. Açmak için: masaüstünde `godot --path . -- --dev` (debug derlemede zaten açık); tarayıcıda yayın HTML'ine `?dev=1` ekle (seçim `localStorage`'da kalır, `?dev=0` kapatır) ya da hazır `exports/babamin-donercisi-dev.html` dosyasını aç (`sh tools/web_derle.sh --tek --dev` üretir; **yayın için kullanma**). Otomatik testlerde (`--test`) hiçbir zaman açılmaz.
 
 ## 6. Bir ekranı gözle görmek
 

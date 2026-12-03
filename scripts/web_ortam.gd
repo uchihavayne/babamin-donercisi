@@ -16,6 +16,15 @@ static func dokunmatik() -> bool:
 	var sonuc: Variant = JavaScriptBridge.eval("(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0) ? 1 : 0", true)
 	return int(sonuc if sonuc != null else 0) == 1
 
+# Gelistirici paneli (T tusu / ekranda "DEV" dugmesi) isteniyor mu? Yayin derlemesinde kapali; acmak icin:
+#  - tarayicida adres cubugunda ?dev=1 (tarayici bunu hatirlar; ?dev=0 kapatir) ya da sayfada window.DONER_DEV = true
+#    (tools/web_derle.sh --tek --dev ile uretilen babamin-donercisi-dev.html bunu kendisi koyar),
+#  - masaustunde --dev komut satiri secenegi (editorden / debug derlemede zaten acik).
+static func dev_istek() -> bool:
+	if not web(): return "--dev" in OS.get_cmdline_user_args()
+	var sonuc: Variant = JavaScriptBridge.eval("(function () { try { if (window.DONER_DEV === true) return 1; var p = new URLSearchParams(location.search).get('dev'); if (p === '1') { try { localStorage.setItem('doner_dev', '1'); } catch (e) {} return 1; } if (p === '0') { try { localStorage.removeItem('doner_dev'); } catch (e) {} return 0; } return localStorage.getItem('doner_dev') === '1' ? 1 : 0; } catch (e) { return 0; } })()", true)
+	return int(sonuc if sonuc != null else 0) == 1
+
 # Tarayicida ilk acilis dili: adres cubugundaki ?dil=xx parametresi (gomulu sayfa dili sabitlemek icin), yoksa tarayici dili.
 # Iki harfli kucuk harf kod doner ("tr", "en"...), web degilse "". Gecerli dil mi diye bakmak cagirana aittir.
 static func dil() -> String:

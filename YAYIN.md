@@ -27,7 +27,7 @@ Masaüstü benzetimi telefonu ve oyun kolunu taklit eder; **gerçek parmak, ger�
 | Google Play | Geliştirici hesabı; **kendi benzersiz paket kimliğin** (şu an örnek `com.myfathersdoner.game`); AAB için `Project → Install Android Build Template` + `gradle_build/use_gradle_build=true` + `export_format=1`; **kendi release keystore'un** (kaybetme!); Play Console'un güncel hedef API şartı; veri güvenliği formu ("veri toplanmıyor"); içerik derecelendirme anketi (IARC); gizlilik politikası adresi |
 | App Store | Apple Developer hesabı, Team ID, provisioning, macOS + Xcode (Godot iOS profili Xcode projesi üretir); gizlilik "veri toplanmıyor"; yaş sınırı anketi |
 | Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; **başarım kimlikleri `ACH_<ID>` (69 başarım, yeni: `ACH_ACELE_5`, `ACH_ACELE_30`, `ACH_OZEL_5`, `ACH_ELESTIRMEN_5`, `ACH_ITIBAR_5`; Game Center: `<paket>.ach.<id>`) Steamworks'te önceden tanımlanmalı**; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
-| itch.io / web | `exports/babamin-donercisi.html` (tek dosya) ya da `…-web.zip` (index.html kökte) |
+| itch.io / web | `exports/babamin-donercisi.html` (tek dosya) ya da `…-web.zip` (index.html kökte). **`babamin-donercisi-dev.html` yayına konmaz:** aynı oyun, ama geliştirici konsolu (T / DEV) açık; yalnız test için (`tools/web_derle.sh --tek --dev`) |
 
 Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Templates**. Komut satırı: `godot --headless --path . --export-release "Windows" exports/windows/MyFathersDoner.exe` (profil adları: Windows, macOS, Linux, Android, iOS, Web). Ayrıntı: [PLATFORMLAR.md](PLATFORMLAR.md) "Dışa aktarma".
 

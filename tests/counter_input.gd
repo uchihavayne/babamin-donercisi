@@ -22,6 +22,8 @@ func run() -> void:
 	root.add_child(game); game.set_process(false); game.j_MUTED=true
 	for index in 2:
 		fresh({"sauce":1.0}); game.f_newWrap()
+		# 19. tur: sarimsak sisesi Annenin tarifi (Baba'nin Defteri sayfasi) bulununca acilir; bu test sisenin YERINI dener
+		if not "sarimsakli" in game.tarif_system.f_durum().bulunan: game.tarif_system.f_durum().bulunan.append("sarimsakli")
 		var s: Dictionary=game.j_ST.sauce
 		click(Vector2(s.x+(index+.5)*s.w/3,s.y+s.h/2))
 		check(game.j_G.boards[0].sauce==["hot","garlic"][index],"mouse uses the visible sauce bottle "+str(index))

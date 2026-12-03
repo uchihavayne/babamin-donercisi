@@ -62,6 +62,11 @@ func f_updateDrag(p_dt: Variant = null) -> Variant:
 	if (J.truth(J.getv(game.j_IN, "pressed")) and (not J.truth(_v["d"]))):
 		if J.truth(game.debug_draw.f_testHit(J.getv(game.j_IN, "x"), J.getv(game.j_IN, "y"))):
 			return false
+		# 19. tur (kullanici: "turşuya basıyorum bazen doldurmuyor, üstüne başka bir şey mi geliyor"): acik DEPO paneli tezgahin USTUNE cizilir;
+		# altinda kalan kagit makinesi / tahtadaki acik durum / patates kutusu surukleme baslatip tiklamayi yutuyordu (satirlarin ortasinda ve
+		# solunda olu bolge). Panelin ustundeki basis suruklemeye hic baslamaz, panelin kendi tiklamasi isler.
+		if game.gameplay_input.f_panelUstunde(J.n(game.j_IN.downX), J.n(game.j_IN.downY)):
+			return false
 		_v["bi"] = game.drag_system.f_boardAt(J.getv(game.j_IN, "downX"), J.getv(game.j_IN, "downY"))
 		if J.ge(_v["bi"], 0.0):
 			_v["w"] = J.getv(J.getv(game.j_G, "boards"), _v["bi"])

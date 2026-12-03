@@ -267,7 +267,10 @@ func f_sisHD(sp: Variant, cx: Variant, cone_top: Variant, cone_h: Variant) -> bo
 		fposmod(J.n(sp.rot), TAU) / TAU,
 		clampf(J.n(sp.cutDepth) / 20.0, 0.0, 1.0))
 	_sis_mat.set_shader_parameter("mono", draw_context.mono)
-	draw_context.shader_quad(J.n(cx) - 23.0, J.n(cone_top) - 1.0, 47.0, J.n(cone_h) + 2.0,
+	# 19. tur: kesisten hemen sonra kon yatayda kisa titrer (platform_game.spit_titresim; yok ya da 0 ise eski konum)
+	var titre: Variant = get("spit_titresim")
+	var kay: float = float(titre) if titre != null else 0.0
+	draw_context.shader_quad(J.n(cx) - 23.0 + kay, J.n(cone_top) - 1.0, 47.0, J.n(cone_h) + 2.0,
 		_sis_mat.get_rid(), params)
 	_sis_damla(J.n(cx), J.n(cone_top), J.n(cone_h), clampf(J.n(sp.mass), 0.0, 1.0))
 	return true
@@ -2783,6 +2786,31 @@ func f_hdBicak(ux: Variant, uy: Variant, yon: Variant, kademe: Variant) -> bool:
 	if A.is_empty() or not A.parca.has(ad): return false
 	var d := J.n(yon) if J.truth(yon) else -1.0
 	hd_ciz(A, ad, floorf(J.n(ux) + 0.5), floorf(J.n(uy) + 0.5), 1.0, d > 0.0)
+	return true
+
+# 19. tur: ucu (ux, uy) etrafinda `aci` radyan (saat yonu +) donmus kesim bicagi (yon -1: sap solda). Donmemis cizimle (f_hdBicak) AYNI parca ve
+# ayni uc noktasi; aci -> 0'da ayni konuma yaklasir. Salt gorsel: fare ile kesilirken bicagin dikey harekete gore hafif egilmesi icin.
+# (ux, uy) uc noktasina gore (dx, dy) kayigi `aci` radyan (saat yonu +) dondurur (HD bicak sprite'inin merkezi icin)
+static func uc_etrafinda(ux: float, uy: float, dx: float, dy: float, aci: float) -> Vector2:
+	var c := cos(aci)
+	var s := sin(aci)
+	return Vector2(ux + dx * c - dy * s, uy + dx * s + dy * c)
+
+func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha: float = 1.0) -> bool:
+	if not hd("arac"): return false
+	var A := atlas("arac")
+	var k := clampi(int(floorf(J.n(kademe) + 0.5)), 0, 3)
+	var ad := "bicak_%d" % k
+	if A.is_empty() or not A.parca.has(ad): return false
+	var p: Array = A.parca[ad]
+	var X := floorf(J.n(ux) + 0.5)
+	var Y := floorf(J.n(uy) + 0.5)
+	var hk := float(A.hd)
+	# donmemis parcanin merkezi (mantik px); uc noktasina gore donduruluyor
+	var dx := float(p[4]) + float(p[2]) / hk * 0.5
+	var dy := float(p[5]) + float(p[3]) / hk * 0.5
+	var m := uc_etrafinda(X, Y, dx, dy, aci)
+	draw_context.texture_hd_donuk(A.tex, Rect2(p[0], p[1], p[2], p[3]), m.x, m.y, aci, 1.0, 1.0, alpha)
 	return true
 
 func f_hdOtoTiras(rx0: Variant, top: Variant, t: Variant) -> bool:

@@ -293,14 +293,14 @@ const VALUE = [
 	{
 		"id": "sauce",
 		"name": "Sos Standı",
-		"desc": "Acı & sarımsak sos — dürüm daha pahalı",
+		"desc": "Acı sos — dürüm daha pahalı",
 		"st": "sauce",
 		"tag": [
 			340,
 			112
 		],
 		"lvName": [
-			"Acı & sarımsak sos",
+			"Acı sos (sarımsak: Annenin tarifiyle)",
 			"Sarılmış dürüme de sos"
 		],
 		"lv": [

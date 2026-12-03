@@ -8,7 +8,7 @@ func _ready() -> void:
 	super._ready()
 	if not counter_design_enabled: return
 	var positions := {
-		"spit":Rect2(46,48,44,128), "uncle":Rect2(2,128,42,132),
+		"spit":Rect2(44,46,52,132), "uncle":Rect2(2,128,42,132),   # 19. tur: doner 44-96 (gorunen koni ~54-91; eskiden 46-90), uncle ile ortusmez
 		"phone":Rect2(4,30,26,28),
 		"meat":Rect2(108,153,44,32), "pickle":Rect2(152,153,44,32),
 		"yogurt":Rect2(196,153,44,32), "friesT":Rect2(240,153,44,32),

@@ -51,8 +51,9 @@ def metin_guvenli(veri: bytes, ad: str) -> str:
     return metin
 
 
-def paketle(klasor: str, cikti: str, yukleyici_yolu: str = YUKLEYICI) -> dict:
-    """klasor (Godot web dışa aktarımı) → tek dosyalık cikti. Boyut bilgisi döner."""
+def paketle(klasor: str, cikti: str, yukleyici_yolu: str = YUKLEYICI, dev: bool = False) -> dict:
+    """klasor (Godot web dışa aktarımı) → tek dosyalık cikti. Boyut bilgisi döner.
+    dev=True: sayfa başına window.DONER_DEV = true konur; oyun bunu görünce geliştirici panelini (T / DEV düğmesi) açar (yayın için KULLANMA)."""
     html = oku(klasor, "index.html").decode("utf-8")
     motor_js = metin_guvenli(oku(klasor, "index.js"), "index.js")
     with open(yukleyici_yolu, "rb") as f:
@@ -92,6 +93,8 @@ def paketle(klasor: str, cikti: str, yukleyici_yolu: str = YUKLEYICI) -> dict:
     if html.count(karakter) != 1:
         raise TekDosyaHatasi("index.html içinde %s tek kez bulunamadı" % karakter)
     html = html.replace(karakter, karakter + "\n\t\t<!-- Babamin Donercisi / My Father's Kebab Shop: single-file web build (engine + game data embedded). Generator: tools/web_tek_dosya.py -->", 1)
+    if dev:
+        html = html.replace(karakter, karakter + "\n\t\t<script>window.DONER_DEV = true;</script>", 1)
     sonuc = html.replace(motor_etiketi, yerine)
 
     os.makedirs(os.path.dirname(os.path.abspath(cikti)), exist_ok=True)
@@ -148,6 +151,12 @@ def kendini_sina() -> None:
         cikti2 = os.path.join(gecici, "oyun2.html")
         paketle(girdi, cikti2)
         assert open(cikti, "rb").read() == open(cikti2, "rb").read(), "çıktı tekrarlanabilir değil"
+        # 5b) dev sürümü: yalnız window.DONER_DEV satırı eklenir, geri kalan aynı; normal sürümde yok
+        cikti_dev = os.path.join(gecici, "oyun_dev.html")
+        paketle(girdi, cikti_dev, dev=True)
+        metin_dev = open(cikti_dev, encoding="utf-8").read()
+        assert "window.DONER_DEV = true" in metin_dev and "DONER_DEV" not in metin, "dev bayrağı yalnız dev sürümünde olmalı"
+        assert metin_dev.replace("\n\t\t<script>window.DONER_DEV = true;</script>", "") == metin, "dev sürümü yalnız bayrak satırında farklı olmalı"
         # 6) güvensiz motor betiği reddedilir
         with open(os.path.join(girdi, "index.js"), "wb") as f:
             f.write(b"var x='</script>';")
@@ -174,12 +183,13 @@ def main() -> int:
     ap.add_argument("klasor", nargs="?", default=os.path.join(KOK, "exports", "web"))
     ap.add_argument("cikti", nargs="?", default=os.path.join(KOK, "exports", "babamin-donercisi.html"))
     ap.add_argument("--sina", action="store_true", help="Godot'suz kendi kendine sınama (hepsi.sh / tests/web_ortam.gd çağırır)")
+    ap.add_argument("--dev", action="store_true", help="geliştirici paneli açık sürüm (T / DEV düğmesi): window.DONER_DEV = true; yayın için KULLANMA")
     a = ap.parse_args()
     if a.sina:
         kendini_sina()
         return 0
     try:
-        bilgi = paketle(a.klasor, a.cikti)
+        bilgi = paketle(a.klasor, a.cikti, dev=a.dev)
     except TekDosyaHatasi as e:
         print("HATA: %s" % e, file=sys.stderr)
         return 1

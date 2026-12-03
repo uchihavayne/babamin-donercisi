@@ -199,7 +199,7 @@ func board_actions(w: Variant) -> Array[Dictionary]:
 		if w.kind == "plate": list.append(action("butter","Tereyağı ekle","Add butter",free and not w.butter))
 		elif tun("sauceOn"):
 			list.append(action("hot","Acı sos","Hot sauce",free and w.get("sauce") != "hot"))
-			list.append(action("garlic","Sarımsaklı sos","Garlic sauce",free and w.get("sauce") != "garlic"))
+			list.append(action("garlic","Sarımsaklı sos","Garlic sauce",free and w.get("sauce") != "garlic" and tun("garlicOn")))
 		if w.kind == "wrap": list.append(action("roll","Sar · basılı tut","Roll · hold",free and game.recipe_system.f_wrapAny(w),true))
 		elif game.recipe_system.f_plateAny(w): list.append(action("take","Tabağı al","Take plate",free))
 	elif w.state == "rolled":
@@ -207,7 +207,7 @@ func board_actions(w: Variant) -> Array[Dictionary]:
 		list.append(action("paper","Kağıtla" + (" · basılı tut" if game.equipment_system.f_UV(game.j_G,"paper") == 0 else ""),"Wrap in paper" + (" · hold" if game.equipment_system.f_UV(game.j_G,"paper") == 0 else ""),free and can_paper(w),game.equipment_system.f_UV(game.j_G,"paper") == 0))
 		if tun("sauceLate") and not game.J.truth(w.get("sauce")):
 			list.append(action("hot","Acı sos","Hot sauce",free))
-			list.append(action("garlic","Sarımsaklı sos","Garlic sauce",free))
+			list.append(action("garlic","Sarımsaklı sos","Garlic sauce",free and tun("garlicOn")))
 		list.append(action("take","Dürümü al","Take wrap",free))
 	else: list.append(action("take","Servis için al","Pick up to serve",free))
 	# her tahta urunu atilabilir: bas-tut (ikincil; birincil eylem hep yukaridakilerden biridir)
@@ -266,7 +266,8 @@ func actions() -> Array[Dictionary]:
 			"cat": list.append(action("cat","Kediyi besle","Feed cat",free and game.j_G.meat > 0))
 	if selected.begins_with("refill:"):
 		var key: String = selected.trim_prefix("refill:")
-		list.append(action(selected,"DOLDUR","REFILL",free and game.j_G.crate.open and game.j_G.stock[key] < game.stock_system.f_crateMax(key)))
+		# acik depo elde urun varken de doldurulur (fare yolunda f_handleInput depo dalini el kuralindan ONCE isler)
+		list.append(action(selected,"DOLDUR","REFILL",not game.J.truth(game.j_G.drag) and game.j_G.crate.open and game.j_G.stock[key] < game.stock_system.f_crateMax(key)))
 	if hand: list.append(action("return","Eldekini geri bırak","Return held item"))
 	return list
 
@@ -307,6 +308,10 @@ func action_feedback(id: String) -> void:
 	if id in ["bread","pide"] and game.wrap_system.f_emptyBoard() < 0:
 		game.J.method(game.j_SFX,"bad",[])
 		game.session_system.f_say("Tezgâh dolu!")
+		return
+	if id == "garlic" and tun("sauceOn") and not tun("garlicOn"):
+		game.J.method(game.j_SFX,"bad",[])
+		game.session_system.f_say("Sarımsak sosu Annenin tarifiyle açılır — Baba'nın Defteri")
 		return
 	if id == "friesT": id = "fries"
 	if id not in ["meat","pickle","yogurt","fries"]: return
@@ -378,10 +383,24 @@ func geri_birak() -> bool:
 	game.session_system.f_say("Koyacak yer yok — tezgâhta yer aç")
 	return false
 
+# Fare yolundaki kural (gameplay_input.f_handleInput): elde urun varken tahta / musteri / para / cop / telefon / dayi / kedi disindaki
+# HERHANGI bir istasyona basmak once elindekini tezgaha geri birakir, sonra istasyonun eylemi yapilir. Dokunma / kumanda / klavye yolunda
+# bu kural 18. turda yalniz malzeme istasyonlarinda vardi; 19. tur: depo (ac / kapat / doldur), icecek, izgara, doner, patates, dograma,
+# fritoz, kutu, tatli ve kagit icin de ayni (kullanici: "turşuya basıyorum bazen doldurmuyor").
+const GERI_BIRAKAN_EYLEM := ["cut_meat","potato","chop","fry","fbox","sweet","pour","drink_take","grill_take","grill_put","paper"]
+
+func el_geri_birakmali(id: String) -> bool:
+	if not game.J.truth(game.j_G.hand): return false
+	var grup: String = target().get("group", "")
+	if grup == "ingredient": return id in MALZEMELER or id in ["bread","pide","paper"]
+	if id.begins_with("refill:"): return false   # ACIK depoyu doldurmak elindekine dokunmaz (fare yolunda da boyle)
+	if grup == "crate" or id == "crate": return true   # depoyu ACMAK / kapatmak elindekini geri birakir (fare yolu gibi)
+	return id in GERI_BIRAKAN_EYLEM and grup != "board" and grup != "customer"
+
 func press(id: String, source := "world") -> void:
 	if not available() or not holding.is_empty() or game.controls.quick_cut_active: return
 	refresh()
-	if game.J.truth(game.j_G.hand) and target().get("group", "") == "ingredient" and (id in MALZEMELER or id in ["bread","pide"]):
+	if el_geri_birakmali(id):
 		if not geri_birak(): return
 	var chosen: Dictionary = {}
 	for a in actions():

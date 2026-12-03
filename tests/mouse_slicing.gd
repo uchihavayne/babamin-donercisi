@@ -41,7 +41,7 @@ func run() -> void:
 	check(game.j_G.meat==3,"many queued events cannot cause cuts after the mouse stops")
 	fresh(); move(Vector2(48,110)); step(); move(Vector2(43,110)); step()
 	check(game.f_hitST("spit"),"small edge overshoot keeps the knife attached")
-	move(Vector2(38,110)); step()
+	move(Vector2(35,110)); step()   # 19. tur: doner alani 44-96 (eskiden 46-90): kenar payi 6 px, 35 hala disarida
 	check(not game.f_hitST("spit"),"moving clear of the spit ends the gesture")
 	move(Vector2(48,140)); step(); move(Vector2(43,140)); step()
 	check(not game.f_hitST("spit"),"edge tolerance does not steal the chef's station")

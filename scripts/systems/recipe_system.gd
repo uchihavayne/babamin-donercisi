@@ -23,7 +23,8 @@ func f_orderWrap(p_G: Variant = null) -> Variant:
 	var v_G: Variant = p_G
 	v_w = {"kind": "wrap"}
 	if (J.truth(J.method(game.j_TUN, "sauceOn", [v_G])) and J.truth(game.f_chance(0.45))):
-		J.setv(v_w, "sauce", ("hot" if J.truth(game.f_chance(0.6)) else "garlic"))
+		var v_sicak: bool = J.truth(game.f_chance(0.6))   # zar hep atilir (rastgele dizi ayni); sarimsak kilitliyken sos hep aci
+		J.setv(v_w, "sauce", ("hot" if (v_sicak or not J.truth(J.method(game.j_TUN, "garlicOn", [v_G]))) else "garlic"))
 	if (J.truth(J.method(game.j_TUN, "secimOn", [v_G])) and J.truth(game.f_chance(0.55))):
 		v_havuz = J.method(game.j_SECIM_MALZEME, "slice", [])
 		v_kac = 1.0

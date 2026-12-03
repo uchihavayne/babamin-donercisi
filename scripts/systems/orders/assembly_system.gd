@@ -305,6 +305,7 @@ func f_sauceIdxAt(p_mx: Variant = null) -> Variant:
 # game.js:1146
 func f_sauceOpen(p_i: Variant = null) -> Variant:
 	var v_i: Variant = p_i
+	if J.eq(v_i, 1.0): return J.method(game.j_TUN, "garlicOn", [game.j_G])   # 19. tur: sarimsak = Sos Standi + Annenin tarifi sayfasi
 	return (J.method(game.j_TUN, "iskOn", [game.j_G]) if J.eq(v_i, 2.0) else J.method(game.j_TUN, "sauceOn", [game.j_G]))
 	return null
 
@@ -339,7 +340,7 @@ func f_sauceClick(p_mx: Variant = null) -> Variant:
 	v_id = J.getv(J.getv(game.j_SAUCE_DEF, v_i), "id")
 	if (not J.truth(game.assembly_system.f_sauceOpen(v_i))):
 		J.method(game.j_SFX, "bad", [])
-		game.session_system.f_say(("Tereyağı sosu İskender ile gelir" if J.eq(v_i, 2.0) else "Sos standı kapalı — dükkândan aç"))
+		game.session_system.f_say(("Tereyağı sosu İskender ile gelir" if J.eq(v_i, 2.0) else ("Sarımsak sosu Annenin tarifiyle açılır — Baba'nın Defteri" if (J.eq(v_i, 1.0) and J.truth(J.method(game.j_TUN, "sauceOn", [game.j_G]))) else "Sos standı kapalı — dükkândan aç")))
 		return null
 	game.wrap_system.f_malzemeYonlendir(str(v_id))
 	v_w = game.wrap_system.f_selWrap()
