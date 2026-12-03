@@ -47,9 +47,11 @@ func check_blade_pixels() -> void:
 	game.j_ctx = original
 	var blade: Variant = game.sprite_library.get_sprite("knife/0/-1")
 	var offset: Array = game.sprite_library.manifest["knife/0/-1"].offset
-	# 19. tur: kesisten hemen sonra bicak doneri iter (bicak_itme, <= 2.5 px); beklenen konuma ayni itme payi eklenir
-	var itme := int(floor(game.bicak_itme() + 0.5))
-	var origin := Vector2i(int(game.j_IN.x)-5+itme,int(game.j_IN.y)) + Vector2i(offset[0],offset[1])
+	# 20. tur: bicagin ucu imlece degil donerin YUZEYINE oturur (bicak_ucu: silüet + taze yuz + kesisten sonraki itme); beklenen konum oradan gelir.
+	# Cizim (x, y)'yi tam piksele yuvarlar.
+	var ucu: Vector2 = game.bicak_ucu()
+	check(ucu.is_finite(), "the knife has a tip on the doner surface while the mouse is over the spit")
+	var origin := Vector2i(floori(ucu.x + 0.5), floori(ucu.y + 0.5)) + Vector2i(offset[0],offset[1])
 	var covered := 0
 	for y in blade.image.get_height():
 		for x in blade.image.get_width():

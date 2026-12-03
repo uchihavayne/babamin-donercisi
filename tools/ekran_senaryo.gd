@@ -25,6 +25,7 @@
 #   icra_gunsonu (gun sonu karti: taksit birikti satiri)
 #   yeni_alim (gun basinda "YENI" alim plakasi + parlayan istasyonlar)
 #   doner_kes (dönerin kesme animasyonu kare serisi: fare donerde yukari-asagi; --say N, --adim N, --seviye N bicak, --x px)
+#   doner_supurme (bicak gorunmeyen kesim: bicak tum doner boyunca suzulur; --say N, --adim N, --seviye N)
 #   sarimsak_kilit (Sos Standi var, sarimsakli sos kilitli: orta sise asma kilit; --bulundu 1: Annenin tarifi bulunmus, kilit yok)
 #   dev_konsol (gelistirici konsolu acik: tum dugmeler; --gun N)
 #   isabet (isabet haritasi: her istasyonun gercek tiklama dikdortgeni ekranda cizgiyle; --depo 1 acik depo, --gun N, --seviye N; "cizilen alan = tiklanan alan" taramasi)
@@ -573,15 +574,21 @@ func calis() -> void:
 			# --say N goruntu (36), --adim N oyun karesi / goruntu (3), --seviye N bicak kademesi (1), --x px (70), --bekle N ilk kare (20)
 			kur(12.0, false, -1, int(arg("--seviye", "1")))
 			G.meat = 0.0
-			g.controls.set_mode("mouse")
+			# --dokunma 1: parmak donerin ustunde BASILI (dokunmatik / kumanda yolu: bicak ucu parmagin etrafinda +-18 px salinir, her bekleme suresinde kesim)
+			var dokunma: bool = arg("--dokunma", "0") == "1"
+			g.controls.set_mode("touch" if dokunma else "mouse")
 			g.mouse_in_game = true
 			var gx: float = float(arg("--x", "70"))
-			g.pointer(Vector2(gx, 30.0))
+			g.pointer(Vector2(gx, float(arg("--y", "100")) if dokunma else 30.0))
 			await adim(int(arg("--bekle", "20")))
+			if dokunma: g.j_IN.down = true; g.j_IN.downX = g.j_IN.x; g.j_IN.downY = g.j_IN.y
 			var kare := 0
 			for i in int(arg("--say", "36")):
 				for _a in int(arg("--adim", "3")):
 					kare += 1
+					if dokunma:
+						await adim(1)
+						continue
 					# 0,9 sn'lik gidis-donus: 60..150 arasi (ucgen dalga)
 					var u: float = fposmod(float(kare) / 54.0, 1.0)
 					var yy: float = 60.0 + 90.0 * (u * 2.0 if u < 0.5 else 2.0 - u * 2.0)
@@ -589,6 +596,29 @@ func calis() -> void:
 					g.pointer(nokta)
 					g.record_mouse_cut(nokta)
 					await adim(1)
+				# --kapat fx,serit,ps,bant: hata ayiklama (hangi katman neyi ciziyor): ilgili katman kayittan hemen once bosaltilir (sonraki kare yine dolar)
+				var kapat: String = arg("--kapat", "")
+				if "fx" in kapat: g.cut_fx.clear()
+				if "serit" in kapat: G.flyMeat = []
+				if "ps" in kapat: g.j_PS.clear()
+				if "bant" in kapat:
+					g.kesimler.clear(); g.kesim_bantlari = []
+				if "bicak" in kapat: g.j_IN.x = -100.0
+				if kapat != "": await adim(1)
+				await kaydet("_%03d" % i)
+			print("ET ", G.meat)
+		"doner_supurme":
+			# bicagin GORUNMEDIGI kesim (otomatik kesici / kisayol; 20. tur): bicak donerin yuzeyine degerek tum boyunca suzulur, arkasinda taze yuz acilir;
+			# --say N goruntu (24), --adim N oyun karesi / goruntu (2), --seviye N bicak kademesi (1), --bekle N ilk kare (10)
+			kur(12.0, false, -1, int(arg("--seviye", "1")))
+			G.meat = 0.0
+			g.controls.set_mode("mouse")
+			g.mouse_in_game = true
+			g.pointer(Vector2(300.0, 200.0))
+			await adim(int(arg("--bekle", "10")))
+			g.f_doSlice()
+			for i in int(arg("--say", "24")):
+				await adim(int(arg("--adim", "2")))
 				await kaydet("_%03d" % i)
 			print("ET ", G.meat)
 		"sarimsak_kilit":

@@ -16,12 +16,22 @@ const ITME_PX := 2.5            # itme mesafesi (mantik px)
 const EGIM_MAX := 0.24          # bicak egimi siniri (radyan, ~14 derece)
 const EGIM_KATSAYI := 0.0009    # dikey hiz (px/sn) -> egim (radyan)
 const EGIM_ESIK := 0.03         # bunun altinda bicak egimsiz (piksel-net) cizilir
-const IZ_SAYI := 3              # bicagin hareket izi: en cok kac soluk onceki konum (yalniz HD)
-const IZ_OMUR := 0.10           # iz konumunun omru (sn): bicak durunca iz hemen soner
-const IZ_MESAFE := 3.0          # bicaga bu mesafeden yakin iz cizilmez (ust uste binip kalinlasmasin)
+# 20. tur: DONERIN TAMAMINI SOYMA animasyonu. Kullanici (19. turdan sonra, bicagin yukaridan asagi gectigi yeri isaretleyerek): "olmamis, kesme guzel
+# degil, butun doneri kesme animasyonu kotu". Eski animasyon: bicak koninin YANINDAN hicbir seye degmeden suzuluyordu, ustune soluk cizgi, cubuk gibi
+# dilimler, bicakla ilgisiz kivilcimlar biniyordu. Yeni animasyon TEK sey anlatir: bicak donerin YUZEYINE degerek gezer, GECTIGI yerde taze kesim
+# yuzu acilir (kon shader'i: "kesim bandi") ve zamanla kapanir, yuzeyden kivrik et seritleri SOYULUR ve tepsiye ucar. Salt gorsel.
+const KESIM_DERIN := 5.0        # taze yuzun en derin yeri (mantik px)
+const KESIM_IYILESME := 0.34    # bir satirin taze yuzunun kapanma suresi (sn)
+const KESIM_SUPURME := 0.30     # bicak gorunmeyen kesimde (otomatik kesici, kisayol) bicagin tum doner boyunca suzulme suresi (sn)
+const KESIM_YOL := 0.10         # oyuncu bicagi: yol zaten alinmis; taze yuz bu surede acilir (sn)
+const KESIM_UZUNLUK := 64.0     # oyuncu bicagi: taze yuzun tipik uzunlugu (hareket yonunde, bicagin ucuna kadar; mantik px)
+const SERIT_ARALIK := 0.05      # oyuncu bicagi: uc serit bicak ucundan bu aralikla (sn) soyulur
+var kesimler: Array[Dictionary] = []     # canli kesimler (en fazla 2): {ty0, ty1, t, sure, yon, derin, iyilesme, supurme, emit}
+var kesim_bantlari: Array = []           # kon shader'ina giden bant listesi (remake_gorsel.f_sisHD okur)
+var kesim_yon := 1.0                     # bicagin son dikey hareket yonu (+1 asagi)
+var _yuk_img: Image = null
+var _yuk_denendi := false
 var cut_fx: Array[Dictionary] = []
-var bicak_gecmis: Array[Vector3] = []   # (x, y, bicak_saat) onceki bicak ucu konumlari
-var bicak_saat := 0.0
 var bicak_aci := 0.0            # yumusatilmis bicak egimi (radyan; + saat yonu)
 var bicak_son_y := -1.0
 var fx_sayac := 0
@@ -91,6 +101,10 @@ func f_startDay() -> Variant:
 	reset_mouse_cut()
 	if stations != null: stations.reset()
 	cut_marks.clear()
+	# 20. tur: yeni gun onceki gunun yarim kalmis kesim bandi / parcaciklarini tasimaz (bunlar yalniz oyun sahnesinde ilerler)
+	kesimler.clear()
+	kesim_bantlari = []
+	cut_fx.clear()
 	cut_hold_active = false
 	cut_hold_elapsed = 0
 	if controls != null: controls.release_all()
@@ -253,7 +267,7 @@ func el_dolu_ipucu() -> void:
 	if float(j_G.get("hintT", 0.0)) > 0.0: return
 	session_system.f_say("Elin dolu — kesmek için önce bırak")
 
-# ---------------------------------------------------------------- kesme animasyonu cilasi (salt gorsel)
+# ---------------------------------------------------------------- kesme animasyonu: yardimcilar (salt gorsel)
 # deterministik 0..1 sahte rastgele: oyunun rastgele ureticisine (random_unit) DOKUNMAZ, bot / test dizileri degismez
 func fx_rnd() -> float:
 	fx_sayac += 1
@@ -261,12 +275,6 @@ func fx_rnd() -> float:
 
 func fx_aralik(a: float, b: float) -> float:
 	return a + (b - a) * fx_rnd()
-
-# kesim noktasi (bicak ucu) x: fare = imlecin hemen solu (donerin icinde); dokunma / kumanda = donerin soluna sabit buyuk bicak
-func kesim_ucu_x() -> float:
-	var cx := float(j_LAY.spit.cx)
-	if controls != null and controls.mode == "mouse": return clampf(float(j_IN.x) - 5.0, cx - 16.0, cx + 14.0)
-	return cx - 8.0
 
 # kesisten sonraki ITME_SURE icinde 0 -> ITME_PX -> 0 (yumusak): bicak doneri iter
 func bicak_itme() -> float:
@@ -280,20 +288,130 @@ func bicak_itme() -> float:
 static func egim_hedefi(vy: float) -> float:
 	return clampf(-vy * EGIM_KATSAYI, -EGIM_MAX, EGIM_MAX)
 
+# ---------------------------------------------------------------- koni geometrisi (kon shader'i ve spit_draw ile ayni)
+func koni_geo() -> Dictionary:
+	var sp: Dictionary = j_G.spit
+	var kutle := clampf(float(J.n(sp.get("mass", 1.0))), 0.0, 1.0)
+	var ust := float(j_LAY.spit.top)
+	var h0 := float(j_LAY.spit.bot) - ust
+	return {"cx": float(j_LAY.spit.cx), "top": ust + floorf((1.0 - kutle) * 10.0 + 0.5), "h": h0 - floorf((1.0 - kutle) * 18.0 + 0.5), "olcek": 0.45 + 0.55 * kutle}
 
+# kon yuzeyinin yukseklik haritasi (kon shader'inin okudugu ayni doku): silüetin donusle birlikte oynayan sol kenari icin
+func yuk_ornek(u: float, v: float) -> float:
+	if _yuk_img == null and not _yuk_denendi:
+		_yuk_denendi = true
+		var yol := "res://assets/remake/sis/sis_yukseklik.png"
+		if ResourceLoader.exists(yol):
+			var tex: Texture2D = load(yol)
+			if tex != null: _yuk_img = tex.get_image()
+	if _yuk_img == null: return 0.5
+	var w := _yuk_img.get_width()
+	var h := _yuk_img.get_height()
+	return _yuk_img.get_pixel(clampi(int(floorf(fposmod(u, 1.0) * float(w))), 0, w - 1), clampi(int(floorf(clampf(v, 0.0, 0.999) * float(h))), 0, h - 1)).r
+
+# donerin sol (silinmemis) kenari: kon shader'indaki silüet formulunun ayni (profil + donusle oynayan yuzey yuksekligi)
+func koni_sol_x(y: float) -> float:
+	var g := koni_geo()
+	var ty := clampf((y - float(g.top)) / float(g.h), 0.02, 0.98)
+	var r0 := 19.0 * float(g.olcek) * float(f_coneProfile(ty))
+	var donus := fposmod(float(J.n(j_G.spit.get("rot", 0.0))), TAU)
+	var hl := (yuk_ornek((-PI * 0.5 + donus) / TAU, ty) - 0.5) * 3.0
+	return float(g.cx) - maxf(0.5, r0 + 0.9 * hl * (r0 / 19.0))
+
+# ---------------------------------------------------------------- kesim bandi (taze kesim yuzu)
+# bir kesimin ty satirindaki (0..1) taze yuz derinligi: shaders/sis.gdshader'daki bant_kes ile AYNI formul
+func kesim_derin(k: Dictionary, ty: float) -> float:
+	var aralik := maxf(float(k.ty1) - float(k.ty0), 0.001)
+	var s := (ty - float(k.ty0)) / aralik
+	if float(k.yon) < 0.0: s = 1.0 - s
+	if s < 0.0 or s > 1.0: return 0.0
+	var gecis := float(k.t) - s * float(k.sure)      # bicak bu satirdan gececeli ne kadar oldu
+	if gecis < 0.0: return 0.0                       # bicak henuz gelmedi
+	var f := clampf(1.0 - gecis / float(k.iyilesme), 0.0, 1.0)
+	return float(k.derin) * f * (0.35 + 0.65 * sin(s * PI))
+
+# y (mantik px) satirinin guncel taze yuz derinligi (tum canli kesimlerin en derini; shader gibi tam piksele yuvarlanir)
+func kesim_derin_y(y: float) -> float:
+	var g := koni_geo()
+	var ty := (y - float(g.top)) / float(g.h)
+	var d := 0.0
+	for k in kesimler: d = maxf(d, kesim_derin(k, ty))
+	return floorf(d + 0.5)
+
+# yeni kesim: gorunen oyuncu bicagi varsa (fare / basili tutma) taze yuz BICAGIN ucuna kadar KESIM_UZUNLUK boyunca ve kisa surede acilir;
+# yoksa (otomatik kesici, kisayol) bicak tum doner boyunca yukaridan asagi suzulur ve yuz arkasindan acilir
+func kesim_baslat(gorunur: bool) -> Dictionary:
+	var g := koni_geo()
+	var ust := float(g.top)
+	var h := float(g.h)
+	var k: Dictionary
+	if gorunur:
+		var y := bicak_y()
+		var yon := kesim_yon
+		var y_bas := y - yon * KESIM_UZUNLUK
+		var ya := clampf(minf(y_bas, y), ust + 5.0, ust + h - 10.0)
+		var yb := clampf(maxf(y_bas, y), ust + 5.0, ust + h - 10.0)
+		# (en ustte asagi / en altta yukari cekiste bicagin arkasinda yer kalmaz: yuz kisa kalir; bicagin ONUNDE yuz acilmaz)
+		k = {"ty0": (ya - ust) / h, "ty1": (yb - ust) / h, "t": KESIM_YOL, "sure": KESIM_YOL, "yon": yon, "supurme": false}
+	else:
+		k = {"ty0": 8.0 / h, "ty1": (h - 14.0) / h, "t": 0.0, "sure": KESIM_SUPURME, "yon": 1.0, "supurme": true}
+	k["derin"] = KESIM_DERIN
+	k["iyilesme"] = KESIM_IYILESME
+	k["emit"] = 0.0
+	kesimler.append(k)
+	while kesimler.size() > 2: kesimler.pop_front()
+	kesim_bantlari_guncelle()
+	return k
+
+func kesim_bantlari_guncelle() -> void:
+	kesim_bantlari = []
+	for k in kesimler:
+		kesim_bantlari.append({"ty0": k.ty0, "ty1": k.ty1, "t": k.t, "sure": k.sure, "derin": k.derin, "iyilesme": k.iyilesme, "yon": k.yon})
+
+# suzulen bicagin (bicak gorunmeyen kesimler) o anki y'si: tum yol boyunca sabit hiz (shader'daki bant gecisi ile ayni)
+func kesim_supurme_y(k: Dictionary) -> float:
+	var g := koni_geo()
+	var u := clampf(float(k.t) / float(k.sure), 0.0, 1.0)
+	var ya := float(g.top) + float(k.ty0) * float(g.h)
+	var yb := float(g.top) + float(k.ty1) * float(g.h)
+	return lerpf(ya, yb, u) if float(k.yon) >= 0.0 else lerpf(yb, ya, u)
+
+func kesim_guncelle(dt: float) -> void:
+	if kesimler.is_empty():
+		if not kesim_bantlari.is_empty(): kesim_bantlari = []
+		return
+	for k in kesimler:
+		k.t = float(k.t) + dt
+		if bool(k.supurme) and float(k.t) < float(k.sure):
+			k.emit = float(k.emit) + dt
+			if float(k.emit) >= 0.045:
+				k.emit = 0.0
+				var y := kesim_supurme_y(k)
+				fx_kivilcim(koni_sol_x(y) + kesim_derin_y(y), y)
+	kesimler.assign(kesimler.filter(func(k: Dictionary) -> bool: return float(k.t) < float(k.sure) + float(k.iyilesme) + 0.05))
+	kesim_bantlari_guncelle()
+
+# ---------------------------------------------------------------- parcaciklar (buhar / yag kivilcimi / kirinti)
 func fx_ekle(p: Dictionary) -> void:
 	p["yas"] = 0.0
 	cut_fx.append(p)
 	while cut_fx.size() > FX_TAVAN: cut_fx.pop_front()
 
-# bir kesiste: buhar, yag kivilcimi, kirinti (bicagin degdigi noktadan)
-func fx_kes(x: float, y: float) -> void:
-	for i in 2:
-		fx_ekle({"k": 0, "x": x + fx_aralik(-5.0, 5.0), "y": y - 2.0, "vx": fx_aralik(-3.0, 3.0), "vy": -fx_aralik(9.0, 17.0), "omur": fx_aralik(0.7, 1.0), "g": -4.0})
-	for i in 4:
-		fx_ekle({"k": 1, "x": x + fx_aralik(-3.0, 1.0), "y": y + fx_aralik(-3.0, 3.0), "vx": fx_aralik(-28.0, 14.0), "vy": -fx_aralik(8.0, 34.0), "omur": fx_aralik(0.22, 0.42), "g": 300.0})
+# oyuncu bicagi bir kesim yapti: buhar taze yuzun ustunden (bicagin arkasi), kivilcim ve kirinti bicagin ucundan DISARI (sola) ve yukari
+func fx_kes(x: float, y: float, yon: float = 1.0) -> void:
 	for i in 3:
-		fx_ekle({"k": 2, "x": x + fx_aralik(-4.0, 2.0), "y": y + fx_aralik(-2.0, 4.0), "vx": fx_aralik(-14.0, 8.0), "vy": -fx_aralik(0.0, 16.0), "omur": fx_aralik(0.4, 0.62), "g": 260.0})
+		fx_ekle({"k": 0, "x": x + fx_aralik(0.0, 3.0), "y": y - yon * fx_aralik(0.0, KESIM_UZUNLUK * 0.8) - 2.0, "vx": fx_aralik(-5.0, 1.0), "vy": -fx_aralik(10.0, 20.0), "omur": fx_aralik(0.8, 1.2), "g": -4.0})
+	for i in 4:
+		fx_ekle({"k": 1, "x": x - fx_aralik(0.0, 2.0), "y": y + fx_aralik(-2.0, 2.0), "vx": -fx_aralik(10.0, 40.0), "vy": -fx_aralik(6.0, 32.0), "omur": fx_aralik(0.22, 0.42), "g": 300.0})
+	for i in 3:
+		fx_ekle({"k": 2, "x": x - fx_aralik(0.0, 2.0), "y": y + fx_aralik(-1.0, 3.0), "vx": -fx_aralik(4.0, 22.0), "vy": -fx_aralik(0.0, 14.0), "omur": fx_aralik(0.4, 0.62), "g": 260.0})
+
+# suzulen bicagin yolu boyunca: ara ara bir kivilcim + kirinti, ara ara buhar
+func fx_kivilcim(x: float, y: float) -> void:
+	fx_ekle({"k": 1, "x": x - fx_aralik(0.0, 2.0), "y": y + fx_aralik(-2.0, 2.0), "vx": -fx_aralik(10.0, 36.0), "vy": -fx_aralik(4.0, 26.0), "omur": fx_aralik(0.2, 0.38), "g": 300.0})
+	fx_ekle({"k": 2, "x": x - fx_aralik(0.0, 2.0), "y": y + fx_aralik(-1.0, 2.0), "vx": -fx_aralik(4.0, 18.0), "vy": -fx_aralik(0.0, 10.0), "omur": fx_aralik(0.35, 0.55), "g": 260.0})
+	if fx_rnd() < 0.34:
+		fx_ekle({"k": 0, "x": x + fx_aralik(0.0, 3.0), "y": y - 2.0, "vx": fx_aralik(-5.0, 1.0), "vy": -fx_aralik(10.0, 20.0), "omur": fx_aralik(0.7, 1.1), "g": -4.0})
 
 func fx_guncelle(dt: float) -> void:
 	if cut_fx.is_empty(): return
@@ -304,25 +422,20 @@ func fx_guncelle(dt: float) -> void:
 		p.y = float(p.y) + float(p.vy) * dt
 	cut_fx.assign(cut_fx.filter(func(p: Dictionary) -> bool: return float(p.yas) < float(p.omur)))
 
-# bicak egimi + hareket izi + kon titremesi: her karede (fare bicagi gorunurken egim / iz, aksi halde yavasca duzelir / silinir)
+# ---------------------------------------------------------------- bicak: egim, hareket izi, yuzeye degen uc
+# her karede: fare bicagi gorunurken egim / iz, aksi halde egim yavasca duzelir / iz silinir; kon titremesi
 func bicak_guncelle(dt: float, gorunur: bool) -> void:
 	var sliceT: float = float(J.n(j_G.spit.get("sliceT", 0.0))) if j_G != null and j_G.get("spit") is Dictionary else 0.0
 	spit_titresim = sin(float(J.n(j_G.get("t", 0.0))) * 95.0) * 0.8 * sliceT * sliceT if j_G != null else 0.0
-	bicak_saat += dt
-	while not bicak_gecmis.is_empty() and bicak_saat - bicak_gecmis[0].z >= IZ_OMUR: bicak_gecmis.pop_front()
 	if not gorunur or dt <= 0.0:
 		bicak_aci = lerpf(bicak_aci, 0.0, clampf(dt * 10.0, 0.0, 1.0))
 		bicak_son_y = -1.0
-		bicak_gecmis.clear()
 		return
 	var y := float(j_IN.y)
 	var vy: float = (y - bicak_son_y) / dt if bicak_son_y >= 0.0 else 0.0
+	if bicak_son_y >= 0.0 and absf(y - bicak_son_y) > 0.5: kesim_yon = 1.0 if y > bicak_son_y else -1.0
 	bicak_son_y = y
 	bicak_aci = lerpf(bicak_aci, egim_hedefi(vy), clampf(dt * 14.0, 0.0, 1.0))
-	var konum := Vector2(float(j_IN.x) - 5.0, bicak_y())
-	if bicak_gecmis.is_empty() or Vector2(bicak_gecmis.back().x, bicak_gecmis.back().y).distance_to(konum) >= 2.5:
-		bicak_gecmis.append(Vector3(konum.x, konum.y, bicak_saat))
-		while bicak_gecmis.size() > IZ_SAYI + 1: bicak_gecmis.pop_front()
 
 # ekranda cizilen bicagin ucu (y): fare = imlec; dokunma / kumanda = parmak (basili tutunca +-18 px salinim)
 func bicak_y() -> float:
@@ -335,10 +448,37 @@ func bicak_y() -> float:
 		y = clampf(y + sin(cut_hold_elapsed / period * TAU) * 18.0, ust + 12.0, alt - 18.0)
 	return y
 
+# ekranda cizilecek TEK bicak ve ucunun yeri: ucu donerin YUZEYINE (kesim varsa taze yuzun dibine) degen nokta.
+# "tur": "fare" (imlec donerin ustunde) / "tut" (dokunma - kumanda, basili tutma) / "supurme" (gorunmeyen kesimde suzulen bicak) / "" (yok)
+func bicak_durumu() -> Dictionary:
+	if j_G == null or j_G.scene != "play" or not (j_G.get("spit") is Dictionary): return {}
+	if controls != null and controls.mode == "mouse" and f_hitST("spit"):
+		var y := bicak_y()
+		var sx := koni_sol_x(y)
+		var bastir := clampf((float(j_IN.x) - sx - 6.0) * 0.2, 0.0, 3.0)    # imlec koninin icine girdikce bicak biraz bastirir
+		return {"tur": "fare", "x": sx + maxf(1.0, kesim_derin_y(y)) + bastir + bicak_itme(), "y": y, "aci": bicak_aci, "alfa": 1.0}
+	if hold_blade_visible():
+		var y2 := bicak_y()
+		var sx2 := koni_sol_x(y2)
+		return {"tur": "tut", "x": sx2 + maxf(1.0, kesim_derin_y(y2)) + 1.0 + bicak_itme(), "y": y2, "aci": 0.0, "alfa": 1.0}
+	for k in kesimler:
+		if bool(k.supurme) and float(k.t) < float(k.sure) + 0.10:
+			var y3 := kesim_supurme_y(k)
+			var sx3 := koni_sol_x(y3)
+			var alfa := 1.0 - clampf((float(k.t) - float(k.sure)) / 0.10, 0.0, 1.0)
+			return {"tur": "supurme", "x": sx3 + maxf(1.0, kesim_derin_y(y3)), "y": y3, "aci": -0.10 * float(k.yon), "alfa": alfa}
+	return {}
+
+# bicagin ucu (yoksa Vector2.INF): testler ve iz icin
+func bicak_ucu() -> Vector2:
+	var d := bicak_durumu()
+	return Vector2(float(d.x), float(d.y)) if not d.is_empty() else Vector2.INF
+
 func f_updateShave(dt: Variant = null) -> Variant:
 	for mark in cut_marks: mark.age += float(dt)
 	cut_marks = cut_marks.filter(func(mark: Dictionary) -> bool: return mark.age < 0.38)
 	fx_guncelle(float(dt))
+	kesim_guncelle(float(dt))
 	if controls == null: return super.f_updateShave(dt)
 	bicak_guncelle(float(dt), controls.mode == "mouse" and f_hitST("spit"))
 	el_dolu_ipucu()
@@ -384,32 +524,59 @@ func f_updateShave(dt: Variant = null) -> Variant:
 func f_doSlice() -> Variant:
 	var before: float = j_G.meat
 	var flying_before: int = j_G.flyMeat.size()
+	var ps_before: int = j_PS.size()
+	var gorunur: bool = bicak_durumu().get("tur", "") in ["fare", "tut"]       # oyuncunun bicagi gorunuyor mu (yoksa bicak suzulur)
 	var result: Variant = super.f_doSlice()
 	if j_G.meat <= before: return result
 	mouse_cut_travel = 0.0
+	var k := kesim_baslat(gorunur)
+	var uc := bicak_ucu() if gorunur else Vector2(koni_sol_x(kesim_supurme_y(k)) + 1.0, kesim_supurme_y(k))
 	var cut_y := clampf(float(j_IN.y), float(j_LAY.spit.top) + 14, float(j_LAY.spit.bot) - 20)
-	var uc_x := kesim_ucu_x()
-	cut_marks.append({"age": 0.0, "y": cut_y, "amount": int(j_G.meat - before), "x": uc_x})
+	cut_marks.append({"age": 0.0, "y": cut_y, "amount": int(j_G.meat - before), "x": uc.x})
 	if cut_marks.size() > 3: cut_marks.pop_front()
-	var uc_y := bicak_y()
-	fx_kes(uc_x, uc_y)
-	# Keep every strip readable; the base action owns stock and the single cut sound.
-	var yeni_say: int = j_G.flyMeat.size() - flying_before
-	for i in range(flying_before, j_G.flyMeat.size()):
-		j_G.flyMeat[i].sz = maxf(0.95, float(j_G.flyMeat[i].sz) + 0.3)
-		# dilimler bicagin degdigi noktadan cikar (eskiden donerin sol kenarindan, bicakla ilgisiz uciyordu); hedef / sayi / stok ayni
-		j_G.flyMeat[i].x0 = uc_x + fx_aralik(-2.0, 2.0)
-		j_G.flyMeat[i].y0 = uc_y + (float(i - flying_before) - float(yeni_say - 1) * 0.5) * 4.0
+	# temel kesim 5 parcacigi (et kivrimi / kirinti / kivilcim) donerin ORTASINDAN (cx - 12) atar: bicakla ilgisiz bir yerden cikip seritlerle
+	# ust uste biniyordu (cop gibi bir yigin). Rastgele sayi tuketimi zaten oldu; parcaciklar silinir, yerine kendi parcaciklarimiz gelir
+	j_PS.resize(ps_before)
+	if gorunur: fx_kes(uc.x, uc.y, float(k.yon))
+	kesim_seritleri(k, flying_before, uc)
 	return result
+
+# oyunun kesimde uctugu 3 et seridi: BICAGIN degdigi yuzeyden soyulur (eskiden donerin sol kenarindan, bicakla ilgisiz). Oyuncu bicaginda uc serit
+# ucta art arda; suzulen bicakta yol boyunca. Hedef / sayi / stok ayni; yalniz baslangic yeri, zamani, boyutu ve ucus hizi
+func kesim_seritleri(k: Dictionary, ilk: int, uc: Vector2) -> void:
+	var n: int = j_G.flyMeat.size() - ilk
+	if n <= 0: return
+	var g := koni_geo()
+	var ya := float(g.top) + float(k.ty0) * float(g.h)
+	var yb := float(g.top) + float(k.ty1) * float(g.h)
+	for i in range(n):
+		var f: Dictionary = j_G.flyMeat[ilk + i]
+		var gecikme := 0.0
+		var x := uc.x
+		var y := uc.y + (float(i) - float(n - 1) * 0.5) * 6.0              # uc serit ust uste yigilmasin: yuzeyde 6 px arayla soyulur
+		if bool(k.supurme):
+			var u := (float(i) + 0.5) / float(n)
+			gecikme = float(k.sure) * (0.12 + 0.62 * u)
+			y = lerpf(ya, yb, u * 0.62 + 0.12) if float(k.yon) >= 0.0 else lerpf(yb, ya, u * 0.62 + 0.12)
+			x = koni_sol_x(y) + KESIM_DERIN * (0.35 + 0.65 * sin((u * 0.62 + 0.12) * PI)) + 1.0
+		else:
+			gecikme = float(i) * SERIT_ARALIK
+		f.sz = fx_aralik(1.35, 1.75)                      # eskiden 0,35-0,95 (+0,3): 4-5 px'lik cubuklar; simdi okunur et seritleri
+		f.x0 = x + fx_aralik(-1.0, 1.0)
+		f.y0 = y
+		f.yay = fx_aralik(16.0, 26.0)
+		# DOKUNULMAZ: t ve sp. Ucus suresi / INIS ANI oyunun zaman cizelgesidir: inista tepsi parlamasi + ses + patlama (oyunun rastgele sayisini tuketir)
+		# olur; zamani kayarsa tohumlu oyunlar / botlar farkli gider (bu tur ilk yazista tam bu yuzden bot sonuclari 19. turdan ayrildi).
+		# Gecikme yalniz GORSEL: serit ucus zaman cizelgesinin ilk `baslat` kesrinde cizilmez (henuz soyulmadi), sonra kalan surede ayni inis aninda ucar.
+		f.baslat = clampf(gecikme * float(f.sp), 0.0, 0.5)
 
 func hold_blade_visible() -> bool:
 	return controls != null and controls.mode != "mouse" and f_hitST("spit") and can_manual_cut() and (controls.mode != "touch" or j_IN.down)
 
 func f_drawSpitCutKnife(x: Variant = null, y: Variant = null, level: Variant = null) -> Variant:
-	# The input blade replaces the old animation, so only one knife is visible.
-	# Both mouse and assisted input draw their persistent blade last in f_drawPlay.
-	if hold_blade_visible() or ((controls == null or controls.mode == "mouse") and f_hitST("spit")): return null
-	return super.f_drawSpitCutKnife(x, y, level)
+	# 20. tur: eski suzulen bicak (her kesiste donerin YANINDAN hicbir seye degmeden yukaridan asagi gecerdi) kalkti. Tek bicagi
+	# draw_cut_blade cizer ve ucu donerin yuzeyine degerek gezer.
+	return null
 
 func f_drawShaveHint(time: Variant = null) -> Variant:
 	# Only world effects here; the blade is drawn last by f_drawPlay.
@@ -417,49 +584,68 @@ func f_drawShaveHint(time: Variant = null) -> Variant:
 	return null
 
 # 19. tur: egimli bicak. HD'de sprite ucu etrafinda doner (remake_gorsel.f_hdBicakEgik); eski cizimde (HD kapali) egim yok, duz bicak.
-func ciz_bicak(x: float, y: float, aci: float) -> void:
+func ciz_bicak(x: float, y: float, aci: float, kirp: Rect2 = Rect2()) -> void:
 	var kademe: Variant = equipment_system.f_UV(j_G, "knife")
+	var sinirsiz := Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
 	# ~1.7 dereceden kucuk egimde duz (piksel-net) bicak: dondurulmus cizim dokuyu hafif yumusatir, bu kadar egim zaten gorunmez
-	if absf(aci) > EGIM_ESIK and f_hdBicakEgik(x, y, aci, kademe): return
-	f_drawKesimBicagi(x, y, -1.0, kademe)
+	if absf(aci) > EGIM_ESIK and f_hdBicakEgik(x, y, aci, kademe, 1.0, kirp if kirp.size.x > 0.0 else sinirsiz): return
+	if kirp.size.x > 0.0 and j_ctx.get("clip_rect") != null:
+		j_ctx.save()
+		j_ctx.clip_rect = Rect2i(int(kirp.position.x), -1000, int(kirp.size.x), 3000)
+		f_drawKesimBicagi(x, y, -1.0, kademe)
+		j_ctx.restore()
+	else:
+		f_drawKesimBicagi(x, y, -1.0, kademe)
+
+# Baba'nin portre cercevesi (sol altta, j_ST.uncle): bicak orada cercevenin ARKASINDAN cikar (sapi Baba'nin yuzunun ustune binmesin).
+# Rect2() = kirpma yok; aksi halde bu dikdortgenin ICI cizilir
+func bicak_kirpma(y: float) -> Rect2:
+	var u: Dictionary = j_ST.uncle
+	if y < float(u.y) - 8.0: return Rect2()
+	return Rect2(float(u.x) + float(u.w) + 2.0, -1000.0, 2000.0, 3000.0)
 
 func draw_cut_blade(time: Variant = null) -> void:
-	var mouse_blade: bool = controls != null and controls.mode == "mouse" and f_hitST("spit")
-	if mouse_blade:
-		j_ctx.save()
-		j_ctx.globalAlpha = 1.0
-		var bx := float(j_IN.x) - 5.0 + bicak_itme()
-		var by := bicak_y()
-		# hareket izi (yalniz HD): bicak hizliyken en fazla IZ_SAYI soluk onceki konum, durunca hemen soner. f_drawKesimBicagi'ni
-		# CAGIRMAZ: ekranda tek (opak) bicak kurali (tests/mouse_knife.gd) korunur
-		var kademe: Variant = equipment_system.f_UV(j_G, "knife")
-		for e in bicak_gecmis:
-			var yas: float = bicak_saat - e.z
-			if yas <= 0.0 or yas >= IZ_OMUR or Vector2(bx, by).distance_to(Vector2(e.x, e.y)) < IZ_MESAFE: continue
-			f_hdBicakEgik(e.x, e.y, bicak_aci, kademe, 0.30 * (1.0 - yas / IZ_OMUR))
-		j_ctx.globalAlpha = 1.0
-		ciz_bicak(bx, by, bicak_aci)
-		var progress := mouse_cut_travel / mouse_cut_distance()
-		counter_draw.f_bar(j_LAY.spit.cx-19,j_LAY.spit.bot+8,38,4,progress,j_P.au1)
-		if j_G.meat >= J.method(j_TUN,"meatCap",[]):
-			text_draw.f_txt("TEPSİ DOLU" if j_LANG == "tr" else "TRAY FULL",j_LAY.spit.cx,j_ST.spit.y-13,j_P.warn,{"align":"c","outline":true})
-		j_ctx.restore()
-	elif hold_blade_visible():
-		var cx: float = j_LAY.spit.cx
-		var y := bicak_y()
-		# Put a larger blade to the left of the finger, where it stays visible.
-		j_ctx.save()
-		j_ctx.translate(cx - 8 + bicak_itme(), y)
-		j_ctx.scale(1.35, 1.35)
-		f_drawKesimBicagi(0.0, 0.0, -1.0, equipment_system.f_UV(j_G, "knife"))
-		j_ctx.restore()
-		var progress: float = 1.0 - clampf(float(j_G.shave.cd) / float(J.method(j_TUN, "shaveCd", [j_G])), 0, 1)
-		counter_draw.f_bar(cx - 19, float(j_LAY.spit.bot) + 8, 38.0, 5.0, progress, j_P.au1)
-		if j_G.meat >= J.method(j_TUN, "meatCap", []):
-			text_draw.f_txt("TEPSİ DOLU", cx, float(j_LAY.spit.top) - 12, j_P.warn, {"align":"c", "outline":true})
-		elif not cut_hold_active:
-			var prompts := {"tr":"BASILI TUT", "en":"HOLD TO CUT", "de":"GEDRÜCKT HALTEN", "fr":"MAINTENIR", "es":"MANTÉN PULSADO", "pt":"MANTÉM PREMIDO"}
-			text_draw.f_txt(prompts.get(j_LANG, prompts.en), cx, float(j_LAY.spit.top) - 12, j_P.au0, {"align":"c", "outline":true})
+	var d := bicak_durumu()
+	if d.is_empty(): return
+	match str(d.tur):
+		"fare":
+			j_ctx.save()
+			j_ctx.globalAlpha = 1.0
+			var bx := float(d.x)
+			var by := float(d.y)
+			# (19. turdaki soluk "hareket izi" hayaletleri kalkti: cam gibi acik bir dikdortgen ve doner uzerinde koyu leke birakiyordu)
+			ciz_bicak(bx, by, bicak_aci, bicak_kirpma(by))
+			var progress := mouse_cut_travel / mouse_cut_distance()
+			counter_draw.f_bar(j_LAY.spit.cx-19,j_LAY.spit.bot+8,38,4,progress,j_P.au1)
+			if j_G.meat >= J.method(j_TUN,"meatCap",[]):
+				text_draw.f_txt("TEPSİ DOLU" if j_LANG == "tr" else "TRAY FULL",j_LAY.spit.cx,j_ST.spit.y-13,j_P.warn,{"align":"c","outline":true})
+			j_ctx.restore()
+		"tut":
+			var cx: float = j_LAY.spit.cx
+			# Put a larger blade at the doner's surface, where it stays visible above the finger.
+			j_ctx.save()
+			var kt := bicak_kirpma(float(d.y))
+			var kademe_t: Variant = equipment_system.f_UV(j_G, "knife")
+			# HD: 1,35x buyutulmus HD sprite (olcekli piksel baglaminda HD kapali kalir, kaba bir cubuk cikardi); HD yoksa eski olcekli cizim
+			var kirp_t := Rect2(kt.position.x, -1000.0, kt.size.x, 3000.0) if kt.size.x > 0.0 else Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
+			if not f_hdBicakEgik(float(d.x), float(d.y), 0.0, kademe_t, 1.0, kirp_t, 1.35):
+				if kt.size.x > 0.0 and j_ctx.get("clip_rect") != null: j_ctx.clip_rect = Rect2i(int(kt.position.x), -1000, int(kt.size.x), 3000)
+				j_ctx.translate(float(d.x), float(d.y))
+				j_ctx.scale(1.35, 1.35)
+				f_drawKesimBicagi(0.0, 0.0, -1.0, kademe_t)
+			j_ctx.restore()
+			var progress2: float = 1.0 - clampf(float(j_G.shave.cd) / float(J.method(j_TUN, "shaveCd", [j_G])), 0, 1)
+			counter_draw.f_bar(cx - 19, float(j_LAY.spit.bot) + 8, 38.0, 5.0, progress2, j_P.au1)
+			if j_G.meat >= J.method(j_TUN, "meatCap", []):
+				text_draw.f_txt("TEPSİ DOLU", cx, float(j_LAY.spit.top) - 12, j_P.warn, {"align":"c", "outline":true})
+			elif not cut_hold_active:
+				var prompts := {"tr":"BASILI TUT", "en":"HOLD TO CUT", "de":"GEDRÜCKT HALTEN", "fr":"MAINTENIR", "es":"MANTÉN PULSADO", "pt":"MANTÉM PREMIDO"}
+				text_draw.f_txt(prompts.get(j_LANG, prompts.en), cx, float(j_LAY.spit.top) - 12, j_P.au0, {"align":"c", "outline":true})
+		"supurme":
+			j_ctx.save()
+			j_ctx.globalAlpha = float(d.alfa)
+			ciz_bicak(float(d.x), float(d.y), float(d.aci), bicak_kirpma(float(d.y)))
+			j_ctx.restore()
 
 # 19. tur: buhar / yag kivilcimi / kirinti parcaciklari (kesisten dogar; salt gorsel)
 func draw_cut_fx() -> void:
@@ -488,34 +674,50 @@ func draw_cut_fx() -> void:
 				f_fr(x, y, 2.0, 1.0, "#b67538" if int(x) % 2 == 0 else "#f1bc76")
 	j_ctx.restore()
 
+# kesimin geri bildirimi: parcaciklar + "+N" rozeti. 20. tur: eski soluk "kesim cizgisi" (bicagin ucundan bagimsiz diyagonal cizgi) KALKTI;
+# kesimi artik taze kesim yuzu (kon shader'i), bicak ve soyulan seritler anlatir.
 func draw_cut_feedback() -> void:
 	draw_cut_fx()
 	if cut_marks.is_empty(): return
 	j_ctx.save()
 	var cx: float = j_LAY.spit.cx
-	for mark in cut_marks:
-		var fade := 1.0 - float(mark.age) / 0.38
-		var y: float = mark.y
-		var iz_x: float = float(mark.get("x", cx - 8.0))
-		j_ctx.globalAlpha = fade * 0.8
-		# A short warm slash with a bright edge, bounded to the spit area; 19. tur: bicagin degdigi noktadan baslar
-		for i in 22:
-			var u := float(i) / 21.0
-			var px := iz_x - 22.0 + i * 2
-			var py := y - 9 + u * 15 - sin(u * PI) * 4
-			f_fr(px, py, 2.0, 4.0, "#b86f28")
-			f_fr(px, py, 2.0, 2.0, "#fff2c9")
-		# A few deterministic crumbs outside the finger's contact patch.
-		for i in 3:
-			var px := cx - 25 - float(mark.age) * (20 + i * 15)
-			var py := y - i * 5 - float(mark.age) * 30 + float(mark.age) * float(mark.age) * 230
-			f_fr(px, py, 3.0, 2.0, "#f1bc76" if i % 2 == 0 else "#b67538")
 	var newest: Dictionary = cut_marks.back()
-	var badge_y := float(newest.y) - 26 - float(newest.age) * 18
+	# alttaki kesimlerde rozet Baba'nin portre cercevesinin ustune binmesin (cerceve y >= uncle.y; rozet 12 px yuksek)
+	var badge_y := minf(float(newest.y) - 26 - float(newest.age) * 18, float(j_ST.uncle.y) - 14.0)
 	j_ctx.globalAlpha = 1.0 - float(newest.age) / 0.38
 	f_rrect(cx - 39, badge_y, 20.0, 12.0, 2.0, "#392416")
 	text_draw.f_txt("+" + str(newest.amount), cx - 29, badge_y + 2, "#ffe6a3", {"align":"c"})
 	j_ctx.restore()
+
+# soyulan seridin GORSEL ucus ilerlemesi (0..1); henuz soyulmadiysa (t < baslat) -1. Oyunun zaman cizelgesi (t, sp) aynen: INIS ANI degismez,
+# gecikmeli serit yalniz daha az sureye siktirilmis ucar (baslat 0 ise eski cizimle birebir ayni: kk = t)
+static func serit_ilerleme(f: Dictionary) -> float:
+	var b := clampf(float(f.get("baslat", 0.0)), 0.0, 0.9)
+	var t := float(f.get("t", 0.0))
+	if t < b: return -1.0
+	return clampf((t - b) / (1.0 - b), 0.0, 1.0)
+
+# 20. tur: HD'de ucan et dilimleri (rendering/game_draw.f_drawFlyMeat bu kancayi once dener; true = cizildi). Henuz soyulmamis serit
+# (serit_ilerleme < 0) cizilmez. Her dilim doner / devrilir, soyulurken buyur; yolu ve inis zamani oyunun kendi hesabidir
+# (x0, y0 -> x1, y1, yay, savrul). HD kapaliyken false doner: eski cizim (orada da henuz soyulmamis serit elenir).
+func f_ucanEtHD(time: Variant = null) -> bool:
+	if not hd("ucan_et"): return false
+	for f in j_G.flyMeat:
+		var kk := serit_ilerleme(f)
+		if kk < 0.0: continue
+		# inecegi yerdeki golge (eski cizimle ayni)
+		j_ctx.globalAlpha = 0.1 + kk * 0.22
+		f_ell(f.x1, float(f.y1) + 2.0, 3.0 + kk * 2.0, 1.0, "#2a1808")
+		j_ctx.globalAlpha = 1.0
+		var don := float(f.don)
+		var aci := sin(don) * 0.8
+		var dik := 0.72 + 0.28 * absf(cos(don * 0.6))           # devrilirken en cok %28 ezilir (eskiden %70: igne gibi incelip kayboluyordu)
+		var kv: float = [0.5, 0.9, 1.3][int(float(f_hash1(float(f.k) * 1.7)) * 2.999)]
+		var px := lerpf(float(f.x0), float(f.x1), kk) - sin(kk * PI) * float(f.savrul)
+		var py := lerpf(float(f.y0), float(f.y1), kk) - sin(kk * PI) * float(f.yay)
+		var olcek := 0.6 + 0.4 * clampf(kk / 0.14, 0.0, 1.0)      # soyulurken buyur
+		f_hdEtDilimiDonuk(px, py, kv, f.k, float(f.sz), aci, dik, olcek, 1.0)
+	return true
 
 func _ready() -> void:
 	super._ready()

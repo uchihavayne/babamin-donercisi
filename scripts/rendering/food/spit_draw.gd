@@ -367,7 +367,9 @@ func f_drawSpit(p_sp: Variant = null, p_t: Variant = null) -> Variant:
 		# elde tutulan bicak gorunurken gizler); game_sprites surumuyle ayni
 		game.f_drawSpitCutKnife((v_kx + 4.0), (v_ky + 1.0), (game.equipment_system.f_UV(game.j_G, "knife") if (J.kind(J.ref(game.equipment_system.f_UV, 2)) == "function") else 0.0))
 		if J.truth(game.f_chance(0.5)):
-			game.effects.f_part({"x": (v_kx + 4.0), "y": (v_ky + game.math_utils.f_rnd((-J.n(2.0)), 2.0)), "vx": game.math_utils.f_rnd((-J.n(40.0)), (-J.n(10.0))), "vy": game.math_utils.f_rnd((-J.n(20.0)), 10.0), "life": 0.3, "col": "#ffffff", "g": 60.0, "sz": 1.0})
+			var v_po: Dictionary = {"x": (v_kx + 4.0), "y": (v_ky + game.math_utils.f_rnd((-J.n(2.0)), 2.0)), "vx": game.math_utils.f_rnd((-J.n(40.0)), (-J.n(10.0))), "vy": game.math_utils.f_rnd((-J.n(20.0)), 10.0), "life": 0.3, "col": "#ffffff", "g": 60.0, "sz": 1.0}
+			# 20. tur: eski suzulen bicagin beyaz kivilcimlari kalkti (bicak artik donerin yuzeyinde, kivilcimi kendi uretir); rastgele sayi tuketimi AYNI
+			if not game.has_method("bicak_durumu"): game.effects.f_part(v_po)
 	return null
 
 func _closure_75(_args: Array, _captures: Dictionary = {}) -> Variant:

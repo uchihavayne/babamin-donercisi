@@ -261,11 +261,21 @@ func f_sisHD(sp: Variant, cx: Variant, cone_top: Variant, cone_h: Variant) -> bo
 		_sis_mat.shader = SIS_SHADER
 		_sis_mat.set_shader_parameter("doku", load("res://assets/remake/sis/sis_doku.png"))
 		_sis_mat.set_shader_parameter("yukseklik", load("res://assets/remake/sis/sis_yukseklik.png"))
+	# 20. tur: oyun kesim bantlari verirse (platform_game.kesim_bantlari) kesim yuzu BICAGIN gectigi yerde acilir ve eski "butun
+	# yukseklik ayni anda" kesim (cutDepth) kapatilir; bant yoksa (baslik ekrani, eski kancalar) eski davranis aynen
+	var bantlar: Variant = get("kesim_bantlari")
+	var kesim_pk := clampf(J.n(sp.cutDepth) / 20.0, 0.0, 1.0)
+	if bantlar is Array:
+		kesim_pk = 0.0
+		for i in 2:
+			var b: Dictionary = bantlar[i] if i < bantlar.size() else {}
+			_sis_mat.set_shader_parameter("kb%da" % i, Vector4(float(b.get("ty0", 0.0)), float(b.get("ty1", 0.0)), float(b.get("t", 0.0)), float(b.get("sure", 0.0))))
+			_sis_mat.set_shader_parameter("kb%db" % i, Vector4(float(b.get("derin", 0.0)), float(b.get("iyilesme", 0.3)), float(b.get("yon", 1.0)), 1.0 if not b.is_empty() else 0.0))
 	var params := Color(
 		clampf(J.n(sp.mass), 0.0, 1.0),
 		clampf(J.n(sp.roast) / 1.5, 0.0, 1.0),
 		fposmod(J.n(sp.rot), TAU) / TAU,
-		clampf(J.n(sp.cutDepth) / 20.0, 0.0, 1.0))
+		kesim_pk)
 	_sis_mat.set_shader_parameter("mono", draw_context.mono)
 	# 19. tur: kesisten hemen sonra kon yatayda kisa titrer (platform_game.spit_titresim; yok ya da 0 ise eski konum)
 	var titre: Variant = get("spit_titresim")
@@ -2796,7 +2806,9 @@ static func uc_etrafinda(ux: float, uy: float, dx: float, dy: float, aci: float)
 	var s := sin(aci)
 	return Vector2(ux + dx * c - dy * s, uy + dx * s + dy * c)
 
-func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha: float = 1.0) -> bool:
+# 20. tur: `olcek` (varsayilan 1) bicagi ucu sabit kalacak sekilde buyutur (dokunma / kumanda bicagi 1,35x: parmagin ustunde okunsun). Olcekli
+# piksel baglaminda HD kapali kaldigi icin eskiden bu bicak kaba, piksel bir cubuk olarak cikiyordu; simdi HD sprite'in kendisi buyutulur.
+func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha: float = 1.0, kirp: Rect2 = Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9), olcek: float = 1.0) -> bool:
 	if not hd("arac"): return false
 	var A := atlas("arac")
 	var k := clampi(int(floorf(J.n(kademe) + 0.5)), 0, 3)
@@ -2807,10 +2819,10 @@ func f_hdBicakEgik(ux: Variant, uy: Variant, aci: float, kademe: Variant, alpha:
 	var Y := floorf(J.n(uy) + 0.5)
 	var hk := float(A.hd)
 	# donmemis parcanin merkezi (mantik px); uc noktasina gore donduruluyor
-	var dx := float(p[4]) + float(p[2]) / hk * 0.5
-	var dy := float(p[5]) + float(p[3]) / hk * 0.5
+	var dx := (float(p[4]) + float(p[2]) / hk * 0.5) * olcek
+	var dy := (float(p[5]) + float(p[3]) / hk * 0.5) * olcek
 	var m := uc_etrafinda(X, Y, dx, dy, aci)
-	draw_context.texture_hd_donuk(A.tex, Rect2(p[0], p[1], p[2], p[3]), m.x, m.y, aci, 1.0, 1.0, alpha)
+	draw_context.texture_hd_donuk(A.tex, Rect2(p[0], p[1], p[2], p[3]), m.x, m.y, aci, olcek, olcek, alpha, Color.WHITE, kirp)
 	return true
 
 func f_hdOtoTiras(rx0: Variant, top: Variant, t: Variant) -> bool:
@@ -2864,6 +2876,62 @@ func f_hdEtDilimi(x: Variant, y: Variant, kv: Variant, k: Variant, sc: Variant) 
 		_talas_doku[anahtar] = e
 	draw_context.texture_hd(e[0], Rect2(0, 0, e[3], e[4]), X + e[1] / 2.0, Y + e[2] / 2.0)
 	return true
+
+# 20. tur: DONEN ucan et dilimi. Ilk surum onbellekli eski "talas" dokusunu (zincirleme ince dikdortgenler) donduruyordu: 1-2 piksellik
+# TEL gibi halkalar cikti ("dilim degil, tel"). Simdi kendi dokusu: KALIN, orta yerinde 3-4 px, uclarda incelen, hafif kivrik bir et seridi;
+# ust kenar acik (isik), orta govde, alt kenar koyu, dis cizgi pismis kabuk. Merkezi etrafinda `aci` kadar doner, dikeyde `dikey` kadar
+# ezilir (dilimin ters donmesi), `olcek` ile buyur / kuculur, `alfa` ile solar. Salt gorsel: oyunun rastgele sayisina dokunmaz.
+const SERIT_KENAR := Color8(0x7a, 0x44, 0x14)
+const SERIT_ALT := Color8(0xb9, 0x6e, 0x24)
+const SERIT_GOVDE := Color8(0xcd, 0x8b, 0x41)
+const SERIT_UST := Color8(0xec, 0xb0, 0x5d)
+const SERIT_PARLAK := Color8(0xf8, 0xc2, 0x73)
+var _serit_doku: Dictionary = {}
+
+func f_hdEtDilimiDonuk(x: float, y: float, kv: float, k: Variant, sc: float, aci: float, dikey: float, olcek: float, alfa: float) -> bool:
+	if not hd("ucan_et"): return false
+	var K := J.n(k)
+	var boy := clampi(int(floorf(8.5 * sc + 0.5)), 8, 20)                       # mantik px
+	var vary := int(floorf(J.n(f_hash1(K * 3.1)) * 3.999))                        # 4 degisik biçim
+	var anahtar := Vector3i(boy, roundi(kv * 10.0), vary)
+	var e: Variant = _serit_doku.get(anahtar)
+	if e == null:
+		e = _serit_uret(boy, anahtar.y / 10.0, vary)
+		if _serit_doku.size() > 512: _serit_doku.clear()
+		_serit_doku[anahtar] = e
+	draw_context.texture_hd_donuk(e[0], Rect2(0, 0, e[1], e[2]), floorf(x + 0.5), floorf(y + 0.5), aci, olcek, olcek * dikey, alfa)
+	return true
+
+# [doku, genislik, yukseklik] (HD px); merkezi kendi ortasi. SOYULMUS ET DILIMI: yaprak gibi, ortada kalin (6-7 mantik px), iki ucunda sivrilen, S gibi
+# hafif bukulmus, kenari duzensiz. (Ilk surum esit kalinlikli duz bir "cubuk"tu; kullanici onceki turda "cubuk gibi dilimler" demisti.) Ust kenar
+# parlak (yag / isik), govde altin, alt kenar koyu, etrafinda ince pismis kabuk cizgisi; tepsideki gercek et dilimleriyle ayni palet.
+func _serit_uret(boy: int, egri: float, vary: int) -> Array:
+	var n := boy * 2                                   # sutun sayisi (HD px)
+	var kal := float(11 + (vary % 2) * 2)              # en kalin yer (HD px): 5,5-6,5 mantik px
+	var genlik := 3.0 + egri * 2.5                     # bukulme (HD px)
+	var W := n + 6
+	var H := int(ceilf(genlik + kal)) + 8
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var faz := float(vary) * 1.3 + 0.2
+	for i in n:
+		var u := float(i) / float(n - 1)
+		var yc := float(H) * 0.5 + sin(u * PI * 1.25 + faz) * genlik * 0.5
+		var tas := pow(sin(u * PI), 0.62)                                     # 0 uclarda, 1 ortada
+		var oynak := fposmod(sin(float(i) * 12.9898 + float(vary) * 78.233) * 43758.5453, 1.0) - 0.5
+		var kal_i := maxf(2.0, kal * (0.26 + 0.74 * tas) + oynak * 1.3)       # kenar hafif duzensiz
+		var y0 := int(floorf(yc - kal_i * 0.5))
+		var y1 := int(ceilf(yc + kal_i * 0.5))
+		for yy in range(y0, y1):
+			if yy < 0 or yy >= H: continue
+			var v := (float(yy) + 0.5 - yc) / (kal_i * 0.5)                   # -1 ust .. +1 alt
+			var c: Color
+			if i < 1 or i >= n - 1 or yy == y0 or yy == y1 - 1: c = SERIT_KENAR
+			elif v < -0.55: c = SERIT_PARLAK
+			elif v < -0.05: c = SERIT_UST
+			elif v < 0.5: c = SERIT_GOVDE
+			else: c = SERIT_ALT
+			img.set_pixel(3 + i, yy, c)
+	return [ImageTexture.create_from_image(img), W, H]
 
 var _talas_doku: Dictionary = {}
 # [doku, sol, ust (capaya gore HD px), gen, yuk]; pozitif tabanla yuvarlanir

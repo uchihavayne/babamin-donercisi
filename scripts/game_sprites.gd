@@ -315,5 +315,7 @@ func f_drawSpit(p_sp: Variant = null, p_t: Variant = null) -> Variant:
 		v_kx = ((v_cx - floorf((v_maxR * v_scaleR) + 0.5)) - 3.0)
 		f_drawSpitCutKnife((v_kx + 4.0), (v_ky + 1.0), (equipment_system.f_UV(j_G, "knife") if (J.kind(J.ref(equipment_system.f_UV, 2)) == "function") else 0.0))
 		if J.truth(f_chance(0.5)):
-			effects.f_part({"x": (v_kx + 4.0), "y": (v_ky + math_utils.f_rnd((-J.n(2.0)), 2.0)), "vx": math_utils.f_rnd((-J.n(40.0)), (-J.n(10.0))), "vy": math_utils.f_rnd((-J.n(20.0)), 10.0), "life": 0.3, "col": "#ffffff", "g": 60.0, "sz": 1.0})
+			var v_po: Dictionary = {"x": (v_kx + 4.0), "y": (v_ky + math_utils.f_rnd((-J.n(2.0)), 2.0)), "vx": math_utils.f_rnd((-J.n(40.0)), (-J.n(10.0))), "vy": math_utils.f_rnd((-J.n(20.0)), 10.0), "life": 0.3, "col": "#ffffff", "g": 60.0, "sz": 1.0}
+			# 20. tur: eski suzulen bicagin beyaz kivilcimlari kalkti (platform_game.bicak_durumu varsa); rastgele sayi tuketimi AYNI
+			if not has_method("bicak_durumu"): effects.f_part(v_po)
 	return null

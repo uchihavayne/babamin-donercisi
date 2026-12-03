@@ -29,9 +29,31 @@ uniform sampler2D yukseklik : filter_nearest, repeat_enable;
 // dukkan ekraninin siyah-beyaz arka plani (gpu_canvas mono kipi ile ayni formul)
 uniform bool mono = false;
 
+// 20. tur: BICAGIN GEZDIGI YERDE taze kesim yuzu. Eski kesim (cutDepth) butun yuksekligi ayni anda 0,2 sn kesiyordu; kullanici
+// "butun doneri kesme animasyonu kotu" dedi. Artik oyun kesim basina bir "bant" gonderir: bicak bandin icinde ilerler, GECTIGI satir
+// acilir (sol yuz icerigi gosterir) ve zamanla kapanir. Iki canli bant (hizli kesimlerde ust uste biner).
+//   a = (ty0, ty1, yas, sure)      ty: koni yuksekliginin 0..1 orani; sure: bicagin bandi gecme suresi
+//   b = (derinlik px, iyilesme sn, yon +-1, aktif 0/1)      yon +1: yukaridan asagi
+uniform vec4 kb0a = vec4(0.0);
+uniform vec4 kb0b = vec4(0.0);
+uniform vec4 kb1a = vec4(0.0);
+uniform vec4 kb1b = vec4(0.0);
+
 const float MAXR = 19.0;
 const float H0 = 110.0;
 const float QW = 47.0;
+
+float bant_kes(vec4 a, vec4 b, float ty) {
+	if (b.w < 0.5) return 0.0;
+	float aralik = max(a.y - a.x, 0.001);
+	float s = (ty - a.x) / aralik;
+	if (b.z < 0.0) s = 1.0 - s;
+	if (s < 0.0 || s > 1.0) return 0.0;
+	float gecis = a.z - s * a.w;                         // bicak bu satirdan gececeli ne kadar oldu
+	if (gecis < 0.0) return 0.0;                          // bicak henuz gelmedi
+	float f = clamp(1.0 - gecis / max(b.y, 0.001), 0.0, 1.0);
+	return b.x * f * (0.35 + 0.65 * sin(s * PI));         // uclarda incelir
+}
 
 float cone_profile(float ty) {
 	if (ty < 0.09) {
@@ -97,6 +119,9 @@ void fragment() {
 	float kes = 0.0;
 	if (kesim > 0.0 && Y > 8.0 && Y < cone_h * 0.8)
 		kes = floor(kesim * (1.0 - abs(ty - 0.45)) + 0.5);
+	float bant = max(bant_kes(kb0a, kb0b, ty), bant_kes(kb1a, kb1b, ty));
+	if (bant > 0.0 && ty > 0.03 && ty < 0.94)
+		kes = max(kes, floor(bant + 0.5));
 	float sol = -rL + kes;
 
 	if (X > rR + 0.5 || X < sol - 0.5) discard;
@@ -143,9 +168,15 @@ void fragment() {
 			renk = et_q(pisme * 0.84, min(1.45, ton * 1.3));
 
 		// taze kesim yuzu: ic et, az pismis, lifli
-		if (kes > 0.0 && X < sol + 1.5) {
+		if (kes > 0.0 && X < sol + (bant > 0.5 ? 2.5 : 1.5)) {
 			float t2 = X < sol + 0.75 ? 1.15 : 0.98;
 			renk = et_q(pisme * (0.22 + 0.12 * d.r), t2 * mix(0.92, 1.08, d.r));
+		}
+		// 20. tur: bicakla acilan oyugun (kesim bandi) taze yuzu daha belirgin: kenarda parlak nemli bir cizgi, yuzun devaminda hafif koyu "dudak"
+		// (oyugun ic golgesi), boylece yuzeyden bir dilim alinmis gibi okunur
+		if (bant > 0.5) {
+			if (X >= sol + 2.5 && X < sol + 4.0) renk = mix(renk, renk * vec3(0.80, 0.74, 0.70), 0.55);
+			if (X < sol + 0.55) renk = et_q(pisme * 0.14, 1.30);
 		}
 		// REMAKE canlilik 2: sagdaki isiticidan gelen sicak kenar isigi (hafif titrer)
 		if (nx > 0.72) {

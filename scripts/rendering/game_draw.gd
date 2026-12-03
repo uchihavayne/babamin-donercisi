@@ -21,10 +21,16 @@ func f_drawFlyMeat(p_t: Variant = null) -> Variant:
 	var v_fy0: Variant = null
 	var v_don: Variant = null
 	var v_t: Variant = p_t
+	# 20. tur kancasi: HD'de platform_game dilimleri donen / izli cizer (true = cizildi)
+	if game.has_method("f_ucanEtHD") and game.f_ucanEtHD(p_t): return null
 	v_i = 0.0
 	while J.lt(v_i, J.getv(J.getv(game.j_G, "flyMeat"), "length")):
 		v_f = J.getv(J.getv(game.j_G, "flyMeat"), v_i)
-		v_k = game.math_utils.f_clamp(J.getv(v_f, "t"), 0.0, 1.0)
+		# 20. tur: henuz soyulmamis serit cizilmez (platform_game.serit_ilerleme < 0); oyunun zaman cizelgesi (t) degismez
+		v_k = game.serit_ilerleme(v_f) if game.has_method("serit_ilerleme") else game.math_utils.f_clamp(J.getv(v_f, "t"), 0.0, 1.0)
+		if J.lt(v_k, 0.0):
+			v_i = J.add(v_i, 1.0)
+			continue
 		v_fx0 = (game.math_utils.f_lerp(J.getv(v_f, "x0"), J.getv(v_f, "x1"), v_k) - (sin((v_k * J.getv({"PI": PI}, "PI"))) * J.getv(v_f, "savrul")))
 		v_fy0 = (game.math_utils.f_lerp(J.getv(v_f, "y0"), J.getv(v_f, "y1"), v_k) - (sin((v_k * J.getv({"PI": PI}, "PI"))) * J.getv(v_f, "yay")))
 		J.setv(game.j_ctx, "globalAlpha", J.add(0.1, (v_k * 0.22)))

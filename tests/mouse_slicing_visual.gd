@@ -23,8 +23,12 @@ func blade_pixels(label: String) -> void:
 	var actual: Image=shell.game_viewport.get_texture().get_image()
 	var blade: Variant=g.sprite_library.get_sprite("knife/0/-1")
 	var offset: Array=g.sprite_library.manifest["knife/0/-1"].offset
-	# 19. tur: kesisten hemen sonra bicak doneri iter (bicak_itme, <= 2.5 px): beklenen konuma ayni itme payi eklenir
-	var origin:=Vector2i(floori(float(g.j_IN.x)-5.0+g.bicak_itme()+0.5),roundi(clampf(g.j_IN.y,g.j_LAY.spit.top+8,g.j_LAY.spit.bot-12)))+Vector2i(offset[0],offset[1])
+	# 20. tur: bicagin ucu imlece degil donerin YUZEYINE oturur (bicak_ucu: silüet + taze yuz + kesisten sonraki itme); cizim (x, y)'yi tam piksele yuvarlar.
+	# Baba'nin portresinin (sol alt) ustune binmesin diye bicak orada cercevenin ARKASINDAN cikar (bicak_kirpma): kirpilan pikseller denetlenmez
+	var ucu: Vector2=g.bicak_ucu()
+	check(ucu.is_finite(),label+": the knife has a tip on the doner surface")
+	var origin:=Vector2i(floori(ucu.x+0.5),floori(ucu.y+0.5))+Vector2i(offset[0],offset[1])
+	var kirp: Rect2=g.bicak_kirpma(ucu.y)
 	var wrong:=0
 	# BIRLESIK: oyun gorunumu 2x HD tuvale cizilir (960x540); mantik pikselini
 	# kendi bloğunun ilk pikselinden oku
@@ -33,6 +37,7 @@ func blade_pixels(label: String) -> void:
 		for x in blade.image.get_width():
 			var expected: Color=blade.image.get_pixel(x,y)
 			if expected.a!=1: continue
+			if kirp.size.x>0.0 and origin.x+x<int(kirp.position.x): continue
 			var pixel: Color=actual.get_pixel((origin.x+x)*s,(origin.y+y)*s)
 			if maxf(absf(pixel.r-expected.r),maxf(absf(pixel.g-expected.g),absf(pixel.b-expected.b)))>2.0/255: wrong+=1
 	check(wrong==0,label+": all opaque knife pixels survive final GPU composition (covered: "+str(wrong)+")")
