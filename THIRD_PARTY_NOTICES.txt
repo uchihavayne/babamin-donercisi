@@ -1,0 +1,44 @@
+THIRD-PARTY NOTICES / ÜÇÜNCÜ TARAF BİLDİRİMLERİ
+My Father's Kebab Shop (Babamın Dönercisi)
+==================================================
+
+This game is built with the Godot Engine (https://godotengine.org), version 4.7.2-stable (official),
+which is distributed under the MIT license reproduced below.
+Bu oyun Godot Engine ile yapılmıştır; aşağıdaki MIT lisansı geçerlidir.
+
+--------------------------------------------------
+GODOT ENGINE LICENSE (MIT)
+--------------------------------------------------
+
+Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Full third-party component notices ship with release packages (LICENSES-FULL.txt).
+Tam üçüncü taraf bileşen bildirimleri yayın paketleriyle birlikte verilir (LICENSES-FULL.txt).
+
+--------------------------------------------------
+GAME ASSETS / OYUN VARLIKLARI
+--------------------------------------------------
+
+Artwork, code and text: the game's own. Audio files under assets/audio/: provenance and license
+must be confirmed by the publisher before release (see YAYIN.md section 4).
+Çizimler, kod ve metinler oyunun kendisine aittir. assets/audio/ altındaki ses dosyalarının kaynağı ve
+lisansı yayından önce yayıncı tarafından doğrulanmalıdır (YAYIN.md bölüm 4).

@@ -37,3 +37,7 @@ blender/out/*
 store/
 *.p8
 asc.json
+
+# Kalite kapisi ciktilari (her kosuda yeniden uretilir). Denetci raporlari (qa/raporlar/DENETIM-*.md) ve
+# duzeltme kaydi (qa/raporlar/DUZELTME-KAYDI.md) commitlenir.
+qa/raporlar/son/
