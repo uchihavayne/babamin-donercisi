@@ -418,3 +418,19 @@ Oyun kodundaki değişiklikler yazı, yerleşim, doğrulama ve araç düzeyinded
 **Neden böyle (kararlar, istersen değiştirilebilir):** (1) Serbest mod ana oyunu hafifletmez, EK bir mod: ana oyun "yarışa karşı süre / icra" gerilimini aynen korur. (2) Borç 0 olduğu için hijyen cezasının gideceği yer kasadır (aksi hâlde ceza sıfırlanır ve mod ana oyundan "daha kolay" olurdu). (3) Borç başarımları serbest modda açılmaz (borç 0 "borcu bitirdin" sayılmasın). (4) Ayrı kayıt yuvası, iki modun ilerlemesini karıştırmaz; moda göre ayrı rekor.
 
 **Kanıt (serbest mod):** `tests/serbest_mod.gd` (36 kontrol: mod seçimi, kayıt yuvaları, 60 gün boyunca icra / borç hiç oluşmaz, başarım kapıları, hijyen cezası kasadan / ana oyunda borca, başlıkta gerçek tıkla seçim); usta bot `--serbest` bayrağıyla her karede "borç / icra oluşmadı" denetler: taze 20 gün × 2 tohum, icra gününü (13., 20.) aşan 12 gün (11. günden), tam yükseltme gün 60-63: betik hatası 0, ihlal 0, hiçbir gün kaydında `icra` yok, birikim 0.
+
+## 23. tur: serbest mod KİLİTLİ başlar, hikâye bitince açılır (ekonomi değişmedi)
+
+Kullanıcı: "serbest mod direkt açık olmasın, hikâye modunu yani normal modu bitince açılsın, şimdilik kilitli kalsın." Ana oyunun (NORMAL) hiçbir kuralı, sabiti ya da rastgele sayı tüketimi değişmedi; kilit yalnız serbest modun **seçilebilirliğini** belirler.
+
+| Konu | Karar |
+| --- | --- |
+| Başlangıç | **KİLİTLİ**: başlıkta SERBEST düğmesi yerinde (yerleşim aynı) ama soluk + asma kilit; dokununca "bad" sesi + ipucu ("Serbest mod: hikâyeyi bitirince açılır"). Kayıt yokken ipucu satırı kalıcı görünür, kayıt varken (yer yok) dokununca baloncuk çıkar. Kilitliyken `f_modSec(true)` reddedilir; açılışta kayıtlı `doner_mod = serbest` yok sayılır (kayda dokunulmaz) |
+| Açılma koşulu | **Hikâye bitti = ana oyunda borç tamamen ödendi (`debt = 0`, serbest oyun değil).** Gün sonu son taksit, elle son ödeme (BORÇ ÖDE) ve geliştirici "SIFIR" aynı kayıt kapısından (`save_system.f_saveAll`) geçer; borç bitti kartında (kutlama, DEVAM ET'ten önce, atlanamaz) "SERBEST MOD AÇILDI" duyurulur |
+| Kalıcılık | Ayrı anahtar `doner_serbest_acik`: bir kez açılınca **YENİ OYUN / kayıt silme geri kapatmaz**. Açılışta eski sürümde hikâyeyi bitirmiş ana kayıt (borç 0) da kilidi açar (duyurusuz). Ana yuvada duran "serbest" işaretli kayıt, serbest yuvanın borç 0'ı, bozuk / metin borç değeri **açmaz** |
+| Serbest mod içi | değişmedi (borç 0, icra yok, ayrı yuva, hijyen cezası kasadan, 3 borç başarımı kapalı) |
+| Test / geliştirici | `tests/usta_bot.gd --serbest` ve `tools/ekran_senaryo.gd --serbest 1` önce kilidi açar; geliştirici konsolunda "SERBEST: KİLİTLİ / AÇIK" düğmesi (hikâyeyi oynamadan denemek için; serbest oyun sürerken kapatmayı reddeder) |
+
+**Neden böyle (kararlar, istersen değiştirilebilir):** (1) Hikâye = borcun bitmesi: oyunun kendi bitiş koşulu (kutlama + kapanış hikâyesi) bu; kapanış hikâyesini atlamak ya da yarıda bırakmak kilidi etkilemesin diye koşul "kapanış hikâyesi görüldü" değil "borç 0". (2) Kilit kalıcı: ilerlemeyi silip yeniden başlayan oyuncu ödülünü kaybetmesin. (3) Kilitli düğme gizlenmedi, görünür: oyuncuya "bitirince rahat bir mod açılıyor" hedefi verir ve ana oyunun yarış / icra gerilimini korur.
+
+**Kanıt:** `tests/serbest_mod.gd` kilit bölümleri (varsayılan kilitli, başlık ekranı, açılma koşulları, açılışta kayıt taraması, gerçek akışlar, duyuru), `tests/dev_konsol.gd` kilit düğmesi; usta bot normal mod 10 koşu = 22. turla birebir aynı gün kayıtları (bkz. BIRLESIK.md "Yirmi üçüncü tur").
