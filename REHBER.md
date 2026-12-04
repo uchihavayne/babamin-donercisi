@@ -117,6 +117,7 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `geri_tusu` | Android geri tuşu: açık pencere / panel önce kapanır, oyunda geri = mola, molada geri = devam, yalnız başlıkta çıkış; `_notification` gerçekten `geri_istegi`'ne bağlı (24 kontrol) |
 | `kayit_tur`, `kayit_tasi` | Kayıt doğrulama (bozuk alan türü atılır, aralık dışı sınırlanır, `best:0` korunur) ve eski kayıt taşıma (Godot / godot klasör yazımı) |
 | `ceza_yazisi`, `yuzer_yazi` | Teslim ceza yazıları (tek yazı, doğru metin, para kuralı AYNI) ve yüzer yazıların üst üste binmemesi |
+| `denetim_duzeltme` | Bağımsız denetim düzeltmeleri: YENİ OYUN onayı (VAZGEÇ / SİL), DEPO başlığı 5 dilde, öğretici stoku tam doldurtur, Türkçede "upgrade" yok, şubeler alt satırı (33 kontrol) |
 | `itibar` | Dükkân itibarı: kural sabitleri, gün notu → hedef, gün sonu yazısı sağ üstte (tabela ve kart başlığına binmez) |
 | `gercek_kare` | Motorun GERÇEK `_process` + gerçek girdi hattı: BASLA tıklaması, ~15 sn rastgele girdi, Esc, pencere boyutu (`--fixed-fps 60`; ~30 sn) |
 | `soak` | Uzun oyun: 6 kişilik × 250 gün (gerçek gün sonu, alım, şube, şehir, icra, hikâye, kayıt gidiş-dönüş), her gün değişmezlik + bellek denetimi (~30 sn) |

@@ -11,25 +11,27 @@ mkdir -p "$LOG"
 echo "kayit klasoru: $LOG"
 kalan=""
 
-# kos AD [godot argumanlari...]: bir testi kosar, tek satir sonuc yazar, basarisizsa 'kalan'a ekler
+# degerlendir AD KOD: bir testin sonucunu yazar, basarisizsa 'kalan'a ekler. Cikis kodu 0 olsa bile (a) "SCRIPT ERROR" ya da (b) motor basligindan
+# baska HICBIR cikti yoksa (test hic calismamis / --quit-after ile erken bitmis olabilir) basarisiz sayilir: eski surum bunlari gecmis sayiyordu.
+degerlendir() {
+	ad="$1"; kod="$2"
+	if [ "$kod" -ne 0 ]; then kalan="$kalan $ad"; echo "KALDI  $ad (cikis $kod)"
+	elif grep -q "SCRIPT ERROR" "$LOG/$ad.log"; then kalan="$kalan $ad(hata)"; echo "HATA   $ad (SCRIPT ERROR)"
+	elif [ -z "$(grep -v -e '^Godot Engine' -e '^[[:space:]]*$' -e '^WARNING' -e '^[[:space:]]*at:' "$LOG/$ad.log")" ]; then kalan="$kalan $ad(cikti-yok)"; echo "CIKTI YOK  $ad (test hic calismamis olabilir)"
+	else echo "ok     $ad"; fi
+}
+# kos AD [godot argumanlari...]: bir testi kosar ve degerlendirir
 kos() {
 	ad="$1"; shift
 	timeout 300 "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
-	kod=$?
-	if [ $kod -ne 0 ]; then kalan="$kalan $ad"; echo "KALDI  $ad (cikis $kod)"
-	elif grep -q "SCRIPT ERROR" "$LOG/$ad.log"; then kalan="$kalan $ad(hata)"; echo "HATA   $ad (SCRIPT ERROR)"
-	else echo "ok     $ad"; fi
+	degerlendir "$ad" $?
 }
 # gorsel testler: ekran yoksa (Linux / CI) sanal ekranda
 kos_gpu() {
 	ad="$1"; shift
 	if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(uname -s)" = "Linux" ] && command -v xvfb-run > /dev/null 2>&1; then
-		ad_g="$ad"
-		timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" "$@" > "$LOG/$ad_g.log" 2>&1
-		kod=$?
-		if [ $kod -ne 0 ]; then kalan="$kalan $ad_g"; echo "KALDI  $ad_g (cikis $kod)"
-		elif grep -q "SCRIPT ERROR" "$LOG/$ad_g.log"; then kalan="$kalan $ad_g(hata)"; echo "HATA   $ad_g (SCRIPT ERROR)"
-		else echo "ok     $ad_g"; fi
+		timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
+		degerlendir "$ad" $?
 	else kos "$ad" "$@"; fi
 }
 
@@ -40,7 +42,7 @@ if sh tests/kontrol.sh > "$LOG/kontrol.log" 2>&1; then echo "ok     kontrol"; el
 for t in order_flow cutting module_services stations counter_input ingredient_input bread_preparation \
          economy mouse_slicing platform_input runtime_state module_snapshot regression mouse_knife \
          bahis_input akilli_hedef kapanis dil_cift toplu_siparis eksik_teslim dev_panel tek_tik fare_akisi sure_sonu cila ceviri_tarama cop_kutusu gun_ici_kayit bahis_hedef fritoz_katman ice_aktarma tarif ucan_patates fritoze_koy haptik web_ortam tezgah_yerlesim kesme_efekt modal_fx ret_fx icra sube_ekonomi sehir_kural hikaye dokunma_yakala ilk_dil kayit_yedek soak bildirim_kart seri acele tanisma elestirmen itibar elde_malzeme depo_tikla doner_alan sarimsak_kilit doner_kesme_fx dev_konsol ses_kanallari \
-         geri_tusu ceza_yazisi kayit_tur kayit_tasi yuzer_yazi smoke platform_smoke sprite_equivalence; do
+         geri_tusu ceza_yazisi kayit_tur kayit_tasi yuzer_yazi denetim_duzeltme smoke platform_smoke sprite_equivalence; do
 	kos "$t" --headless --path . --script tests/$t.gd --quit-after 3000 -- --test
 done
 # gercek kare dongusu: motorun kendi _process'i + gercek girdi hatti (--fixed-fps: her kare tam 1/60 sn oyun zamani; ~30 sn)

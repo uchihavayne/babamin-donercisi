@@ -67,6 +67,15 @@ cp THIRD_PARTY_NOTICES.txt "$CIKTI/THIRD_PARTY_NOTICES.txt"
 
 ADLAR=""
 SONUC=0
+# Android SDK: ortam degiskeni YA DA Godot editor ayari (export/android/android_sdk_path). Godot SDK yolunu editor ayarindan okur; yalniz
+# ortam degiskenine bakmak SDK kurulu olsa bile paketi atliyordu (bagimsiz denetim C-18).
+android_sdk_var() {
+	[ -n "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] && return 0
+	for d in "$HOME/.config/godot" "$HOME/Library/Application Support/Godot" "${APPDATA:-/yok}/Godot"; do
+		grep -qs 'export/android/android_sdk_path *= *"[^"]\+"' "$d"/editor_settings-4*.tres 2> /dev/null && return 0
+	done
+	return 1
+}
 zip_bildirim_ekle() {   # $1 = zip dosyasi: lisans bildirimlerini zip'in köküne ekler (Godot MIT + üçüncü taraf; dağıtılan pakette bulunmalı)
 	"$PY" - "$1" "$CIKTI" <<'PYEOF'
 import os, sys, zipfile
@@ -134,10 +143,10 @@ for p in $(echo "$PLATFORMLAR" | tr ',' ' '); do
 		windows) paketle_masaustu windows "Windows" windows MyFathersDoner.exe zip ;;
 		macos) paketle_masaustu macos "macOS" macos MyFathersDoner.zip zipekle ;;
 		android)
-			if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "   ATLANDI: android (ANDROID_HOME / ANDROID_SDK_ROOT yok; PAKETLEME.md bolum 5)"; SONUC=1
+			if ! android_sdk_var; then echo "   ATLANDI: android (Android SDK bulunamadi: ANDROID_HOME / ANDROID_SDK_ROOT ya da Godot editor ayari export/android/android_sdk_path; PAKETLEME.md bolum 5)"; SONUC=1
 			else paketle_masaustu android "Android" android MyFathersDoner.apk dosya; fi ;;
 		aab)
-			if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "   ATLANDI: aab (ANDROID_HOME / ANDROID_SDK_ROOT yok; PAKETLEME.md bolum 5)"; SONUC=1
+			if ! android_sdk_var; then echo "   ATLANDI: aab (Android SDK bulunamadi: ANDROID_HOME / ANDROID_SDK_ROOT ya da Godot editor ayari export/android/android_sdk_path; PAKETLEME.md bolum 5)"; SONUC=1
 			elif [ ! -f android/build/build.gradle ]; then echo "   ATLANDI: aab (android/build yok: Project > Install Android Build Template ya da PAKETLEME.md bolum 5)"; SONUC=1
 			else paketle_masaustu aab "Android AAB" android MyFathersDoner.aab dosya; fi ;;
 		ios)
