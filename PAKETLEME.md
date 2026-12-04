@@ -9,12 +9,14 @@ Mağaza formları, hesaplar ve metinler için [YAYIN.md](YAYIN.md); ayarlar içi
 | Hedef | Durum | Nasıl doğrulandı |
 | --- | --- | --- |
 | Web (itch.io / kendi sitende) | **Üretildi + tarayıcıda denendi** | Gerçek Chromium'da kara kutu denetimi: açılış, 6 dil, dokunma, 11 pencere boyutu, kayıt bozma, bellek eğimi (`qa/web/kara_kutu.js`) |
-| Linux x86_64 | **Üretildi + çalıştırıldı** | Paketten çıkarıldı, ekransız sunucuda açıldı, 300 kare ölçümü (`-- --olcum 300`), çıkış 0 |
-| Windows x86_64 | **Üretildi, Windows'ta çalıştırılmadı** | PE32+ yürütülebilir dosya; PCK Linux motorunda yüklendi, oyun mantığı 120 kare çalıştı |
-| macOS (universal: Intel + Apple Silicon) | **Üretildi, Mac'te çalıştırılmadı**, imzasız | `.app` yapısı, Info.plist (paket kimliği, sürüm, oyun kategorisi), universal ikili doğrulandı |
+| Linux x86_64 | **Üretildi + çalıştırıldı** | Paketten çıkarıldı, sanal ekranda (yazılımsal GL) açıldı, 300 kare ölçümü (`-- --olcum 300`, ≈ 8,6 ms / kare), çıkış 0 |
+| Windows x86_64 | **Üretildi, Windows'ta çalıştırılmadı** | PE32+ x86_64 yürütülebilir dosya; exe içinde ürün adı, dosya açıklaması ve sürüm (1.0.0.0) okundu; PCK Linux motorunda yüklendi, oyun mantığı 120 kare hatasız çalıştı |
+| macOS (universal: Intel + Apple Silicon) | **Üretildi, Mac'te çalıştırılmadı**, imzasız | `.app` yapısı, Info.plist (paket kimliği, sürüm, oyun kategorisi, en düşük macOS: Intel 11 / Apple Silicon 13), universal ikili (x86_64 + arm64); PCK 120 kare hatasız |
 | Android APK / AAB | **Ön ayarlar hazır, üretilemedi** | Bu ortamda Android SDK yok (indirme sunucusuna ağ erişimi yok); yapılandırma statik denetimden geçti (INTERNET izni kapalı, arm64 açık, AAB ön ayarı var) |
 | iOS | **Ön ayar hazır, üretilemedi** | Yalnız macOS + Xcode'da üretilir |
 | Steam | **PC paketleri hazır**; Steamworks tarafı (App ID, başarımlar, depo yükleme) sende | — |
+
+Bu tablo, kalite kapısından geçen **son paketler** (`exports/paketler/1.0.0/`, commit `1d6a845`, SHA-256 ve PCK içerik denetimi tamam) üzerinde yeniden doğrulandı; paketler sürümlenmez, `tools/paketle.sh` ile yeniden üretilir.
 
 Paketlerin hepsi **imzasızdır** (release derlemesi, ama mağaza imzası yok); gerçek cihazda deneme olmadan "yayına hazır" denmez ([YAYIN.md](YAYIN.md) bölüm 2).
 
