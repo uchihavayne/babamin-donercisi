@@ -10,8 +10,11 @@ var disk_saglam := true   # diskteki ana kayit bizim yazdigimiz / okuyabildigimi
 
 static func _oku(yol: String) -> Variant:
 	if not FileAccess.file_exists(yol): return null
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(yol))
-	return parsed if parsed is Dictionary else null
+	# 21. tur (kara kutu K-KAYIT): JSON.parse_string bozuk dosyada motor konsoluna "ERROR: Parse JSON failed" yazar (oyun toparlanir ama gunluk
+	# dosyasi ve konsol hata dolar). JSON.new().parse() ayni sonucu sessizce verir.
+	var ayrac := JSON.new()
+	if ayrac.parse(FileAccess.get_file_as_string(yol)) != OK: return null
+	return ayrac.data if ayrac.data is Dictionary else null
 
 func _init() -> void:
 	eski_kaydi_tasi()

@@ -227,7 +227,8 @@ func f_drawTut(p_t: Variant = null) -> Variant:
 		v_hedefOrta = J.add(J.getv(v_kutu, "y"), (float(J.getv(v_kutu, "h")) / float(2.0)))
 		v_cy = (((game.j_H - J.getv(game.j_VIEW, "bot")) - 46.0) if J.lt(v_hedefOrta, (game.j_H * 0.52)) else J.add(J.getv(game.j_VIEW, "top"), 28.0))
 		if J.truth(J.getv(v_kutu, "panel")):
-			v_cy = ((game.j_H - J.getv(game.j_VIEW, "bot")) - 46.0)
+			# 21. tur (bagimsiz denetim A-07): DEPO paneli sag altta; serit altta olunca panelin Yogurt satirini orter. Serit ustte durur.
+			v_cy = J.add(J.getv(game.j_VIEW, "top"), 28.0)
 	J.setv(game.j_ctx, "globalAlpha", 0.4)
 	game.f_rrect(J.add(((float(game.j_W) / float(2.0)) - (float(v_w2) / float(2.0))), 1.0), J.add(v_cy, 2.0), v_w2, 17.0, 4.0, "#000")
 	J.setv(game.j_ctx, "globalAlpha", 1.0)

@@ -5,7 +5,9 @@ extends "res://scripts/core/game_module.gd"
 func f_volYukle() -> Variant:
 	var v_v: Variant = null
 	var v_e: Variant = null
-	v_v = JSON.parse_string(J.s((J.method(game.j_localStorage, "getItem", [game.j_VOLKEY]) if J.truth(J.method(game.j_localStorage, "getItem", [game.j_VOLKEY])) else "null")))
+	var ayrac := JSON.new()   # 21. tur: bozuk ses ayari motor konsoluna hata yazmasin (JSON.parse_string yazar)
+	var ham: String = J.s((J.method(game.j_localStorage, "getItem", [game.j_VOLKEY]) if J.truth(J.method(game.j_localStorage, "getItem", [game.j_VOLKEY])) else "null"))
+	v_v = ayrac.data if ayrac.parse(ham) == OK else null
 	if J.truth(v_v):
 		if J.eq(J.kind(J.getv(v_v, "mus")), "number"):
 			J.setv(game.j_VOL, "mus", game.math_utils.f_clamp(floor(J.getv(v_v, "mus") + 0.5), 0.0, 100.0))
