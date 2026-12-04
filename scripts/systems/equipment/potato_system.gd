@@ -66,8 +66,9 @@ func f_fritozInis() -> void:
 #     havada asili kalip sallanir (her vurus kucuk bir tekme), bicak patatesin yuksekligini izler, altinda golgesi kalir; vuruslar
 #     bitince iner ve ezilir. Dokunma alani / ilerleme / sure DEGISMEZ (tahta dikdortgeni ayni, ilerleme zamanla artar)
 const KD_YER := 520.0               # havadaki patatesin yercekimi (px/sn^2)
-const KD_KALDIR := 96.0             # bicak vurusunun patatesi yukari firlatma hizi (px/sn); yukseldikce tekme zayiflar: ~6-9 px'de asili kalir
-const KD_TAVAN := 14.0              # patatesin tahtadan en yuksek konumu (px)
+const KD_KALDIR := 134.0            # bicak vurusunun patatesi yukari firlatma hizi (px/sn); yukseldikce tekme zayiflar: ~11-15 px'de asili kalir
+const KD_TAVAN := 20.0              # patatesin tahtadan en yuksek konumu (px) (22. tur, kullanici: "patates havaya biraz daha kalksin": 96 / 14 idi)
+const KD_SLASH_OMUR := 0.30         # bir vurusun "slash" izinin omru (sn): ark suzulur, parlar, solar (22. tur; eski ince cizgi 0,15 sn'de bitiyordu)
 const KD_SALLA := 2.4               # vurusta patatesin egim darbesi (rad/sn)
 const KD_DILIM := 7                 # bir patatesten tahtada gorunen dilim sayisi (counter_design_hd: floor(prog * 7))
 const KD_ZIPLA := 0.24              # tek dilimin zipla suresi (sn)
@@ -90,6 +91,7 @@ var kd_pv: float = 0.0              # dikey hizi (px/sn, yukari +)
 var kd_pa: float = 0.0              # egim acisi (rad)
 var kd_pw: float = 0.0              # egim hizi (rad/sn)
 var kd_inis: float = 0.0            # inis ezilmesi (1 -> 0)
+var kd_slash: Array = []            # canli slash izleri: {t: yas (sn), yon: +1 / -1 (ark yonu), no: vurus numarasi}; salt gorsel, G'ye girmez
 
 func f_kesimEfektTemizle() -> void:
 	kd_ucan = []
@@ -104,6 +106,7 @@ func f_kesimEfektTemizle() -> void:
 	kd_pa = 0.0
 	kd_pw = 0.0
 	kd_inis = 0.0
+	kd_slash = []
 
 # kesik yuzun x'i: patates sagdan kisalir (counter_design_hd.f_drawCutBoard: ax - 11 + 2 * pw)
 func f_kesikYuzX(prog: float) -> float:
@@ -121,10 +124,25 @@ func f_kesimVurus() -> void:
 	if kd_kapali: return
 	kd_vurus = 0.0
 	kd_vurusNo += 1
+	# slash izi (22. tur): her vurus yarim ay seklinde suzulen bir parilti birakir; yon vurusla degisir. Sabit desen: rastgele sayi cekilmez.
+	kd_slash.append({"t": 0.0, "yon": 1.0 if kd_vurusNo % 2 == 0 else -1.0, "no": kd_vurusNo})
+	while kd_slash.size() > 6: kd_slash.pop_front()
 	if bool(game.j_G.cut.potato):
 		# tekme: yukseldikce zayifla (tavana vurmasin, ~9 px'de asili kalsin); egim darbesi vurus yonune gore degisir
 		kd_pv = maxf(kd_pv, KD_KALDIR * clampf(1.0 - kd_py / KD_TAVAN, 0.25, 1.0))
 		kd_pw = KD_SALLA * (1.0 if kd_vurusNo % 2 == 0 else -1.0)
+
+# vurusta kesik yuzden disari savrulan kivilcimlar (22. tur; sabit aci deseni, yon vurusla degisir; rastgele sayi cekilmez). Parcacik ekler, bu yuzden
+# f_kesimVurus'tan AYRI: yalniz oyunun gercek vurus yolu (f_slashAt) cagirir, birim testler durum fonksiyonlarini parcacik birakmadan surer.
+func f_kesimKivilcim() -> void:
+	if kd_kapali or not _kdGorunur(): return
+	var kx: float = f_kesikX()
+	var ky: float = float(game.j_ST.cut.y) + KESME_PATATES.y - 2.0 - kd_py
+	var yon: float = 1.0 if kd_vurusNo % 2 == 0 else -1.0
+	for q in 5:
+		var a: float = -PI / 2.0 + yon * (float(q) - 2.0) * 0.55
+		game.effects.f_part({"x": kx + 1.0, "y": ky, "vx": cos(a) * (34.0 + float(q % 2) * 12.0), "vy": sin(a) * (46.0 + float(q % 3) * 9.0),
+			"life": 0.30, "col": "#fff6c8" if q % 2 == 0 else "#ffe38a", "g": 300.0, "sz": 1.0, "type": "star" if q == 2 else "px"})
 
 # ezilme (0..1): vurus anindan hemen sonra hizla artar, sonra yumusakca soner
 func f_kesimEzilme() -> float:
@@ -186,6 +204,11 @@ func f_kesimEfektGuncelle(dt: float) -> void:
 	kd_kap = maxf(0.0, kd_kap - dt / 0.20)
 	kd_sayac = maxf(0.0, kd_sayac - dt / 0.30)
 	kd_inis = maxf(0.0, kd_inis - dt / 0.18)
+	var sl := kd_slash.size() - 1
+	while sl >= 0:
+		kd_slash[sl].t = float(kd_slash[sl].t) + dt
+		if float(kd_slash[sl].t) >= KD_SLASH_OMUR: kd_slash.remove_at(sl)
+		sl -= 1
 	if bool(C.potato):
 		# havadaki patates: yercekimi, tavan, inis ezilmesi, yay gibi sonumlenen egim
 		if kd_py > 0.0 or kd_pv > 0.0:
@@ -296,6 +319,7 @@ func f_slashAt() -> Variant:
 	while J.gt(J.getv(J.getv(v_c, "slash"), "length"), 8.0):
 		J.method(J.getv(v_c, "slash"), "shift", [])
 	game.potato_system.f_kesimVurus()
+	game.potato_system.f_kesimKivilcim()
 	game.effects.f_shake(0.1)
 	J.method(game.j_SFX, "potato", [])
 	v_i = 0.0

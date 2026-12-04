@@ -177,18 +177,26 @@ func serisini_dene(etiket: String, ham: float, hd: bool) -> void:
 	check(P.kd_py == 0.0 and P.kd_pa == 0.0 and P.kd_inis == 0.0, "%s: vuruslar bitince patates indi ve tamamen durdu" % etiket)
 	check(indi_fark == 0, "%s: inip durunca kare dinlenme karesine BIREBIR doner (artik %d piksel)" % [etiket, indi_fark])
 	if hd:
-		# bicak havadaki patatesin yuksekligini izler: ayni vurus fazinda, patates havadayken bicagin ust kismi (patatesin ustu) dolu, yereyken bos
+		# 22. tur (bicak resmi kalkti, yerine yarim ay slash): slash izi havadaki patatesin yuksekliginde, kesik yuzde cizilir.
+		# Ayni durum slash izi olmadan cizilince bolge belirgin farkli olmali (ark + yildiz)
 		hazirla(true, 0.3, ham)
-		g.j_G.cut.cutting = true; g.j_G.cut.hold = 1.0
 		P.f_kesimVurus()
 		guncelle(0.1)
-		var bicakli: Image = await ciz()
-		P.kd_py = 0.0; P.kd_pv = 0.0; P.kd_pa = 0.0; P.kd_pw = 0.0
-		var bicaksiz: Image = await ciz()
-		var bicak_bolge := Rect2i(int(P.f_kesikYuzX(0.3) * 2.0), int((float(tc.y) - 5.0) * 2.0), 16, 16)
-		var bicak_fark := fark(bicakli, bicaksiz, bicak_bolge)
-		olc["%s_bicak_izler_fark" % etiket] = bicak_fark
-		check(bicak_fark >= 60, "%s: bicak havadaki patatesin yuksekligini izler (%d piksel farkli)" % [etiket, bicak_fark])
+		var slashli: Image = await ciz()
+		var kd_yuk: float = P.kd_py
+		P.kd_slash = []
+		var slashsiz: Image = await ciz()
+		var slash_bolge := Rect2i(int((P.f_kesikYuzX(0.3) - 12.0) * 2.0), int((float(tc.y) + 19.0 - 2.0 - kd_yuk - 14.0) * 2.0), 60, 56)
+		var slash_fark := fark(slashli, slashsiz, slash_bolge)
+		olc["%s_slash_fark" % etiket] = slash_fark
+		check(slash_fark >= 80, "%s: slash izi havadaki patatesin yuksekliginde cizilir (%d piksel farkli)" % [etiket, slash_fark])
+		# slash omru bitince iz tamamen kaybolur (kare, izsiz karenin ayni)
+		hazirla(true, 0.3, ham)
+		P.f_kesimVurus()
+		guncelle(P.KD_SLASH_OMUR + 0.02)
+		P.kd_py = 0.0; P.kd_pv = 0.0; P.kd_pa = 0.0; P.kd_pw = 0.0; P.kd_inis = 0.0
+		var omur_sonu: Image = await ciz()
+		check(fark(rest_patates, omur_sonu, PENCERE) == 0, "%s: slash omru bitince iz kalmaz, kare dinlenmeye birebir doner (%d piksel)" % [etiket, fark(rest_patates, omur_sonu, PENCERE)])
 	# 3) ziplayan dilim: 2 dilimden 3 dilime
 	hazirla(true, 0.3, ham)
 	P.f_kesimEfektGuncelle(0.0)                                   # ilk gorus: kd_n = 2
@@ -248,15 +256,22 @@ func serisini_dene(etiket: String, ham: float, hd: bool) -> void:
 	var bit_fark := fark(rest_bitti, bitti, PENCERE)
 	if bit_fark > 0: dokum("%s_bitti" % etiket, rest_bitti, bitti)
 	check(bit_fark == 0, "%s: hepsi inince kare 'patates bitmis, raw dolu' dinlenme karesine BIREBIR doner (artik %d piksel)" % [etiket, bit_fark])
-	# 6) kanca adi
+	# 6) kanca adi: kapaliyken eski hal (satir / bicak resmi geri gelir) ve aktif efekt durumu bile gorunmez
 	g._hd_kapali.append("kesme_efekt")
 	hazirla(true, 0.3, ham)
+	var rest_kancasiz: Image = await ciz()
 	P.f_kesimVurus()
 	P.f_kesimEfektGuncelle(0.03)
 	var kancali: Image = await ciz()
-	var kanca_fark := fark(rest_patates, kancali, PENCERE)
+	var kanca_fark := fark(rest_kancasiz, kancali, PENCERE)
 	check(kanca_fark == 0, "%s: kesme_efekt kancasi kapaliyken aktif efekt durumu bile gorunmez (%d piksel)" % [etiket, kanca_fark])
 	g._hd_kapali.erase("kesme_efekt")
+	if hd:
+		# 22. tur (kullanici: "kestigimiz bicak guzel degil ... bicaga bile gerek yok"): kanca ACIKKEN satir resmi cizilmez; kapaliyken eski hal geri gelir
+		var satir_bolge := Rect2i(int((float(tc.x) + P.KESME_SATIR_X - 0.5) * 2.0), int((float(tc.y) + float(tc.h) / 2.0 - 7.0) * 2.0), 16, 43)
+		var satir_fark := fark(rest_patates, rest_kancasiz, satir_bolge)
+		olc["%s_satir_fark" % etiket] = satir_fark
+		check(satir_fark >= 120, "%s: kesme_efekt acikken satir (bicak) resmi YOK, kapaliyken eski hal geri gelir (%d piksel farkli)" % [etiket, satir_fark])
 	# 7) determinizm
 	hazirla(true, 0.45, ham)
 	P.f_kesimEfektGuncelle(0.0)

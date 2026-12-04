@@ -252,7 +252,9 @@ func f_drawCutBoard(x: Variant = null, y: Variant = null, w: Variant = null, h: 
 			if kd and potato_system.f_dilimHavada(i): continue
 			hd_ciz(TZ, "patates_dilim", kesik + 3.0 + i * 2.6, ay - 5.0 + (i % 2) * 0.5)
 		var kaldir: float = potato_system.kd_py if kd else 0.0
-		if kaldir > 0.2 and state.get("slash") != null:
+		if kd:
+			pass        # 22. tur: eski ince cizgi izleri yerine yarim ay "slash" (sonda _kesme_slash)
+		elif kaldir > 0.2 and state.get("slash") != null:
 			# bicak izleri havadaki patatesin yuksekliginde cizilir (G'deki izler tahta seviyesinde dogar; kopya, G'ye dokunulmaz)
 			var izler: Array = []
 			for s0 in state.slash:
@@ -275,9 +277,59 @@ func f_drawCutBoard(x: Variant = null, y: Variant = null, w: Variant = null, h: 
 				_dogrma_kirinti(kesik + 1.0, y + 17.0 - kaldir, (p - 0.22) / 0.28, float(potato_system.kd_vurusNo) if kd else floorf(T * 5.0))
 	elif state.potato:
 		hd_ciz(A, "patates_butun", x + w / 2, y + h / 2)
-	hd_ciz(A, "satir", satir_x, f_hdYarimPx(satir_y))
+	# 22. tur (kullanici: "kestigimiz bicak guzel degil, acisi da iyi degil; bicaga bile gerek yok, basili tutup kesebiliriz"): satir resmi KALKTI;
+	# kesme basili tutmayla zaten calisiyordu, geri bildirimi artik yarim ay slash + yildiz + kivilcim + zipla veriyor. Kanca kapaliysa (HD_KAPALI=kesme_efekt) eski hal.
+	if not hd("kesme_efekt"): hd_ciz(A, "satir", satir_x, f_hdYarimPx(satir_y))
 	if kd and not TZ.is_empty(): _kesme_ucanlar(TZ)
+	if kd and state.potato: _kesme_slash(ax - 11.0 + 2.0 * clampi(int(maxf(2.0, floorf(11.0 * (1.0 - clampf(float(state.prog), 0.0, 1.0)) + .5))), 2, 11), ay, potato_system.kd_py)
 	return null
+
+# 22. tur: SLASH izi (kullanici: "patates keserken guzel slash kesme efektleri olsun"). Her vurus kesik yuzde yarim ay seklinde bir pariltiyi suzer:
+# bas hizla ilerler, kuyruk geriden gelir (suzulen ark); uc kat: genis yumusak parilti, altin orta, beyaz cekirdek; vurus noktasinda dort kollu
+# yildiz patlar. Salt gorsel: potato_system.kd_slash (oyun durumuna girmez) + sabit desen, rastgele sayi cekilmez.
+func _kesme_slash(kesik: float, ay: float, kaldir: float) -> void:
+	var ctx = draw_context
+	var cx: float = kesik + 3.0
+	var cy: float = ay - 2.0 - kaldir
+	for c in potato_system.kd_slash:
+		var p: float = clampf(float(c.t) / potato_system.KD_SLASH_OMUR, 0.0, 1.0)
+		var yon: float = float(c.yon)
+		var P0 := Vector2(cx - 9.0, cy - 10.0)
+		var P2 := Vector2(cx + 9.0, cy + 10.0)
+		var d := P2 - P0
+		var Pc := (P0 + P2) * 0.5 + Vector2(-d.y, d.x).normalized() * -5.0
+		var bas: float = 1.0 - pow(1.0 - clampf(p / 0.42, 0.0, 1.0), 2.2)
+		var kuyruk: float = pow(clampf((p - 0.10) / 0.62, 0.0, 1.0), 1.3) * bas
+		var sol: float = pow(1.0 - p, 1.25)
+		if bas - kuyruk > 0.01:
+			var adim: int = maxi(8, int(28.0 * 2.0 * (bas - kuyruk)))
+			var katlar := [[2.0, 1.0, Color("#fff2b8"), 0.20], [0.9, 0.72, Color("#ffd96a"), 0.55], [0.0, 0.40, Color("#ffffff"), 0.95]]
+			for kat in katlar:
+				ctx.globalAlpha = float(kat[3]) * sol
+				for i in adim + 1:
+					var u: float = float(i) / float(adim)
+					var t: float = lerpf(kuyruk, bas, u)
+					var q: float = 1.0 - t
+					var pt: Vector2 = P0 * (q * q) + Pc * (2.0 * q * t) + P2 * (t * t)
+					var px: float = pt.x if yon > 0.0 else 2.0 * cx - pt.x
+					var w: float = (pow(sin(PI * u), 0.75) * 2.7 * (1.0 - 0.45 * p)) * float(kat[1]) + float(kat[0]) * pow(sin(PI * u), 0.5)
+					var th: float = maxf(1.0, roundf(w * 2.0))
+					ctx.rect_hd(roundf(px * 2.0 - th * 0.5), roundf(pt.y * 2.0 - th * 0.5), th, th, kat[2])
+		# vurus noktasinda yildiz (ilk %35)
+		if p < 0.35:
+			var k: float = p / 0.35
+			var L: float = 7.0 * (1.0 - k)
+			ctx.globalAlpha = 1.0 - k
+			var X: float = roundf(cx * 2.0)
+			var Y: float = roundf(cy * 2.0)
+			var Li: float = roundf(L * 2.0)
+			ctx.rect_hd(X - Li, Y, Li * 2.0 + 1.0, 1.0, Color("#ffffff"))
+			ctx.rect_hd(X, Y - Li, 1.0, Li * 2.0 + 1.0, Color("#ffffff"))
+			ctx.rect_hd(X - 1.0, Y - 1.0, 3.0, 3.0, Color("#fff6c8"))
+			var Ld: float = roundf(L * 0.8)
+			for dd in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				ctx.rect_hd(X + dd.x * Ld - 1.0, Y + dd.y * Ld - 1.0, 2.0, 2.0, Color("#ffe38a"))
+	ctx.globalAlpha = 1.0
 
 # dilim ucusu: ziplayan (kesik yuzden siraya) ve havaya firlayan (siradan celik kaba) dilimler; iz + inise dogru kuculme / solma
 func _kesme_ucanlar(TZ: Dictionary) -> void:

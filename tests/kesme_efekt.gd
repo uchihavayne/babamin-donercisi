@@ -111,6 +111,22 @@ func run() -> void:
 	check(azaldi and P.f_kesimEzilme() == 0.0, "ezilme tepeden sonra tek yonlu soner ve 0'a iner (%s)" % P.f_kesimEzilme())
 	P.f_kesimEfektGuncelle(1.0)
 	check(P.f_bicakFazi() > 0.99 and P.f_bicakFazi() < 1.0, "bicak fazi tavanda kalir (<1: sonraki vurusa hazir): %s" % P.f_bicakFazi())
+	# 2b) SLASH izi (22. tur: bicak resmi kalkti, yerine yarim ay slash): her vurus bir iz birakir, yon vurusla degisir, omru bitince silinir, G'ye girmez
+	P.f_kesimEfektTemizle()
+	check(P.kd_slash.is_empty(), "temizlenince slash izi yok")
+	P.f_kesimVurus()
+	check(P.kd_slash.size() == 1 and float(P.kd_slash[0].t) == 0.0, "vurus bir slash izi dogurur (yas 0)")
+	var yon1: float = float(P.kd_slash[0].yon)
+	P.f_kesimVurus()
+	check(P.kd_slash.size() == 2 and float(P.kd_slash[1].yon) == -yon1, "ardisik vuruslarin slash yonu degisir (capraz)")
+	P.f_kesimEfektGuncelle(0.1)
+	check(P.kd_slash.size() == 2 and is_equal_approx(float(P.kd_slash[0].t), 0.1), "slash izi yasi dt kadar artar")
+	P.f_kesimEfektGuncelle(P.KD_SLASH_OMUR)
+	check(P.kd_slash.is_empty(), "slash izi omru (%s sn) bitince silinir" % P.KD_SLASH_OMUR)
+	for i in 10: P.f_kesimVurus()
+	check(P.kd_slash.size() <= 6, "art arda vuruslarda slash izi sayisi sinirli (%d)" % P.kd_slash.size())
+	check(not G.cut.has("kd_slash") and not var_to_str(G).contains("kd_slash"), "slash izi oyun durumuna (G) girmez")
+	P.f_kesimEfektTemizle()
 	# 3) yeni dilim ziplamasi
 	G.cut.potato = true; G.cut.prog = 0.6; G.cut.cutting = false
 	P.f_kesimEfektTemizle()
@@ -204,7 +220,7 @@ func run() -> void:
 			en_ust = maxf(en_ust, P.kd_py)
 		inis_max = maxf(inis_max, P.kd_inis)
 	check(en_alt > 3.0, "vuruslar surerken patates havada asili kalir, tahtaya inmez (en alcak %.2f px)" % en_alt)
-	check(en_ust <= P.KD_TAVAN + 0.001 and en_ust < 11.0 and en_ust > 5.0, "tavani asmaz, ~6-9 px'de asili kalir (en yuksek %.2f px)" % en_ust)
+	check(en_ust <= P.KD_TAVAN + 0.001 and en_ust < 17.0 and en_ust > 11.0, "tavani asmaz, ~11-16 px'de asili kalir (en yuksek %.2f px; 22. tur: eskiden en cok ~9 px'ti)" % en_ust)
 	check(inis_max == 0.0, "havada asiliyken inis ezilmesi yok")
 	var inerken := 0.0
 	for kare in 60:                                   # vuruslar bitti
