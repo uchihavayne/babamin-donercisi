@@ -689,7 +689,9 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
         const d = await yenidenAc(k);
         sonuc = d;
         const kalan = await idbOku(k.sayfa, dbAd, hedef);
-        const surdu = !!kalan && kalan.length > 0;   // enjekte edilen dosya (ya da oyunun onarıp yeniden yazdığı sürüm) hâlâ var mı
+        // enjekte edilen dosya (ya da oyunun onarıp yeniden yazdığı sürüm) hâlâ var mı? idbOku yoksa null, var ama BOŞSA [] döner:
+        // boş dosya da "var"dır (bos varyantı tam olarak bunu sınar), bu yüzden uzunluğa değil varlığa bakılır.
+        const surdu = kalan !== null;
         olcumler.kayit_varyantlari[ad] = { sonuc, enjeksiyon_surdu: surdu };
         if (!surdu) bulgu('ORTA', 'C9', `Kayıt varyantı (${ad}) sınanamadı: enjekte edilen dosya yeniden yüklemede kayboldu`, 'IndexedDB eşzamanlaması dosyayı sildi; sınama anlamsız.');
         const buf = await ekran(k.sayfa, '08-kayit-' + ad);

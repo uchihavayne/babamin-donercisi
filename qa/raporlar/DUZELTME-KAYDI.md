@@ -86,6 +86,7 @@ yayın adayı** demek için ya düzeltilmeli ya da gerçek cihazda "yeterli" bul
 3. **Kara kutunun kayıt sınaması boşa geçiyordu:** Emscripten IDBFS, bellekte olmayan dosyayı IndexedDB'den siler; ilk sürüm enjekte ettiği bozuk dosyanın silindiğini fark etmiyor, "temiz" diyordu. Ekran görüntüsünde (BAŞLA görünüyor) fark edildi → oyuna önce kayıt yazdırılır, enjeksiyonun sürdüğü doğrulanır.
 4. **Bozuk kayıtta motor konsola hata yazıyordu (`Parse JSON failed`):** `JSON.parse_string` → `JSON.new().parse`; yeni sınama bunu eski derlemede YÜKSEK buldu.
 5. **`tests/itibar.gd` kapı listesinde yoktu:** ayrıca koşuldu (yazı konumu / renk beklentisi güncellendi); `hepsi.sh` artık hepsini koşar.
+6. **Kara kutu `bos` kayıt varyantında yanlış alarm veriyordu:** boş (0 bayt) kayıt dosyası enjekte edilince "dosya kayboldu" denip ORTA bulgu çıkıyordu (`!!kalan && kalan.length > 0`: boş dosya da bir dosyadır). Tam kapı koşusu bunu gösterdi → varlık `kalan !== null` ile denetlenir. Düzeltme yalnız denetim aracında; oyun ve paketler etkilenmez. Doğrulama: gerçek Chromium'da `--sadece K-AKIS,K-KAYIT` tam koşusu (453 sn): 9 varyantın 9'unda enjeksiyon sürdü ve oyun açıldı, `bos` dahil; ENGEL / YÜKSEK / ORTA / DÜŞÜK 0.
 
 ## Bu turda eklenen testler ve araçlar
 
