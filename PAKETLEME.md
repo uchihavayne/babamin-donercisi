@@ -16,7 +16,7 @@ Mağaza formları, hesaplar ve metinler için [YAYIN.md](YAYIN.md); ayarlar içi
 | iOS | **Ön ayar hazır, üretilemedi** | Yalnız macOS + Xcode'da üretilir |
 | Steam | **PC paketleri hazır**; Steamworks tarafı (App ID, başarımlar, depo yükleme) sende | — |
 
-Bu tablo, kalite kapısından geçen **son paketler** (`exports/paketler/1.0.0/`, commit `61471db` — 22. tur; SHA-256 ve PCK içerik denetimi tamam) üzerinde yeniden doğrulandı (Linux: paketten çıkarılıp sanal ekranda 300 kare, ≈ 8,0 ms / kare, çıkış 0; Windows ve macOS PCK'leri Linux motorunda 120 kare, betik hatası 0); paketler sürümlenmez, `tools/paketle.sh` ile yeniden üretilir. Her paketin yanındaki **`-DEV` kopyaları yalnız test içindir** (aşağıda "Test için `-DEV` dosyaları").
+Bu tablo, kalite kapısından geçen **son paketler** (`exports/paketler/1.0.0/`, commit `13c953c` — 23. tur; SHA-256 ve PCK içerik denetimi tamam) üzerinde yeniden doğrulandı (Linux: paketten çıkarılıp sanal ekranda 300 kare, çıkış 0, betik hatası 0; kare süresi 23. turda ölçülmedi, 22. turda ≈ 8,0 ms / kare; Windows ve macOS paketleri 23. turda çalıştırılmadı, yalnız PCK içerik denetimi TEMİZ, 22. turda PCK'ler Linux motorunda 120 kare temiz yüklenmişti; web: gerçek Chromium'da serbest mod kilidi sınandı); paketler sürümlenmez, `tools/paketle.sh` ile yeniden üretilir. Her paketin yanındaki **`-DEV` kopyaları yalnız test içindir** (aşağıda "Test için `-DEV` dosyaları").
 
 Paketlerin hepsi **imzasızdır** (release derlemesi, ama mağaza imzası yok); gerçek cihazda deneme olmadan "yayına hazır" denmez ([YAYIN.md](YAYIN.md) bölüm 2).
 
