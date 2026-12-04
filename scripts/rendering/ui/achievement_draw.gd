@@ -68,19 +68,25 @@ func f_drawStatsPanel(p_t: Variant = null) -> Variant:
 	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "best") if J.truth(J.getv(v_S, "best")) else 0.0))), (J.add(v_x, v_w) - 20.0), v_by, J.getv(game.j_P, "au2"), {"align": "r"})
 	game.text_draw.f_txt("Toplam kazanç", J.add(v_x, 20.0), J.add(v_by, v_satSp), J.getv(game.j_P, "ui4"))
 	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "earned") if J.truth(J.getv(v_S, "earned")) else 0.0))), (J.add(v_x, v_w) - 20.0), J.add(v_by, v_satSp), J.getv(game.j_P, "red1"), {"align": "r", "sc": 1.0})
-	game.text_draw.f_txt("Ödenen borç", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ui4"))
-	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "debtPaid") if J.truth(J.getv(v_S, "debtPaid")) else 0.0))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ok"), {"align": "r"})
-	game.text_draw.f_txt("Kalan borç", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 3.0)), J.getv(game.j_P, "ui4"))
-	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney(J.getv(game.j_G, "debt"))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 3.0)), ("#a83a2a" if J.gt(J.getv(game.j_G, "debt"), 0.0) else J.getv(game.j_P, "ok")), {"align": "r"})
+	if J.truth(J.getv(game.j_G, "serbest")):
+		# 22. tur: serbest modda borc yok; "borc odeme %100" gibi yaniltici satirlar yerine oyun modu
+		game.text_draw.f_txt("Oyun modu", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ui4"))
+		game.text_draw.f_txt("SERBEST", (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ok"), {"align": "r"})
+	else:
+		game.text_draw.f_txt("Ödenen borç", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ui4"))
+		game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "debtPaid") if J.truth(J.getv(v_S, "debtPaid")) else 0.0))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 2.0)), J.getv(game.j_P, "ok"), {"align": "r"})
+		game.text_draw.f_txt("Kalan borç", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 3.0)), J.getv(game.j_P, "ui4"))
+		game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney(J.getv(game.j_G, "debt"))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 3.0)), ("#a83a2a" if J.gt(J.getv(game.j_G, "debt"), 0.0) else J.getv(game.j_P, "ok")), {"align": "r"})
 	game.text_draw.f_txt("Hijyen cezası", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 4.0)), J.getv(game.j_P, "ui4"))
 	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "fines") if J.truth(J.getv(v_S, "fines")) else 0.0))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 4.0)), "#a83a2a", {"align": "r"})
 	game.text_draw.f_txt("Hırsıza kaptırılan", J.add(v_x, 20.0), J.add(v_by, (v_satSp * 5.0)), J.getv(game.j_P, "ui4"))
 	game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney((J.getv(v_S, "stolen") if J.truth(J.getv(v_S, "stolen")) else 0.0))), (J.add(v_x, v_w) - 20.0), J.add(v_by, (v_satSp * 5.0)), "#a83a2a", {"align": "r"})
-	v_pr = (1.0 - game.math_utils.f_clamp((float(J.getv(game.j_G, "debt")) / float(game.j_DEBT_START)), 0.0, 1.0))
-	# BIRLESIK (11. tur): cubuk yazisi Borc Ode penceresindeki gibi beyaz + golgeli
-	# (koyu yazi bos cubugun koyu zemininde okunmuyordu)
-	game.counter_draw.f_bar(J.add(v_x, 20.0), J.add(v_by, (v_satSp * 6.0)), (v_w - 40.0), 9.0, v_pr, J.getv(game.j_P, "ok"))
-	game.text_draw.f_txt(J.add(J.add(game.localization.f_T("borç ödeme: %"), floor((v_pr * 100.0) + 0.5)), game.math_utils.yuzde_sonu()), J.add(v_x, (float(v_w) / float(2.0))), J.add(J.add(v_by, (v_satSp * 6.0)), 1.0), "#ffffff", {"align": "c", "shadow": 1.0})
+	if not J.truth(J.getv(game.j_G, "serbest")):
+		v_pr = (1.0 - game.math_utils.f_clamp((float(J.getv(game.j_G, "debt")) / float(game.j_DEBT_START)), 0.0, 1.0))
+		# BIRLESIK (11. tur): cubuk yazisi Borc Ode penceresindeki gibi beyaz + golgeli
+		# (koyu yazi bos cubugun koyu zemininde okunmuyordu)
+		game.counter_draw.f_bar(J.add(v_x, 20.0), J.add(v_by, (v_satSp * 6.0)), (v_w - 40.0), 9.0, v_pr, J.getv(game.j_P, "ok"))
+		game.text_draw.f_txt(J.add(J.add(game.localization.f_T("borç ödeme: %"), floor((v_pr * 100.0) + 0.5)), game.math_utils.yuzde_sonu()), J.add(v_x, (float(v_w) / float(2.0))), J.add(J.add(v_by, (v_satSp * 6.0)), 1.0), "#ffffff", {"align": "c", "shadow": 1.0})
 	if J.truth(game.f_button((J.add(v_x, (float(v_w) / float(2.0))) - 40.0), (J.add(v_y, v_h) - 22.0), 80.0, 18.0, "KAPAT", J.getv(game.j_P, "red1"), true)):
 		J.setv(game.j_STATS, "open", false)
 		J.method(game.j_SFX, "uiBack", [])

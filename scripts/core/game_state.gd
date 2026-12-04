@@ -41,6 +41,7 @@ var j_POUR: Variant = null
 var j_AMB: Variant = null
 var j_SFX: Variant = null
 var j_SAVEKEY: Variant = null
+var mod_serbest: bool = false          # 22. tur: baslikta secili mod (true = SERBEST: borc / icra yok, ayri kayit yuvasi); aktif oyunun modu G.serbest
 var j_SAVE_SEMA: Variant = null
 var j_SAVE_DURUM: Variant = null
 var j_SAVE_UYARILDI: Variant = null

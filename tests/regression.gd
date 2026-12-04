@@ -25,7 +25,15 @@ func run() -> void:
 		game.advance(1.0 / 60)
 		check(game.j_LANG == lang, "language " + lang)
 	game.localization.f_setLang("tr")
-	game.pointer(Vector2(240, 144))
+	# 22. tur: baslikta mod secici (NORMAL | SERBEST) eklendi, ana dugmeler asagi kaydi: BASLA'yi sabit koordinat yerine hedef listesinden bul
+	var baslat := Vector2(240, 144)
+	var baslat_var := false
+	for t in game.controls.targets:
+		if str(t.label) == "BAŞLA":
+			baslat = t.rect.get_center()
+			baslat_var = true
+	check(baslat_var, "title exposes the START target")
+	game.pointer(baslat)
 	game.pointer_button(true)
 	game.advance(1.0 / 60)
 	game.pointer_button(false)

@@ -123,6 +123,44 @@ func f_startDay() -> Variant:
 # BIRLESIK (8. tur): ilk 5 gun borc taksiti kesilmez; baslangic parasi yukseltmeye gider
 const TAKSIT_GUN := 6.0
 
+# ---------------------------------------------------------------------------
+# SERBEST MOD (22. tur, kullanici: "hic icra vs olmadan direkt oynayabildigimiz bir mod olsun: icra yok, sadece musteriler, upgradeler vs").
+# Ana oyun AYNEN kalir (acimasiz kural gevsemez); serbest mod EK bir moddur ve basliktan secilir:
+#  - borc yok (G.debt = 0): HUD borc kutusu, borc ode, taksit, icra memuru / ihtar / kepenk muhru, borc hikayeleri ve borc basarimlari yok
+#  - prolog (baba / borc anlatisi) atlanir, ilk gun karti serbest mod karti olur; musteriler, tarifler, gelistirmeler, subeler, rakip, hava, kurallar AYNI
+#  - hijyen cezasi borca eklenemeyecegi icin KASADAN dusulur
+#  - ayri kayit yuvasi: ilerleme "doner_efsanesi_v1_serbest" (ve "<anahtar>_gunici"); ana oyun kaydina dokunulmaz. Secili mod "doner_mod" anahtarinda hatirlanir.
+const KAYIT_NORMAL := "doner_efsanesi_v1"
+const KAYIT_SERBEST := "doner_efsanesi_v1_serbest"
+const MOD_ANAHTAR := "doner_mod"
+
+# su an oynanan oyun serbest mi (G.serbest; kayittan gelir)
+func f_serbest() -> bool:
+	return J.truth(J.getv(game.j_G, "serbest"))
+
+# acilista: hatirlanan modu uygula (kayit yuvasi); bu, kayit okunmadan ONCE cagrilir
+func f_modYukle() -> void:
+	game.mod_serbest = str(game.storage.getItem(MOD_ANAHTAR)) == "serbest"
+	game.j_SAVEKEY = KAYIT_SERBEST if game.mod_serbest else KAYIT_NORMAL
+
+# baslikta modu degistirir: kayit yuvasi doner, baslikta gorunen "en iyi gun" vb. yeni yuvadan okunur. Hicbir kayda dokunmaz (YENI OYUN degil).
+func f_modSec(serbest: bool) -> void:
+	if game.mod_serbest == serbest and game.j_SAVEKEY == (KAYIT_SERBEST if serbest else KAYIT_NORMAL): return
+	game.mod_serbest = serbest
+	game.j_SAVEKEY = KAYIT_SERBEST if serbest else KAYIT_NORMAL
+	game.storage.setItem(MOD_ANAHTAR, "serbest" if serbest else "normal")
+	var v: Variant = game.f_loadGame()
+	J.setv(game.j_G, "best", (J.getv(v, "best") if (J.truth(v) and J.truth(J.getv(v, "best"))) else (1.0 if J.truth(v) else 0.0)))
+	J.setv(game.j_G, "prologueSeen", true if serbest else (J.truth(v) and J.truth(J.getv(v, "prologueSeen"))))
+	J.setv(game.j_G, "luck", (J.getv(v, "luck") if (J.truth(v) and J.truth(J.getv(v, "luck"))) else 0.0))
+	J.setv(game.j_G, "serbest", serbest)
+
+# BASLA (kayit yok): serbest modda taze oyun kurulur (borc yok, prolog yok); ana oyunda eskisi gibi dogrudan giris
+func f_modBaslat() -> Variant:
+	if game.mod_serbest or f_serbest():
+		f_resetProgress()
+	return f_goIntro()
+
 # game.js:134
 func f_endDay() -> Variant:
 	var v_served: Variant = null
@@ -241,6 +279,10 @@ func f_resetProgress() -> Variant:
 	J.setv(game.j_G, "branch", 0.0)
 	J.setv(game.j_G, "city", (-J.n(1.0)))
 	J.setv(game.j_G, "debt", game.j_DEBT_START)
+	J.setv(game.j_G, "serbest", game.mod_serbest)
+	if game.mod_serbest:
+		J.setv(game.j_G, "debt", 0.0)            # serbest mod: borc yok
+		J.setv(game.j_G, "prologueSeen", true)   # prolog (baba / borc) yok: dogrudan ilk gun
 	J.setv(game.j_G, "icra", game.icra_system.f_yeni())
 	J.setv(game.j_G, "hikaye", {"gorulen": [], "sira": []})
 	J.setv(game.j_G, "debtCleared", false)

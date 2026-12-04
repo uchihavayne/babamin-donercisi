@@ -1248,4 +1248,14 @@ const VALUE = {
 	"İLERLEME SİLİNECEK!": "PROGRESS WILL BE ERASED!",
 	"VAZGEÇ": "CANCEL",
 	"SİL": "ERASE",
+	# Serbest mod (22. tur): baslik secici, ilk gun karti, HUD etiketi, rekor paneli
+	"NORMAL": "NORMAL",
+	"SERBEST": "FREE PLAY",
+	"borçsuz • icrasız": "no debt • no bailiff",
+	"SERBEST MOD": "FREE PLAY MODE",
+	"Dükkân senin; borç ve icra yok.": "The shop is yours: no debt, no bailiff.",
+	"Müşterilere servis yap,": "Serve your customers,",
+	"geliştirmeleri al, şube aç;": "buy upgrades, open branches;",
+	"en iyi dükkân sende olsun!": "and make yours the best shop!",
+	"Oyun modu": "Game mode",
 }

@@ -28,6 +28,8 @@ func f_havaYer() -> Vector2:
 	if J.gt(J.getv(game.j_G, "debt"), 0.0):
 		var ds: Variant = J.add("$", game.math_utils.f_fmtShort(J.getv(game.j_G, "debt")))
 		x = 88.0 + J.n(J.add(J.add(game.f_textW("BORÇ"), game.f_textW(ds)), 16.0)) + 6.0
+	elif J.truth(J.getv(game.j_G, "serbest")):
+		x = 88.0 + J.n(game.f_textW(game.localization.f_T("SERBEST"))) + 12.0 + 6.0   # 22. tur: serbest mod etiketi borc kutusunun yerinde
 	return Vector2(x, 7.0)
 
 func f_hudSagKenar() -> Variant:
@@ -239,6 +241,12 @@ func f_drawHUD(p_t: Variant = null) -> Variant:
 		game.f_fr(J.add(v_dx, 2.0), 18.0, (v_dw - 4.0), 2.0, "rgba(0,0,0,.5)")
 		game.f_fr(J.add(v_dx, 2.0), 18.0, floor(((v_dw - 4.0) * v_prog) + 0.5), 2.0, J.getv(game.j_P, "ok"))
 		game.icra_draw.f_hudEtiket(v_dx, 22.0, v_t)   # icra yaklasiyorsa: "ICRA YARIN" / "ICRA 2g" (kasa yetmiyorsa kirmizi)
+	elif J.truth(J.getv(game.j_G, "serbest")):
+		# 22. tur: serbest mod etiketi (borc kutusu yok): yesil kucuk plaka
+		var v_sw2: float = J.n(game.f_textW(game.localization.f_T("SERBEST"))) + 12.0
+		game.f_rrect(88.0, 4.0, v_sw2, 16.0, 4.0, "rgba(16,48,24,.85)")
+		game.f_rrectOut(88.0, 4.0, v_sw2, 16.0, 4.0, "#3f8a4a")
+		game.text_draw.f_txt("SERBEST", 94.0, 8.0, "#9ae6a8")
 	v_sold = (J.add(J.add(J.add(J.getv(J.getv(game.j_G, "stat"), "wraps"), J.getv(J.getv(game.j_G, "stat"), "drinks")), J.getv(J.getv(game.j_G, "stat"), "boxes")), (J.getv(J.getv(game.j_G, "stat"), "sweets") if J.truth(J.getv(J.getv(game.j_G, "stat"), "sweets")) else 0.0)) if J.truth(J.getv(game.j_G, "stat")) else 0.0)
 	v_ss = J.add("", v_sold)
 	v_sw = J.add(game.f_textW(v_ss, 1.0, true), 26.0)

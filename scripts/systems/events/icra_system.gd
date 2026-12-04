@@ -57,6 +57,7 @@ func f_kayit() -> Dictionary:
 
 # icra isliyor mu: borc var ve oynanan sehir Demirkent (ferman) degil
 func f_aktif() -> bool:
+	if J.truth(J.getv(game.j_G, "serbest")): return false     # 22. tur: serbest modda icra yok (borc da yok)
 	return J.n(J.getv(game.j_G, "debt")) > 0.0 and not J.truth(game.progression_system.f_fermanSehri(game.j_G))
 
 # birikmis (henuz odenmemis) taksit; borcu asmaz

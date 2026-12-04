@@ -449,7 +449,10 @@ func _closure_272(_args: Array, _captures: Dictionary = {}) -> Variant:
 		game.localization.f_loadLang()
 	if J.eq(J.kind(J.ref(game.save_system.f_volYukle, 0)), "function"):
 		game.save_system.f_volYukle()
+	game.session_system.f_modYukle()   # 22. tur: hatirlanan mod (kayit yuvasi) kayit okunmadan ONCE
 	v_s = game.f_loadGame()
+	J.setv(game.j_G, "serbest", game.mod_serbest)
+	if game.mod_serbest: J.setv(game.j_G, "prologueSeen", true)
 	if J.truth(v_s):
 		J.setv(game.j_G, "best", (J.getv(v_s, "best") if J.truth(J.getv(v_s, "best")) else 1.0))
 		if J.truth(J.getv(v_s, "moto")):

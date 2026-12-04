@@ -192,6 +192,7 @@ func _closure_196(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null
 	v_S = J.arg(_args, 0)
 	v_G = J.arg(_args, 1)
+	if J.truth(J.getv(v_G, "serbest")): return 0.0     # 22. tur: serbest modda borc yok, borc basarimlari acilmaz
 	return (1.0 if J.le(J.getv(v_G, "debt"), (float(game.j_DEBT_START) / float(2.0))) else 0.0)
 	return null
 
@@ -200,6 +201,7 @@ func _closure_197(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null
 	v_S = J.arg(_args, 0)
 	v_G = J.arg(_args, 1)
+	if J.truth(J.getv(v_G, "serbest")): return 0.0
 	return (1.0 if (J.le(J.getv(v_G, "debt"), 0.0) or J.truth(J.getv(v_G, "debtCleared"))) else 0.0)
 	return null
 
@@ -208,6 +210,7 @@ func _closure_198(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null
 	v_S = J.arg(_args, 0)
 	v_G = J.arg(_args, 1)
+	if J.truth(J.getv(v_G, "serbest")): return 0.0
 	return (1.0 if ((J.le(J.getv(v_G, "debt"), 0.0) or J.truth(J.getv(v_G, "debtCleared"))) and J.le(J.getv(v_G, "day"), 120.0)) else 0.0)
 	return null
 

@@ -1352,4 +1352,14 @@ const VALUE = {
 	"İLERLEME SİLİNECEK!": "FORTSCHRITT WIRD GELÖSCHT!",
 	"VAZGEÇ": "ABBRECHEN",
 	"SİL": "LÖSCHEN",
+	# Serbest mod (22. tur): baslik secici, ilk gun karti, HUD etiketi, rekor paneli
+	"NORMAL": "NORMAL",
+	"SERBEST": "FREISPIEL",
+	"borçsuz • icrasız": "ohne Schulden • ohne Pfändung",
+	"SERBEST MOD": "FREISPIEL-MODUS",
+	"Dükkân senin; borç ve icra yok.": "Der Laden ist dein; keine Schulden.",
+	"Müşterilere servis yap,": "Bediene deine Kunden,",
+	"geliştirmeleri al, şube aç;": "kaufe Upgrades, eröffne Filialen;",
+	"en iyi dükkân sende olsun!": "und mach deinen zum besten Laden!",
+	"Oyun modu": "Spielmodus",
 }

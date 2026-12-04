@@ -1352,4 +1352,14 @@ const VALUE = {
 	"İLERLEME SİLİNECEK!": "LA PROGRESSION SERA EFFACÉE !",
 	"VAZGEÇ": "ANNULER",
 	"SİL": "EFFACER",
+	# Serbest mod (22. tur): baslik secici, ilk gun karti, HUD etiketi, rekor paneli
+	"NORMAL": "NORMAL",
+	"SERBEST": "LIBRE",
+	"borçsuz • icrasız": "sans dette • sans huissier",
+	"SERBEST MOD": "MODE LIBRE",
+	"Dükkân senin; borç ve icra yok.": "À toi la boutique : ni dette, ni huissier.",
+	"Müşterilere servis yap,": "Sers tes clients,",
+	"geliştirmeleri al, şube aç;": "améliore, ouvre des succursales ;",
+	"en iyi dükkân sende olsun!": "et fais de la tienne la meilleure !",
+	"Oyun modu": "Mode de jeu",
 }

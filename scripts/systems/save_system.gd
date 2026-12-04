@@ -35,7 +35,7 @@ func f_saveUyar() -> Variant:
 
 # game.js:233
 func f_saveAll() -> Variant:
-	game.f_saveGame({"day": J.getv(game.j_G, "day"), "money": J.getv(game.j_G, "money"), "up": J.getv(game.j_G, "up"), "best": J.getv(game.j_G, "best"), "totalSold": J.getv(game.j_G, "totalSold"), "debt": J.getv(game.j_G, "debt"), "stats": J.getv(game.j_G, "stats"), "custom": J.getv(game.j_G, "custom"), "moto": J.getv(game.j_G, "moto"), "prologueSeen": J.getv(game.j_G, "prologueSeen"), "luck": J.getv(game.j_G, "luck"), "branch": J.getv(game.j_G, "branch"), "city": J.getv(game.j_G, "city"), "dersGorulmus": J.getv(game.j_G, "dersGorulmus"), "fpara": J.getv(game.j_G, "fpara"), "fgun": J.getv(game.j_G, "fgun"), "hane": J.getv(game.j_G, "hane"), "fbatik": J.getv(game.j_G, "fbatik"), "ev": J.getv(game.j_G, "ev"), "bs": J.getv(game.j_G, "bs"), "ozelHedef": J.getv(game.j_G, "ozelHedef"), "ozelGecmis": J.getv(game.j_G, "ozelGecmis"), "bahisGecmis": J.getv(game.j_G, "bahisGecmis"), "tarif": J.getv(game.j_G, "tarif"), "rakipHedef": J.getv(game.j_G, "rakipHedef"), "rakipKapandi": J.getv(game.j_G, "rakipKapandi"), "rakipSeri": J.getv(game.j_G, "rakipSeri"), "macHedef": J.getv(game.j_G, "macHedef"), "icra": game.icra_system.f_kayit(), "hikaye": game.hikaye_system.f_kayit()})
+	game.f_saveGame({"day": J.getv(game.j_G, "day"), "money": J.getv(game.j_G, "money"), "up": J.getv(game.j_G, "up"), "best": J.getv(game.j_G, "best"), "totalSold": J.getv(game.j_G, "totalSold"), "debt": J.getv(game.j_G, "debt"), "stats": J.getv(game.j_G, "stats"), "custom": J.getv(game.j_G, "custom"), "moto": J.getv(game.j_G, "moto"), "prologueSeen": J.getv(game.j_G, "prologueSeen"), "luck": J.getv(game.j_G, "luck"), "branch": J.getv(game.j_G, "branch"), "city": J.getv(game.j_G, "city"), "dersGorulmus": J.getv(game.j_G, "dersGorulmus"), "fpara": J.getv(game.j_G, "fpara"), "fgun": J.getv(game.j_G, "fgun"), "hane": J.getv(game.j_G, "hane"), "fbatik": J.getv(game.j_G, "fbatik"), "ev": J.getv(game.j_G, "ev"), "bs": J.getv(game.j_G, "bs"), "ozelHedef": J.getv(game.j_G, "ozelHedef"), "ozelGecmis": J.getv(game.j_G, "ozelGecmis"), "bahisGecmis": J.getv(game.j_G, "bahisGecmis"), "tarif": J.getv(game.j_G, "tarif"), "rakipHedef": J.getv(game.j_G, "rakipHedef"), "rakipKapandi": J.getv(game.j_G, "rakipKapandi"), "rakipSeri": J.getv(game.j_G, "rakipSeri"), "macHedef": J.getv(game.j_G, "macHedef"), "icra": game.icra_system.f_kayit(), "hikaye": game.hikaye_system.f_kayit(), "serbest": J.truth(J.getv(game.j_G, "serbest"))})
 	if J.eq(J.kind(J.ref(game.save_system.f_saveUyar, 0)), "function"):
 		game.save_system.f_saveUyar()
 	return null
@@ -51,6 +51,9 @@ func f_loadAndGo() -> Variant:
 		J.setv(game.j_G, "best", (J.getv(v_s, "best") if J.truth(J.getv(v_s, "best")) else 1.0))
 		J.setv(game.j_G, "totalSold", (J.getv(v_s, "totalSold") if J.truth(J.getv(v_s, "totalSold")) else 0.0))
 		J.setv(game.j_G, "debt", (game.j_DEBT_START if J.eq(J.getv(v_s, "debt"), null) else J.getv(v_s, "debt")))
+		J.setv(game.j_G, "serbest", J.truth(J.getv(v_s, "serbest")))   # 22. tur: serbest mod kaydi (borc yok)
+		if J.truth(J.getv(game.j_G, "serbest")):
+			J.setv(game.j_G, "debt", 0.0)
 		if J.truth(J.getv(v_s, "stats")):
 			J.setv(game.j_G, "stats", J.getv(v_s, "stats"))
 		if J.truth(J.getv(v_s, "custom")):
@@ -255,7 +258,7 @@ const KAYIT_SAYI := {"day": [1.0, 9999.0], "best": [0.0, 9999.0], "money": [-1.0
 	"luck": [-1.0e6, 1.0e6], "fpara": [0.0, 1.0e13], "fgun": [0.0, 9999.0], "fbatik": [0.0, 1.0e13], "ev": [0.0, 1.0e13],
 	"ozelHedef": [0.0, 1.0e6], "rakipHedef": [0.0, 1.0e6], "rakipSeri": [0.0, 1.0e6], "macHedef": [0.0, 1.0e6]}
 const KAYIT_TAMSAYI := {"branch": [0.0, 20.0], "city": [-1.0, 20.0]}
-const KAYIT_MANTIK := ["prologueSeen", "dersGorulmus", "rakipKapandi"]
+const KAYIT_MANTIK := ["prologueSeen", "dersGorulmus", "rakipKapandi", "serbest"]
 const KAYIT_SOZLUK := ["stats", "custom", "moto", "ozelGecmis"]
 var kayit_onarilan := 0   # son yuklemede atilan / sinirlanan alan sayisi (test ve tanilama icin)
 

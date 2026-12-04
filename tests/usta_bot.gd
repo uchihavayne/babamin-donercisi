@@ -8,6 +8,7 @@
 #   godot --headless --path . --script tests/usta_bot.gd --quit-after 100000000 -- --test [--gun 12] [--gecikme 0.6] [--tohum 1]
 #       [--tam] (butun yukseltmeler) [--sehir N] (0-8; 8 Demirkent) [--ilk G] (baslangic gunu) [--up a,b] [--iz]
 #       [--itibar X] (dukkan itibarini her gunun basinda X yildiza sabitler: 2,5 = etkisiz taban cizgisi, 5 / 0 = uc deger; verilmezse dogal)
+#       [--serbest] (22. tur: SERBEST MOD - borc / icra yok; bot ayni oynar, ek olarak borc ve icranin HIC olusmadigi her karede denetlenir)
 extends SceneTree
 const J = preload("res://scripts/js_compat.gd")
 var game: Node
@@ -51,6 +52,8 @@ func denetle() -> void:
 	ihlal(float(G.debt) >= 0.0, "borc eksi")
 	var ic: Dictionary = G.icra if G.get("icra") is Dictionary else {}   # icra (events/icra_system.gd): birikim hic eksi / borcu asan olmaz
 	ihlal(ic.is_empty() or (float(ic.birikim) >= 0.0 and float(ic.birikim) <= float(G.debt) + 0.01 and float(ic.ihtar) in [0.0, 1.0] and float(ic.atla) >= 0.0), "icra durumu gecersiz: %s" % str(ic))
+	if J.truth(G.get("serbest", false)):   # serbest mod: borc, taksit birikimi, memur ziyareti, ihtar, kepenk muhru HIC olusmaz
+		ihlal(float(G.debt) == 0.0 and float(ic.get("birikim", 0.0)) == 0.0 and float(ic.get("ziyaret", 0.0)) == 0.0 and float(ic.get("ihtar", 0.0)) == 0.0 and float(ic.get("muhur", 0.0)) == 0.0 and float(ic.get("atla", 0.0)) == 0.0, "serbest modda borc / icra olustu: borc %s icra %s" % [G.debt, str(ic)])
 	ihlal(float(G.meat) >= 0.0 and float(G.meat) <= float(tun("meatCap")) + 0.01, "et tepsisi sinir disi: %s" % G.meat)
 	ihlal(float(G.friesTray) >= 0.0 and float(G.friesTray) <= float(tun("friesCap")) + 0.01, "patates tepsisi sinir disi: %s" % G.friesTray)
 	for it in game.stock_system.f_crateItems():
@@ -418,6 +421,7 @@ func run() -> void:
 	# oyunun kendi rastgele ureteci test kipinde sabit baslar (123456); --tohum
 	# onu da kaydirir, yoksa her tur ayni olay dizisini oynar (tohum 1: eski dizi)
 	if tohum != 1: game.random_state = (123456 + tohum * 7919) & 0xffffffff
+	if "--serbest" in OS.get_cmdline_user_args(): game.session_system.f_modSec(true)   # 22. tur: serbest mod (kayit yuvasi + borcsuz / icrasiz oyun)
 	game.session_system.f_resetProgress()
 	G = game.j_G
 	game.controls.set_mode("controller")

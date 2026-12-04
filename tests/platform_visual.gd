@@ -34,6 +34,8 @@ func run() -> void:
 	await snapshot("desktop-title")
 	# Route a real viewport input through the shell into game coordinates.
 	var start := Vector2(240,144)
+	for t in shell.game.controls.targets:   # 22. tur: baslikta mod secici var, BASLA sabit koordinatta degil
+		if str(t.label) == "BAŞLA": start = t.rect.get_center()
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.position = shell.game_rect.position + start * shell.game_rect.size / Vector2(480,270)

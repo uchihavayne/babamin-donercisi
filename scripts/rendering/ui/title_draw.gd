@@ -100,7 +100,10 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 	var v_kx3: Variant = null
 	var v_t: Variant = p_t
 	v_hasSave = (not (not J.truth(game.f_loadGame())))
-	v_yigin = (76.0 if J.truth(v_hasSave) else 54.0)
+	# 22. tur: + mod secici (NORMAL | SERBEST) satiri. Kayit yokken altina "borcsuz / icrasiz" yazisi da sigar (32); kayit varken (DEVAM ET + YENI OYUN ile
+	# grup yuksek, alt serit sikisik) yalniz dugmeler (22): yazi, modu ilk kez secen oyuncu icindir (o yuvada kayit yoktur)
+	var v_selh: float = 22.0 if J.truth(v_hasSave) else 32.0
+	v_yigin = (76.0 if J.truth(v_hasSave) else 54.0) + v_selh
 	v_ust = J.add(game.title_draw.f_baslikLogoAlt(), 3.0)
 	v_sy = (((game.j_H - J.getv(game.j_VIEW, "bot")) - 38.0) - 24.0)
 	v_sh = 22.0
@@ -110,6 +113,8 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 	v_bw = 132.0
 	v_bx = floor(((float(game.j_W) / float(2.0)) - (float(v_bw) / float(2.0))) + 0.5)
 	v_by = max(v_ust, floor(J.add(v_ust, (float((((v_sy - 2.0) - v_ust) - v_yigin)) / float(2.0))) + 0.5))
+	var v_sel_y: float = v_by   # 22. tur: mod secicinin satiri (asagida, ana dugmelerden SONRA cizilir: kumanda "ilk hedef" = BASLA / DEVAM ET kalir)
+	v_by = v_by + v_selh
 	if J.truth(v_hasSave):
 		if yeni_onay:
 			# 21. tur (bagimsiz denetim A-03): YENI OYUN kaydi geri alinamaz silerdi ve DEVAM ET'in 4 px altindaydi (telefonda kazara basma).
@@ -136,7 +141,20 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 		yeni_onay = false
 		if J.truth(game.f_button(v_bx, v_by, v_bw, 30.0, "BAŞLA", J.getv(game.j_P, "red1"), true)):
 			J.method(game.j_SFX, "ui", [])
-			game.session_system.f_goIntro()
+			game.session_system.f_modBaslat()
+	# 22. tur (kullanici: "hic icra vs olmadan direkt oynayabildigimiz bir mod olsun"): NORMAL | SERBEST (borc / icra yok, ayri kayit). Secim "doner_mod"da hatirlanir.
+	# Silme onayi sirasinda secici gizlenir (onay secili yuvanin kaydi icindir). Ana dugmelerden SONRA cagrilir: kumandada "ilk hedef" (bumper) BASLA / DEVAM ET olur.
+	if not yeni_onay:
+		var v_ms: bool = game.mod_serbest
+		var v_yr: float = floor((v_bw - 2.0) / 2.0)
+		if J.truth(game.f_button(v_bx, v_sel_y, v_yr, 18.0, "NORMAL", ("#3f8a4a" if not v_ms else "#4a4038"), (not v_ms))) and v_ms:
+			J.method(game.j_SFX, "ui", [])
+			game.session_system.f_modSec(false)
+		if J.truth(game.f_button(J.add(v_bx, v_yr + 2.0), v_sel_y, v_yr, 18.0, "SERBEST", ("#3f8a4a" if v_ms else "#4a4038"), v_ms)) and not v_ms:
+			J.method(game.j_SFX, "ui", [])
+			game.session_system.f_modSec(true)
+		if game.mod_serbest and not J.truth(v_hasSave):
+			game.text_draw.f_txt("borçsuz • icrasız", (float(game.j_W) / float(2.0)), J.add(v_sel_y, 21.0), "#9ae6a8", {"align": "c"})
 	v_yy = J.add(v_by, (56.0 if J.truth(v_hasSave) else 34.0))
 	v_kx3 = floor(((float(game.j_W) / float(2.0)) - 78.0) + 0.5)
 	if J.truth(game.f_button(v_kx3, v_yy, 50.0, 20.0, "SES", "#3f8ac0")):
@@ -190,6 +208,20 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	game.f_fr(0.0, 0.0, game.j_W, game.j_H, "#140a06")
 	J.setv(game.j_ctx, "globalAlpha", 1.0)
 	v_k = game.math_utils.f_clamp((J.getv(game.j_G, "sceneT") * 2.2), 0.0, 1.0)
+	if J.eq(J.getv(game.j_G, "day"), 1.0) and J.truth(J.getv(game.j_G, "serbest")):
+		# 22. tur: serbest mod ilk gun karti (borc / baba anlatisi yok)
+		v_sy = game.math_utils.f_lerp((-J.n(120.0)), 40.0, game.math_utils.f_easeOutBack(v_k))
+		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 122.0, "SERBEST MOD")
+		game.text_draw.f_txt("Dükkân senin; borç ve icra yok.", (float(game.j_W) / float(2.0)), J.add(v_sy, 16.0), J.getv(game.j_P, "ink"), {"align": "c", "maxw": 216.0})
+		game.text_draw.f_txt("Müşterilere servis yap,", (float(game.j_W) / float(2.0)), J.add(v_sy, 40.0), J.getv(game.j_P, "ui4"), {"align": "c"})
+		game.text_draw.f_txt("geliştirmeleri al, şube aç;", (float(game.j_W) / float(2.0)), J.add(v_sy, 52.0), J.getv(game.j_P, "ui4"), {"align": "c"})
+		game.text_draw.f_txt("en iyi dükkân sende olsun!", (float(game.j_W) / float(2.0)), J.add(v_sy, 64.0), J.getv(game.j_P, "ui4"), {"align": "c"})
+		if (J.gt(J.getv(game.j_G, "sceneT"), 0.5) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy, 104.0), 92.0, 16.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
+			J.method(game.j_SFX, "bell", [])
+			game.f_startDay()
+		game.effects.f_psDraw()
+		game.effects.f_ftDraw()
+		return null
 	if J.eq(J.getv(game.j_G, "day"), 1.0):
 		v_sy = game.math_utils.f_lerp((-J.n(120.0)), 40.0, game.math_utils.f_easeOutBack(v_k))
 		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 122.0, "USTA DÖNER")
