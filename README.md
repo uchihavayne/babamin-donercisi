@@ -1,6 +1,6 @@
 # Babamın Dönercisi — Birleşik Sürüm (Godot 4)
 
-Babasından kalan döner dükkânını ve 5 milyon dolarlık borcu devralan birinin hikâyesi: döner kes, dürüm sar, müşteriyi doyur, dükkânı büyüt, borcu kapat. Piksel sanat + Blender'da hazırlanmış HD katman.
+Babasından kalan döner dükkânını ve 5 milyon dolarlık borcu devralan birinin hikâyesi: döner kes, dürüm sar, müşteriyi doyur, dükkânı büyüt, borcu kapat. Piksel sanat + Blender'da hazırlanmış HD katman. Başlıktan **SERBEST mod** seçilebilir (22. tur): borç ve icra yok, ayrı kayıt; müşteriler, yükseltmeler, şubeler aynı.
 
 ## Godot ile açma
 
@@ -29,7 +29,7 @@ Güncellemeleri almak için klasörde `git pull`.
 
 **Belgeler:** [BIRLESIK.md](BIRLESIK.md) (bu sürümde neler değişti, turlar), [ECONOMY.md](ECONOMY.md) (fiyatlar, tempo), [CODE_MAP.md](CODE_MAP.md) (hangi kod nerede), [PLATFORMLAR.md](PLATFORMLAR.md) (dışa aktarma).
 
-**Testler:** `GODOT=/godot/yolu sh tests/hepsi.sh` (tüm testler), `sh tests/kontrol.sh` (betik ayrıştırma). **Geliştirici konsolu** (T / DEV: yükseltme, gün, defter, itibar, özel müşteri düğmeleri) yalnız geliştirme derlemesinde açıktır: masaüstünde `-- --dev`, tarayıcıda `?dev=1` ya da `exports/babamin-donercisi-dev.html` (`sh tools/web_derle.sh --tek --dev`; yayına konmaz). Oyunu insan hızında oynayan bot: `godot --headless --path . --script tests/usta_bot.gd -- --test --gun 12`.
+**Testler:** `GODOT=/godot/yolu sh tests/hepsi.sh` (tüm testler), `sh tests/kontrol.sh` (betik ayrıştırma). **Geliştirici konsolu** (T / DEV: yükseltme, gün, defter, itibar, özel müşteri düğmeleri) yalnız geliştirme derlemesinde açıktır: masaüstünde `-- --dev` ya da çalıştırılabilir dosyanın yanında `dev.txt` (paketlerin `-DEV` kopyaları), tarayıcıda `?dev=1` ya da `exports/babamin-donercisi-dev.html` (`sh tools/web_derle.sh --tek --dev`; yayına konmaz). Oyunu insan hızında oynayan bot: `godot --headless --path . --script tests/usta_bot.gd -- --test --gun 12`.
 
 ---
 

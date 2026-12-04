@@ -399,3 +399,22 @@ Oyun kodundaki değişiklikler yazı, yerleşim, doğrulama ve araç düzeyinded
 **Öğretici:** 4. adım ("Kutuyu aç, turşu ve yoğurt doldur") artık stoku **tam** doldurtur (turşu ve yoğurt ≥ 2 × ihtiyaç). Eskiden 4'e ulaşınca bitiyor, öğretici dürümü 4'er harcayınca oyuncu ilk gerçek güne 2 turşu / 2 yoğurtla girip ilk müşteride eksik dürüm cezası yiyordu. Yalnız öğretici günü etkilenir (botlar öğreticiyi atlar; gerçek oyundaki sonraki günler aynı).
 
 **Kanıt:** usta bot, 10 koşu (taze 12 gün × 3 tohum, yavaş 1,1 sn × 3, tam yükseltme gün 60-63 × 2, Demirkent gün 60-63 × 2): betik hatası 0, ihlal 0 ve **gün kayıtları 20. turla birebir aynı** (10 / 10; her günün kazancı, bahşişi, cezası, kaçan müşteri sayısı dahil).
+
+## 22. tur: serbest mod (EK mod) + görsel düzeltmeler (ana oyunun ekonomisi değişmedi)
+
+**Ana oyun (NORMAL):** para, sabır, stok, fiyat, ceza, icra ve rastgele sayı tüketimi kuralları **değişmedi**. Bu turdaki oyun-dışı görsel işler (uçan et / patates dokuları, slash, şemsiye, sokak katman sırası, döner standı) salt çizimdir; vuruş / dilim durumu (`kd_*`) oyun durumuna girmez ve rastgele sayı çekmez (kıvılcım parçacıkları `effects.f_part` ile, RNG'siz). **Kanıt:** usta bot, 10 koşu (taze 12 gün × 3 tohum, yavaş 1,1 sn × 3, tam yükseltme gün 60-63 × 2, Demirkent gün 60-63 × 2): betik hatası 0, ihlal 0 ve **gün kayıtları 21. turla birebir aynı** (10 / 10, MD5 karşılaştırması). `module_snapshot` içinde 5 sahnenin oyun durumu (rastgele sayı dahil) aynı; yalnız piksel hash'leri (başlık seçicisi, döner standı, sokak sırası) ve `save` satırı (yeni `serbest` alanı) değişti — referans bilerek yenilendi, bkz. BIRLESIK.md "Yirmi ikinci tur".
+
+**Serbest mod (kullanıcı: "hiç icra vs olmadan direkt oynayabildiğimiz bir mod olsun: icra yok, sadece müşteriler, upgradeler vs"):** başlıkta NORMAL | SERBEST seçicisi. Serbest modda **müşteriler, tarifler, yükseltmeler, şubeler, rakip, hava, hırsız, müfettiş, itibar, seri, acele / eleştirmen aynı**; farklar yalnız şunlardır (hepsi `G.serbest` ile):
+
+| Konu | Serbest modda |
+| --- | --- |
+| Borç | 0 (`f_resetProgress`: `debt = 0`); HUD'da borç kutusu yerine yeşil SERBEST etiketi; BORÇ ÖDE / taksit yok |
+| İcra | hiç işlemez (`icra_system.f_aktif()` = false): taksit birikmez, memur gelmez, ihtar / kepenk mühürü / kaybedilen gün yok |
+| Müfettiş / hijyen cezası | ceza **kasadan** düşer (kasa eksiye inmez); ana oyunda borca eklenir (aynen) |
+| Hikâye | borç / icra kartları (icra zarfı, yarı yol, memur) çıkmaz (koşulları zaten `debt > 0` ister); prolog (Baba / borç anlatısı) atlanır, ilk gün kartı "SERBEST MOD" olur |
+| Başarımlar | 3 borç başarımı (Yarı Yolda, Babanın Borcu, Erken Kapanış) açılmaz; `borc_ilk` / `borc_100k` ödeme yapılmadığı için doğal olarak kapalı; rekor panelinde borç satırları yerine mod satırı |
+| Kayıt | AYRI yuva (`doner_efsanesi_v1_serbest`, gün içi anlık görüntü `…_serbest_gunici`); ana oyun kaydına dokunulmaz; seçilen mod `doner_mod` anahtarında hatırlanır |
+
+**Neden böyle (kararlar, istersen değiştirilebilir):** (1) Serbest mod ana oyunu hafifletmez, EK bir mod: ana oyun "yarışa karşı süre / icra" gerilimini aynen korur. (2) Borç 0 olduğu için hijyen cezasının gideceği yer kasadır (aksi hâlde ceza sıfırlanır ve mod ana oyundan "daha kolay" olurdu). (3) Borç başarımları serbest modda açılmaz (borç 0 "borcu bitirdin" sayılmasın). (4) Ayrı kayıt yuvası, iki modun ilerlemesini karıştırmaz; moda göre ayrı rekor.
+
+**Kanıt (serbest mod):** `tests/serbest_mod.gd` (36 kontrol: mod seçimi, kayıt yuvaları, 60 gün boyunca icra / borç hiç oluşmaz, başarım kapıları, hijyen cezası kasadan / ana oyunda borca, başlıkta gerçek tıkla seçim); usta bot `--serbest` bayrağıyla her karede "borç / icra oluşmadı" denetler: taze 20 gün × 2 tohum, icra gününü (13., 20.) aşan 12 gün (11. günden), tam yükseltme gün 60-63: betik hatası 0, ihlal 0, hiçbir gün kaydında `icra` yok, birikim 0.

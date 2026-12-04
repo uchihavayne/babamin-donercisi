@@ -47,6 +47,7 @@ Her aşama bir öncekinin çıkış ölçütü sağlanınca başlar. Geri alma h
 - itch.io: "HTML5" proje türü, ZIP yükle, "play in browser" + boyut 960×540 (veya "fullscreen" düğmesi aç). Mobil tarayıcı için "Mobile friendly" kutusu.
 - Not: tarayıcı sürümünde `?dev=1` geliştirici panelini açar (tasarım gereği; sızıntı değil ama oyuncu ekonomi hilesi yapabilir). Yayın sürümünde istemezsen `scripts/web_ortam.gd` içindeki `dev_istek()` dalını kaldırıp yeniden derle (karar sende).
 - Çıkış ölçütü: kalite kapısı GEÇTİ; 2–3 kişi gerçek telefonda + masaüstünde açtı, ses ilk dokunuştan sonra çalıyor.
+- **Test için `-DEV` dosyaları (22. tur):** `tools/paketle.sh` her web paketinin yanına `MyFathersDoner-<sürüm>-web-DEV.html` (aynı derleme + sayfa başına `window.DONER_DEV = true`: **T tuşu / DEV düğmesi** geliştirici panelini açar) ve her masaüstü arşivinin yanına `-DEV` kopyası (aynı arşiv + `dev.txt`) üretir. Masaüstünde panel `dev.txt` dosyası çalıştırılabilir dosyanın yanında (macOS'ta `.app`'in yanında) bulunca açılır; komut satırı gerekmez. **`-DEV` dosyaları yalnız test içindir, yayınlama**; yayın paketlerinde `dev.txt` yoktur (`PAKET-RAPORU.md` bunu da yazar). Sebep: yayın paketlerinde geliştirici paneli bilerek kapalıdır, bu yüzden "T tuşu çalışmıyor" aslında doğru çalışan bir yayın derlemesidir (editörden / debug derlemede açık).
 
 ### Aşama 2 — PC iç deneme (Windows, Linux, macOS)
 - Ne: `MyFathersDoner-<sürüm>-windows.zip`, `-linux.tar.gz`, `-macos.zip`.
