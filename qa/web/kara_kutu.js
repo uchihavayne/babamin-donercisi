@@ -9,7 +9,8 @@
 // Gereken: Node + Playwright + Chromium  (NODE_PATH=$(npm root -g) gerekebilir)
 // Çıktı: <klasör>/kara_kutu.json, kara_kutu.md, ekranlar/*.png.  Çıkış kodu: 1 = en az bir ENGEL, 0 = yok.
 //
-// Koordinatlar oyunun mantıksal 960x540 alanındadır (BASLA, ATLA, DÜKKANI AÇ düğmeleri). Düzen değişirse akış kontrolü
+// Koordinatlar oyunun mantıksal 960x540 alanındadır (BASLA / DEVAM ET, ATLA, DÜKKANI AÇ düğmeleri). BASLA / DEVAM ET için (480, 314): 22. turda başlığa
+// mod seçici (NORMAL | SERBEST) eklenince ana düğmeler 16 mantık px aşağı kaydı; 314 hem kayıtsız (BASLA) hem kayıtlı (DEVAM ET) düzende ana düğmeye denk gelir. Düzen değişirse akış kontrolü
 // düşer ve denetçi koordinatları yeniden çıkarır; bu bilinçli bir kırılganlıktır (kara kutu = dışarıdan bakış).
 'use strict';
 const fs = require('fs');
@@ -370,7 +371,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
   let sonOyunKaresi = null;
   await kontrol('K-AKIS BASLA → prolog → DÜKKANI AÇ → oynama → duraklat', 'C2', async () => {
     const S0 = await ekran(sf, '02-akis-0-menu');
-    await tikla(sf, 480, 297, 3000);
+    await tikla(sf, 480, 314, 3000);
     const S1 = await ekran(sf, '02-akis-1-basla-sonrasi');
     const f1 = await fark(S0, S1);
     if (f1 < 0.02) bulgu('YÜKSEK', 'C2', 'BASLA tıklanınca ekran değişmedi', `fark=${(f1 * 100).toFixed(2)}%`, '02-akis-1-basla-sonrasi.png');
@@ -644,7 +645,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
       tumGunlukler.push(k.g);
       if (k.g.durum !== 'acildi') return { baglam, k, mevcut: null };
       await bekle(3000);
-      await tikla(k.sayfa, 480, 297, 3000);
+      await tikla(k.sayfa, 480, 314, 3000);
       await tikla(k.sayfa, 111, 511, 3000);
       await tikla(k.sayfa, 480, 302, 3500);
       await bekle(5000);
@@ -661,7 +662,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
       return d;
     };
     // başlıkta kayıt varken DEVAM ET (ana düğme, y ≈ 272 px) → oyuna gir, birkaç sn çiz
-    const devamEt = async (sayfa, dosyaAdi) => { await tikla(sayfa, 480, 272, 4000); await tikla(sayfa, 480, 302, 5000); return ekran(sayfa, dosyaAdi); };
+    const devamEt = async (sayfa, dosyaAdi) => { await tikla(sayfa, 480, 314, 4000); await tikla(sayfa, 480, 302, 5000); return ekran(sayfa, dosyaAdi); };
     // KONTROL: sağlam (orijinal) kayıtla aynı akış. Tür bozuk kayıt temizlenince aynı arayüzü vermeli; eski sürümde HUD yazıları karışıp tamamen
     // bozuluyordu ve konsola HİÇBİR hata yazılmıyordu, yani yalnız konsol izleyen bir sınama bunu göremezdi.
     let kontrolBuf = null;
@@ -729,7 +730,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
       if (kabukDil !== dil) bulgu('YÜKSEK', 'C5', `?dil=${dil} verildi ama sayfa dili "${kabukDil}"`);
       await bekle(3500);
       menuler[dil] = await ekran(k.sayfa, '09-dil-' + dil + '-menu');
-      await tikla(k.sayfa, 480, 297, 3000);
+      await tikla(k.sayfa, 480, 314, 3000);
       await ekran(k.sayfa, '09-dil-' + dil + '-prolog');
       await tikla(k.sayfa, 111, 511, 3000);
       await tikla(k.sayfa, 480, 302, 4500);
@@ -763,7 +764,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
     if (!bilgi.kaba) bulgu('DÜŞÜK', 'C3', 'Emülasyonda pointer: coarse algılanmadı (test ortamı)');
     if (bilgi.yatayBanner !== 'none' && bilgi.yatayBanner !== 'yok') bulgu('ORTA', 'C11', 'Yatay modda "telefonu çevir" bandı görünüyor', bilgi.yatayBanner);
     const T0 = await ekran(sp, '10-dokunma-0-menu');
-    const [bx, by] = oyunNoktasi(844, 390, 480, 297);
+    const [bx, by] = oyunNoktasi(844, 390, 480, 314);
     await sp.touchscreen.tap(bx, by);
     await bekle(3000);
     const T1 = await ekran(sp, '10-dokunma-1-basla');
