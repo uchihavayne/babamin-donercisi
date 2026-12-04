@@ -88,6 +88,24 @@ with zipfile.ZipFile(hedef, "a", zipfile.ZIP_DEFLATED) as z:
             z.write(yol, ad)
 PYEOF
 }
+dev_arsivi() {   # $1=kaynak arsiv  $2=-DEV hedef arsiv  $3=arsiv icindeki dev.txt yolu: AYNI arsivin kopyasi + dev.txt (gelistirici paneli: T / DEV). TEST ICINDIR, yayinlama.
+	"$PY" - "$1" "$2" "$3" <<'PYEOF'
+import io, shutil, sys, tarfile, zipfile
+kaynak, hedef, ic = sys.argv[1:4]
+metin = ("Bu dosya gelistirici panelini acar (T tusu / sag ustteki DEV dugmesi).\n"
+         "SADECE test icindir: bu dosyayi iceren arsivi YAYINLAMA; yayin paketlerinde dev.txt yoktur.\n").encode("utf-8")
+if kaynak.endswith(".tar.gz"):
+    with tarfile.open(kaynak, "r:gz") as g, tarfile.open(hedef, "w:gz") as c:
+        for m in g.getmembers():
+            c.addfile(m, g.extractfile(m) if m.isfile() else None)
+        ti = tarfile.TarInfo(ic); ti.size = len(metin); ti.mode = 0o644
+        c.addfile(ti, io.BytesIO(metin))
+else:
+    shutil.copyfile(kaynak, hedef)
+    with zipfile.ZipFile(hedef, "a", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(ic, metin)
+PYEOF
+}
 paketle_masaustu() {   # $1=etiket  $2=on ayar adi  $3=cikti klasoru  $4=ana dosya  $5=arsiv turu (zip|tar)
 	etiket="$1"; onayar="$2"; klasor="exports/$3"; ana="$4"; tur="$5"
 	rm -rf "${klasor:?}"; mkdir -p "$klasor"
@@ -126,6 +144,11 @@ else:
 PYEOF
 			;;
 	esac
+	case "$tur" in
+		tar) dev_arsivi "$CIKTI/$arsiv.tar.gz" "$CIKTI/$arsiv-DEV.tar.gz" "MyFathersDoner/dev.txt" && echo "   tamam: $etiket (-DEV: test icin dev.txt'li kopya)" ;;
+		zip) dev_arsivi "$CIKTI/$arsiv.zip" "$CIKTI/$arsiv-DEV.zip" "MyFathersDoner/dev.txt" && echo "   tamam: $etiket (-DEV: test icin dev.txt'li kopya)" ;;
+		zipekle) dev_arsivi "$CIKTI/$arsiv.zip" "$CIKTI/$arsiv-DEV.zip" "dev.txt" && echo "   tamam: $etiket (-DEV: dev.txt .app'in yaninda)" ;;
+	esac
 	echo "   tamam: $etiket"
 }
 
@@ -137,6 +160,9 @@ for p in $(echo "$PLATFORMLAR" | tr ',' ' '); do
 				zip_bildirim_ekle "$CIKTI/MyFathersDoner-$SURUM-web.zip"
 				if "$PY" qa/paket/pck_denetle.py "$CIKTI/MyFathersDoner-$SURUM-web.zip" > "$CIKTI/web-pck.txt" 2>&1; then echo "   tamam: web"
 				else echo "   BASARISIZ: web paket icerigi temiz degil (bkz. $CIKTI/web-pck.txt)"; SONUC=1; fi
+				# test icin: AYNI derleme, yalniz sayfa basina window.DONER_DEV = true (gelistirici paneli: T / DEV). Yayinlama.
+				if "$PY" tools/web_tek_dosya.py exports/web "$CIKTI/MyFathersDoner-$SURUM-web-DEV.html" --dev > "$CIKTI/web-dev-derleme.log" 2>&1; then echo "   tamam: web (-DEV: gelistirici paneli acik, test icin)"
+				else echo "   UYARI: web -DEV uretilemedi (bkz. $CIKTI/web-dev-derleme.log)"; fi
 			else SONUC=1; fi ;;
 		linux) paketle_masaustu linux "Linux" linux MyFathersDoner.x86_64 tar ;;
 		linux-arm64) paketle_masaustu linux-arm64 "Linux ARM64" linux-arm64 MyFathersDoner.arm64 tar ;;
@@ -167,7 +193,7 @@ AGAC="temiz"
 import os, sys, datetime
 klasor, surum, commit, platformlar, kapi, agac = sys.argv[1:7]
 satir = ["# Paket raporu", "", "- Sürüm: %s" % surum, "- Commit: %s" % commit, "- Platformlar (istenen): %s" % platformlar, "- Kalite kapısı: %s%s" % (kapi, " (özet: KALITE-OZETI.md)" if os.path.isfile(os.path.join(klasor, "KALITE-OZETI.md")) else ""), "- Çalışma ağacı: %s" % agac,
-         "- Tarih: %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "- İmza: YOK (imzasız paketler; mağaza imzası PAKETLEME.md'de, kullanıcı işi)", "", "| Dosya | Boyut | SHA-256 |", "| --- | --- | --- |"]
+         "- Tarih: %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "- İmza: YOK (imzasız paketler; mağaza imzası PAKETLEME.md'de, kullanıcı işi)", "- **-DEV dosyaları yalnız TEST içindir** (aynı derleme + geliştirici paneli: T tuşu / DEV düğmesi); yayınlama", "", "| Dosya | Boyut | SHA-256 |", "| --- | --- | --- |"]
 sums = {}
 try:
     for s in open(os.path.join(klasor, "SHA256SUMS.txt"), encoding="utf-8"):

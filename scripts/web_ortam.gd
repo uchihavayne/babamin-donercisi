@@ -16,12 +16,25 @@ static func dokunmatik() -> bool:
 	var sonuc: Variant = JavaScriptBridge.eval("(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0) ? 1 : 0", true)
 	return int(sonuc if sonuc != null else 0) == 1
 
+# Masaustunde calistirilabilir dosyanin yaninda "dev.txt" var mi? (macOS: .app paketinin yaninda da aranir.) yurutulebilir bos ise gercek yol (test icin verilebilir).
+static func dev_isaret_var(yurutulebilir: String = "") -> bool:
+	var yol: String = yurutulebilir if yurutulebilir != "" else OS.get_executable_path()
+	var klasor := yol.get_base_dir()
+	var adaylar: Array[String] = [klasor.path_join("dev.txt")]
+	if klasor.ends_with(".app/Contents/MacOS"):
+		adaylar.append(klasor.get_base_dir().get_base_dir().get_base_dir().path_join("dev.txt"))
+	for a in adaylar:
+		if FileAccess.file_exists(a): return true
+	return false
+
 # Gelistirici paneli (T tusu / ekranda "DEV" dugmesi) isteniyor mu? Yayin derlemesinde kapali; acmak icin:
 #  - tarayicida adres cubugunda ?dev=1 (tarayici bunu hatirlar; ?dev=0 kapatir) ya da sayfada window.DONER_DEV = true
 #    (tools/web_derle.sh --tek --dev ile uretilen babamin-donercisi-dev.html bunu kendisi koyar),
-#  - masaustunde --dev komut satiri secenegi (editorden / debug derlemede zaten acik).
-static func dev_istek() -> bool:
-	if not web(): return "--dev" in OS.get_cmdline_user_args()
+#  - masaustunde --dev komut satiri secenegi ya da calistirilabilir dosyanin yaninda "dev.txt" (22. tur: komut satiri gerekmeden cift tikla ac;
+#    macOS'ta .app paketinin yaninda; paketle.sh ayri "-DEV" arsivleri uretir, yayin paketlerinde bu dosya YOK),
+#  - editorden / debug derlemede zaten acik.
+static func dev_istek(yurutulebilir: String = "") -> bool:   # yurutulebilir: yalniz testler icin (bos = gercek calistirilabilir dosya)
+	if not web(): return "--dev" in OS.get_cmdline_user_args() or dev_isaret_var(yurutulebilir)
 	var sonuc: Variant = JavaScriptBridge.eval("(function () { try { if (window.DONER_DEV === true) return 1; var p = new URLSearchParams(location.search).get('dev'); if (p === '1') { try { localStorage.setItem('doner_dev', '1'); } catch (e) {} return 1; } if (p === '0') { try { localStorage.removeItem('doner_dev'); } catch (e) {} return 0; } return localStorage.getItem('doner_dev') === '1' ? 1 : 0; } catch (e) { return 0; } })()", true)
 	return int(sonuc if sonuc != null else 0) == 1
 
