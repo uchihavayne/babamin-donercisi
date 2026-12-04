@@ -633,6 +633,37 @@ func calis() -> void:
 				await adim(int(arg("--adim", "2")))
 				await kaydet("_%03d" % i)
 			print("ET ", G.meat)
+		"baslik":
+			# baslik ekrani (22. tur, mod secici NORMAL | SERBEST): --serbest 0|1 secili mod, --kayit 0|1 secili yuvada kayit var (DEVAM ET / YENI OYUN), --bekle N kare (30)
+			g.storage.path = "res://artifacts/senaryo-baslik-save.json"; g.storage.values = {}
+			g.session_system.f_modSec(arg("--serbest", "0") == "1")
+			if arg("--kayit", "0") == "1":
+				g.storage.setItem(g.j_SAVEKEY, JSON.stringify({"day": 5.0, "money": 120.0, "best": 7.0, "sema": g.j_SAVE_SEMA, "prologueSeen": true, "serbest": g.mod_serbest, "debt": 0.0 if g.mod_serbest else 4000000.0}))
+			g.j_G.scene = "title"; g.j_G.sceneT = 5.0
+			await adim(int(arg("--bekle", "30")))
+			await kaydet()
+		"serbest_giris":
+			# serbest mod ilk gun karti + oyun ici HUD etiketi (22. tur): --adim N kare (60)
+			g.session_system.f_modSec(true)
+			g.session_system.f_resetProgress()
+			G = g.j_G
+			g.session_system.f_goIntro()
+			await adim(int(arg("--bekle", "60")))
+			await kaydet("_giris")
+			g.f_startDay()
+			G = g.j_G
+			G.tut = 99; G.shutT = 0; G.spawnT = 1000
+			await adim(40)
+			await kaydet("_oyun")
+		"sokak":
+			# sokak (pencere) manzarasi (22. tur: yayalar / semsiyeler / sokak esyalari katman denetimi): --hava rain|kar|sicak|sun (sun),
+			# --bekle N ilk kare (60), --say N goruntu (1), --adim N oyun karesi / goruntu (45), --gun N (12)
+			kur(float(arg("--gun", "12")), false)
+			G.weather = arg("--hava", "sun")
+			await adim(int(arg("--bekle", "60")))
+			for i in int(arg("--say", "1")):
+				await kaydet("_%03d" % i)
+				await adim(int(arg("--adim", "45")))
 		"sarimsak_kilit":
 			# Sos Standi alindi, "Annenin Sarimsaklisi" sayfasi bulunmadi (19. tur): orta sise kilitli; --bulundu 1: sayfa bulunmus (kilit yok); --gun N (5)
 			kur(float(arg("--gun", "5")), false, -1, 1)
