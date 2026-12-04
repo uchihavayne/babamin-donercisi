@@ -10,6 +10,7 @@
 #   --dil KOD        tr en de fr es pt
 #   --boyut GxY      pencere boyutu, orn. 1200x540 (20:9 telefon), 720x540 (4:3 tablet)
 #   --touch-preview  dokunmatik kip (telefon gibi)
+#   --serbest 1      senaryoyu SERBEST modda kurar (22. tur: borc / icra yok; baslik senaryosu kendi --serbest'ini kullanir)
 #   --eski 1         eski (HD kapali) cizim
 #   --cikti KLASOR   PNG'lerin yazilacagi klasor (varsayilan res://artifacts)
 # Senaryolar: kalabalik mufettis5 mufettis2 lider ferman hesap gunsonu dukkan subeler
@@ -110,6 +111,7 @@ func calis() -> void:
 	if arg("--eski") == "1": g.hd_acik = false   # eski (HD kapali) cizimi goster
 	klasor = arg("--cikti", "res://artifacts")
 	ad = arg("--senaryo", "bos")
+	if arg("--serbest", "0") == "1" and ad != "baslik": g.session_system.f_modSec(true)   # 22. tur: her senaryo SERBEST modda gosterilebilir
 	G = g.j_G
 	match ad:
 		"mufettis5", "mufettis2":

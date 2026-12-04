@@ -281,6 +281,8 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	v_sy2 = J.add(v_sy2, 12.0)
 	if J.gt(J.getv(game.j_G, "debt"), 0.0):
 		game.text_draw.f_txt(J.add(J.add(game.localization.f_T("Kalan borç: $"), game.math_utils.f_fmtMoney(J.getv(game.j_G, "debt"))), (J.add(J.add("   •   ", J.getv(game.j_G, "branch")), game.localization.f_T(" şube")) if J.truth(J.getv(game.j_G, "branch")) else "")), (float(game.j_W) / float(2.0)), v_sy2, "#a83a2a", {"align": "c"})
+	elif J.truth(J.getv(game.j_G, "serbest")):
+		game.text_draw.f_txt("borçsuz • icrasız", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ok"), {"align": "c"})   # 22. tur: serbest modda "borc bitti" demesin
 	else:
 		game.text_draw.f_txt("Borç bitti — dükkân tamamen senin!", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ok"), {"align": "c"})
 	v_sy2 = J.add(v_sy2, 12.0)

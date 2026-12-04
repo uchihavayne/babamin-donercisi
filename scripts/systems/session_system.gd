@@ -149,6 +149,9 @@ func f_modSec(serbest: bool) -> void:
 	game.mod_serbest = serbest
 	game.j_SAVEKEY = KAYIT_SERBEST if serbest else KAYIT_NORMAL
 	game.storage.setItem(MOD_ANAHTAR, "serbest" if serbest else "normal")
+	# Bellekteki ilerleme diger modun oyunundan kalmis olabilir (serbest oyundan ana menu -> NORMAL -> BASLA, borcsuz / serbest yukseltmeli bir "ana oyun" baslatirdi;
+	# DEVAM ET'te de kayda girmeyen alanlar sizardi). Mod degisince bellek taze kurulur: soguk acilistaki gibi. Kayitlara ve gun ici anlik goruntulere DOKUNULMAZ.
+	f_ilerlemeSifirla()
 	var v: Variant = game.f_loadGame()
 	J.setv(game.j_G, "best", (J.getv(v, "best") if (J.truth(v) and J.truth(J.getv(v, "best"))) else (1.0 if J.truth(v) else 0.0)))
 	J.setv(game.j_G, "prologueSeen", true if serbest else (J.truth(v) and J.truth(J.getv(v, "prologueSeen"))))
@@ -261,6 +264,10 @@ func varsayilan_tabela() -> Dictionary:
 # game.js:203
 func f_resetProgress() -> Variant:
 	game.save_system.gunici_sil()   # yeni oyun: eski gunun anlik goruntusu kalmaz
+	return f_ilerlemeSifirla()
+
+# bellekteki ilerlemeyi baslangic haline getirir. Kayitlara VE gun ici anlik goruntuye DOKUNMAZ (22. tur: baslikta mod degisince de bu kullanilir)
+func f_ilerlemeSifirla() -> Variant:
 	J.setv(game.j_G, "day", 1.0)
 	J.setv(game.j_G, "money", 0.0)
 	J.setv(game.j_G, "tips", 0.0)

@@ -178,6 +178,54 @@ func run() -> void:
 	tikla(hedef("BAŞLA").get_center())
 	check(str(game.j_G.scene) == "intro" and bool(game.j_G.serbest) and float(game.j_G.debt) == 0.0 and float(game.j_G.day) == 1.0, "BASLA: taze serbest oyun, ilk gun karti (sahne %s, borc %s)" % [game.j_G.scene, game.j_G.debt])
 	check(game.storage.getItem(S.KAYIT_NORMAL) != null, "serbest oyun baslatmak ana kaydi silmez")
+	# ---- 6) mod gecisi (bagimsiz gozden gecirme bulgusu): bellekteki ilerleme diger modun oyunundan KALMAZ, kayitlar / gun ici goruntuler yerinde kalir
+	game.free()
+	game = yeni_oyun("serbest-mod-save4")
+	S = game.session_system
+	S.f_modSec(true)
+	S.f_resetProgress()
+	var Gs: Dictionary = game.j_G
+	Gs.day = 5.0; Gs.money = 777.0; Gs.up = {"knife": 2.0}; Gs.stats.earned = 999.0; Gs.rakipTanisti = true
+	game.storage.setItem(S.KAYIT_SERBEST, JSON.stringify({"day": 5.0, "money": 777.0, "up": {"knife": 2.0}, "best": 5.0, "sema": game.j_SAVE_SEMA, "serbest": true, "prologueSeen": true, "debt": 0.0}))
+	game.storage.setItem(S.KAYIT_SERBEST + "_gunici", "{\"x\":1}")
+	game.storage.setItem(S.KAYIT_NORMAL + "_gunici", "{\"x\":2}")
+	baslik_ekrani()
+	tikla(hedef("NORMAL").get_center())
+	var Gn: Dictionary = game.j_G
+	check(not game.mod_serbest and not bool(Gn.serbest), "serbest oyundan NORMAL'e gecince serbest isareti kalkar")
+	check(float(Gn.day) == 1.0 and float(Gn.money) == 0.0 and Gn.up.is_empty() and float(Gn.stats.earned) == 0.0 and not bool(Gn.rakipTanisti) and float(Gn.debt) == float(game.j_DEBT_START), "NORMAL'e gecince bellek taze: serbest oyunun gunu / parasi / yukseltmeleri / istatistigi sizmaz, borc 5 000 000 (gun %s, para %s, borc %s)" % [Gn.day, Gn.money, Gn.debt])
+	check(game.storage.getItem(S.KAYIT_SERBEST) != null and game.storage.getItem(S.KAYIT_SERBEST + "_gunici") != null and game.storage.getItem(S.KAYIT_NORMAL + "_gunici") != null, "mod degistirmek ne kaydi ne gun ici anlik goruntuleri siler")
+	tikla(hedef("BAŞLA").get_center())
+	check(str(game.j_G.scene) in ["prologue", "intro"] and not bool(game.j_G.serbest) and float(game.j_G.debt) == float(game.j_DEBT_START) and float(game.j_G.day) == 1.0 and game.j_G.up.is_empty(), "ana yuvada kayit yokken BASLA gercek bir ANA OYUN baslatir: borc 5 000 000, gun 1, yukseltme yok (sahne %s, borc %s)" % [game.j_G.scene, game.j_G.debt])
+	# ana oyunda biraz ilerleme -> basliga -> SERBEST: DEVAM ET kayittan yukler, sizinti yok
+	game.j_G.day = 9.0; game.j_G.money = 4242.0; game.j_G.rakipTanisti = true; game.j_G.up = {"fryer": 1.0}
+	baslik_ekrani()
+	tikla(hedef("SERBEST").get_center())
+	check(game.mod_serbest and bool(game.j_G.serbest) and float(game.j_G.debt) == 0.0 and float(game.j_G.day) == 1.0 and game.j_G.up.is_empty() and not bool(game.j_G.rakipTanisti), "ana oyundan SERBEST'e gecince bellek taze: ana oyunun gunu / yukseltmeleri sizmaz, borc 0")
+	check(hedef("DEVAM ET").size.x > 0.0, "serbest yuvada kayit var: DEVAM ET gorunur")
+	tikla(hedef("DEVAM ET").get_center())
+	check(float(game.j_G.day) == 5.0 and float(game.j_G.money) == 777.0 and float(game.j_G.up.get("knife", 0.0)) == 2.0 and bool(game.j_G.serbest) and float(game.j_G.debt) == 0.0 and not bool(game.j_G.rakipTanisti), "DEVAM ET serbest kaydi yukler (gun 5, kasa 777, bicak 2, borc 0), ana oyundan hicbir alan sizmaz")
+	# gun giris karti (gun >= 2): serbest modda "Borc bitti" demez; ana oyunda borc gercekten bittiyse (borc 0) o yazi AYNEN durur
+	S.f_modSec(true)
+	game.j_G.day = 3.0
+	S.f_goIntro()
+	game.text_draw.izle = []
+	step(3)
+	var yazilar: Array = []
+	for y in game.text_draw.izle:
+		if y.has("s"): yazilar.append(str(y.s))
+	game.text_draw.izle = null
+	check(not ("Borç bitti — dükkân tamamen senin!" in yazilar) and ("borçsuz • icrasız" in yazilar), "serbest gun giris karti 'Borc bitti' demez, 'borcsuz • icrasiz' der (%s)" % str(yazilar.slice(0, 8)))
+	S.f_modSec(false)
+	game.j_G.day = 3.0; game.j_G.debt = 0.0
+	S.f_goIntro()
+	game.text_draw.izle = []
+	step(3)
+	yazilar = []
+	for y in game.text_draw.izle:
+		if y.has("s"): yazilar.append(str(y.s))
+	game.text_draw.izle = null
+	check("Borç bitti — dükkân tamamen senin!" in yazilar and not ("borçsuz • icrasız" in yazilar), "kontrol: ana oyunda borc gercekten bittiyse 'Borc bitti' yazisi AYNEN duruyor")
 	print("SERBEST MOD ", checks, " kontrol, ", failures.size(), " hata")
 	for f in failures: print("  HATA: ", f)
 	game.free(); quit(0 if failures.is_empty() else 1)
