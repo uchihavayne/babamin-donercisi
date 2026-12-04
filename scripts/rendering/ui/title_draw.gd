@@ -4,6 +4,45 @@ extends "res://scripts/core/game_module.gd"
 # YENI OYUN onayi bekleniyor mu (kayit varken)
 var yeni_onay := false
 
+# 23. tur: serbest mod KILITLIYKEN dokunulunca gorunen kisa ipucunun kalan suresi (sn). Salt gorsel, kaydedilmez.
+const KILIT_IPUCU_SURE := 2.0
+var kilit_ipucu := 0.0
+
+# kilitli SERBEST dugmesi (etiketsiz cizilmis yuz): soluklastirir, [asma kilit + etiket] grubunu ortalar (yaz tipi karakter yok: dikdortgenlerle;
+# etiket dilden dile uzunlasir ("FREE PLAY"): kilit yaziyla cakismasin diye grup birlikte ortalanir)
+func f_kilitCiz(x: float, y: float, w: float, h: float) -> void:
+	J.setv(game.j_ctx, "globalAlpha", 0.55)
+	game.f_rrect(x, y, w, h, 3.0, "#16100c")
+	J.setv(game.j_ctx, "globalAlpha", 1.0)
+	var s: String = game.localization.f_T("SERBEST")
+	var tw: float = float(game.f_textW(s))
+	var gx: float = x + floorf((w - (7.0 + 4.0 + tw)) / 2.0)   # grup: kilit (7) + bosluk (4) + etiket
+	var py: float = y + floorf((h - 9.0) / 2.0)
+	game.f_fr(gx + 2.0, py, 3.0, 1.0, "#d6cdbd")           # kulp: ust
+	game.f_fr(gx + 1.0, py + 1.0, 1.0, 3.0, "#d6cdbd")     # kulp: sol
+	game.f_fr(gx + 5.0, py + 1.0, 1.0, 3.0, "#d6cdbd")     # kulp: sag
+	game.f_fr(gx, py + 4.0, 7.0, 5.0, "#e0b341")           # govde
+	game.f_fr(gx, py + 8.0, 7.0, 1.0, "#a67d1e")           # govde: alt golge
+	game.f_fr(gx + 3.0, py + 5.0, 1.0, 2.0, "#4a3510")     # anahtar deligi
+	game.text_draw.f_txt(s, gx + 11.0 + tw / 2.0, y + floorf((h - 8.0) / 2.0), "#a89a86", {"align": "c", "shadow": 1.0})
+
+# kilitli dugmeye dokununca: dugmenin ustunde kisa bir baloncuk ("hayir" hissi icin ilk 0,3 sn hafif yana sallanir; sabit desen, rastgele yok)
+func f_kilitIpucu(cx: float, y: float) -> void:
+	var gecen: float = KILIT_IPUCU_SURE - kilit_ipucu
+	var desen := [0, -2, 2, -2, 1, -1, 0, 0]
+	var dx: float = float(desen[mini(int(gecen / 0.04), desen.size() - 1)]) if gecen < 0.32 else 0.0
+	var a: float = clampf(kilit_ipucu / 0.35, 0.0, 1.0)
+	var s: String = game.localization.f_T("Serbest mod: hikâyeyi bitirince açılır")
+	var tw: float = float(game.f_textW(s)) + 12.0
+	var bx: float = clampf(cx - tw / 2.0 + dx, 4.0, float(game.j_W) - tw - 4.0)
+	var by: float = maxf(float(game.j_VIEW.top) + 2.0, y - 19.0)
+	J.setv(game.j_ctx, "globalAlpha", 0.92 * a)
+	game.f_rrect(bx, by, tw, 14.0, 3.0, "#2a0f0b")
+	game.f_rrectOut(bx, by, tw, 14.0, 3.0, "#d9694f")
+	J.setv(game.j_ctx, "globalAlpha", a)
+	game.text_draw.f_txt(s, bx + tw / 2.0, by + 3.0, "#ffd9c8", {"align": "c"})
+	J.setv(game.j_ctx, "globalAlpha", 1.0)
+
 # ui.js:513
 func f_drawTitle(p_t: Variant = null) -> Variant:
 	var v_i: Variant = null
@@ -147,14 +186,35 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 	if not yeni_onay:
 		var v_ms: bool = game.mod_serbest
 		var v_yr: float = floor((v_bw - 2.0) / 2.0)
+		var v_acik: bool = game.session_system.f_serbestAcik()
 		if J.truth(game.f_button(v_bx, v_sel_y, v_yr, 18.0, "NORMAL", ("#3f8a4a" if not v_ms else "#4a4038"), (not v_ms))) and v_ms:
 			J.method(game.j_SFX, "ui", [])
 			game.session_system.f_modSec(false)
-		if J.truth(game.f_button(J.add(v_bx, v_yr + 2.0), v_sel_y, v_yr, 18.0, "SERBEST", ("#3f8a4a" if v_ms else "#4a4038"), v_ms)) and not v_ms:
-			J.method(game.j_SFX, "ui", [])
-			game.session_system.f_modSec(true)
-		if game.mod_serbest and not J.truth(v_hasSave):
-			game.text_draw.f_txt("borçsuz • icrasız", (float(game.j_W) / float(2.0)), J.add(v_sel_y, 21.0), "#9ae6a8", {"align": "c"})
+		if v_acik:
+			if J.truth(game.f_button(J.add(v_bx, v_yr + 2.0), v_sel_y, v_yr, 18.0, "SERBEST", ("#3f8a4a" if v_ms else "#4a4038"), v_ms)) and not v_ms:
+				J.method(game.j_SFX, "ui", [])
+				game.session_system.f_modSec(true)
+			if game.mod_serbest and not J.truth(v_hasSave):
+				game.text_draw.f_txt("borçsuz • icrasız", (float(game.j_W) / float(2.0)), J.add(v_sel_y, 21.0), "#9ae6a8", {"align": "c"})
+		else:
+			# 23. tur (kullanici: "serbest mod direkt acik olmasin, hikaye modunu bitince acilsin, simdilik kilitli kalsin"): KILITLI.
+			# Dugme yerinde durur (yerlesim / kumanda hedefi ayni), soluk + asma kilit; dokununca "bad" sesi + kisa ipucu. Kayit yoksa altinda kalici ipucu da var.
+			var v_sx: float = v_bx + v_yr + 2.0
+			# yuz etiketsiz cizilir (etiketi f_kilitCiz kilitle birlikte ortalar); kumanda / test hedefi yine "SERBEST" etiketiyle kayitli
+			var v_ctl: Variant = game.get("controls")   # kumanda yalniz platform_game'de var (smoke gibi taban oyun testlerinde yok): get() eksikse null doner
+			if v_ctl != null: v_ctl.add_target(Rect2(v_sx, v_sel_y, v_yr, 18.0), "SERBEST")
+			if J.truth(game.interface_draw.f_button(v_sx, v_sel_y, v_yr, 18.0, "", "#4a4038", false)):
+				J.method(game.j_SFX, "bad", [])
+				kilit_ipucu = KILIT_IPUCU_SURE
+			f_kilitCiz(v_sx, v_sel_y, v_yr, 18.0)
+			# kayit yoksa kalici ipucu satiri zaten gorunur (dokununca yalniz rengi vurgulanir); kayit varken yer olmadigi icin dokununca baloncuk cikar
+			var v_ip: bool = kilit_ipucu > 0.0
+			if not J.truth(v_hasSave):
+				game.text_draw.f_txt("Serbest mod: hikâyeyi bitirince açılır", (float(game.j_W) / float(2.0)), J.add(v_sel_y, 21.0), ("#ffb09a" if v_ip else "#c8b8a0"), {"align": "c"})
+			elif v_ip:
+				f_kilitIpucu(v_sx + floorf(v_yr / 2.0), v_sel_y)
+			if v_ip:
+				kilit_ipucu = maxf(0.0, kilit_ipucu - (1.0 / 60.0))
 	v_yy = J.add(v_by, (56.0 if J.truth(v_hasSave) else 34.0))
 	v_kx3 = floor(((float(game.j_W) / float(2.0)) - 78.0) + 0.5)
 	if J.truth(game.f_button(v_kx3, v_yy, 50.0, 20.0, "SES", "#3f8ac0")):
@@ -376,7 +436,9 @@ func f_drawDebtFree(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt("ödendi", (float(game.j_W) / float(2.0)), J.add(v_yy, 80.0), J.getv(game.j_P, "ui3"), {"align": "c"})
 	if J.gt(J.getv(v_C, "t"), 1.7):
 		v_px2 = ((float(game.j_W) / float(2.0)) - 128.0)
-		v_py2 = J.add(v_yy, 34.0)
+		# 23. tur: portre eskiden metin satirlarinin yaninda (y+34) duruyordu; EN / DE / FR / ES / PT'de ilk iki satir portrenin altina giriyordu
+		# (satirlar 215-261 px, portre bosluğu 238 px). Satirlar y+40 / y+52'de; portre onlarin ALTINA (y+62), DEVAM ET dugmesinin soluna indi
+		v_py2 = J.add(v_yy, 62.0)
 		game.f_rrect(v_px2, v_py2, 34.0, 40.0, 2.0, "#6d4a22")
 		game.f_rrect(J.add(v_px2, 2.0), J.add(v_py2, 2.0), 30.0, 36.0, 2.0, "#c9a06a")
 		game.f_rrect(J.add(v_px2, 3.0), J.add(v_py2, 3.0), 28.0, 28.0, 1.0, "#8aa8b8")
@@ -392,8 +454,19 @@ func f_drawDebtFree(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt("BABA", J.add(v_px2, 17.0), J.add(v_py2, 32.0), "#5a3a1e", {"align": "c"})
 		if J.truth(game.f_chance(0.1)):
 			game.effects.f_part({"x": J.add(v_px2, game.math_utils.f_rnd(0.0, 34.0)), "y": J.add(v_py2, game.math_utils.f_rnd(0.0, 40.0)), "vx": game.math_utils.f_rnd((-J.n(8.0)), 8.0), "vy": game.math_utils.f_rnd((-J.n(18.0)), (-J.n(6.0))), "life": 0.8, "col": J.getv(game.j_P, "au0"), "g": (-J.n(6.0)), "sz": 1.0, "type": "star"})
+	# 23. tur: hikaye bitti -> SERBEST MOD kilidi acildi (yalniz bu oturumda YENI acildiysa duyurulur; DEVAM ET'ten once gorunur, atlanamaz)
+	if game.serbest_yeni and J.gt(J.getv(v_C, "t"), 2.0):
+		var v_ka: float = clampf((float(J.getv(v_C, "t")) - 2.0) / 0.5, 0.0, 1.0)
+		var v_dw: float = maxf(float(game.f_textW("SERBEST MOD AÇILDI")), float(game.f_textW("Başlık ekranından seçebilirsin."))) + 24.0
+		J.setv(game.j_ctx, "globalAlpha", 0.72 * v_ka)
+		game.f_rrect((float(game.j_W) / float(2.0)) - v_dw / 2.0, J.add(v_yy, 120.0), v_dw, 30.0, 4.0, "#140a06")   # arka plan (dukkan sahnesi karisik): okunurluk icin koyu zemin
+		J.setv(game.j_ctx, "globalAlpha", v_ka)
+		game.text_draw.f_txt("SERBEST MOD AÇILDI", (float(game.j_W) / float(2.0)), J.add(v_yy, 125.0), J.getv(game.j_P, "ok"), {"align": "c", "shadow": 1.0})
+		game.text_draw.f_txt("Başlık ekranından seçebilirsin.", (float(game.j_W) / float(2.0)), J.add(v_yy, 138.0), "#e0d2b8", {"align": "c"})
+		J.setv(game.j_ctx, "globalAlpha", 1.0)
 	if (J.gt(J.getv(v_C, "t"), 2.4) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 52.0), J.add(v_yy, 92.0), 104.0, 18.0, "DEVAM ET", "#3f8a4a", true))):
 		J.setv(game.j_G, "celeb", null)
+		game.serbest_yeni = false
 		J.method(game.j_SFX, "ui", [])
 		# BIRLESIK (6. tur): kutlamadan sonra kapanis hikayesi
 		game.story_draw.f_epiStart()

@@ -1258,4 +1258,8 @@ const VALUE = {
 	"geliştirmeleri al, şube aç;": "buy upgrades, open branches;",
 	"en iyi dükkân sende olsun!": "and make yours the best shop!",
 	"Oyun modu": "Game mode",
+	# Serbest mod KILIDI (23. tur): hikaye (ana oyun) bitince acilir
+	"Serbest mod: hikâyeyi bitirince açılır": "Free play mode: unlocks when you finish the story",
+	"SERBEST MOD AÇILDI": "FREE PLAY MODE UNLOCKED",
+	"Başlık ekranından seçebilirsin.": "Pick it on the title screen.",
 }

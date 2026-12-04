@@ -168,7 +168,17 @@ func f_drawTestPanel(p_t: Variant = null) -> Variant:
 	if J.truth(game.f_tinyBtn(J.add(v_bx, 172.0), v_dby, 44.0, 12.0, "SIFIR", "#b0862a")):
 		J.setv(game.j_G, "debt", 0.0)
 		J.setv(game.j_G, "debtCleared", true)
-		game.save_system.f_saveAll()
+		game.save_system.f_saveAll()   # ana oyunda borc 0 = hikaye bitti: serbest mod kilidi de acilir (23. tur)
+	# 23. tur: SERBEST MOD kilidi (hikaye bitince acilir). Dugme kilidi acar / kapatir; gelistirici, hikayeyi bitirmeden modu denemek ya da kilitli gorunumu yeniden gormek icin kullanir
+	if J.truth(game.f_tinyBtn(J.add(v_bx, 222.0), v_dby, 92.0, 12.0, ("SERBEST: AÇIK" if game.serbest_acik else "SERBEST: KİLİTLİ"), ("#3f8a4a" if game.serbest_acik else "#8a4a4a"))):
+		if not game.serbest_acik:
+			game.session_system.f_serbestAc()
+			game.serbest_yeni = false
+			J.method(game.j_SFX, "ui", [])
+		elif game.session_system.f_serbestKilitle():
+			J.method(game.j_SFX, "uiBack", [])
+		else:
+			J.method(game.j_SFX, "bad", [])   # serbest oyun surerken kilitlenmez
 	v_rowH = 20.0
 	v_colW = 226.0
 	v_top = J.add(J.getv(v_P0, "y"), 48.0)

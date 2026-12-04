@@ -42,6 +42,8 @@ var j_AMB: Variant = null
 var j_SFX: Variant = null
 var j_SAVEKEY: Variant = null
 var mod_serbest: bool = false          # 22. tur: baslikta secili mod (true = SERBEST: borc / icra yok, ayri kayit yuvasi); aktif oyunun modu G.serbest
+var serbest_acik: bool = false         # 23. tur: serbest mod KILIDI (kalici, "doner_serbest_acik"); hikaye (ana oyun, borc 0) bitince acilir, geri kapanmaz
+var serbest_yeni: bool = false         # 23. tur: serbest mod BU oturumda yeni acildi (borc bitti karti duyurur); kaydedilmez
 var j_SAVE_SEMA: Variant = null
 var j_SAVE_DURUM: Variant = null
 var j_SAVE_UYARILDI: Variant = null

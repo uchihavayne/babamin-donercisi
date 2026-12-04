@@ -133,19 +133,68 @@ const TAKSIT_GUN := 6.0
 const KAYIT_NORMAL := "doner_efsanesi_v1"
 const KAYIT_SERBEST := "doner_efsanesi_v1_serbest"
 const MOD_ANAHTAR := "doner_mod"
+# KILIT (23. tur, kullanici: "serbest mod direkt acik olmasin, hikaye modunu yani normal modu bitince acilsin, simdilik kilitli kalsin"):
+# serbest mod baslangicta KILITLIDIR; ana oyunun hikayesi bitince (borc tamamen odenince: kayitta borc 0, serbest degil) KALICI olarak acilir.
+# Kalici = ayri anahtar: ana oyunda YENI OYUN / kayit silme kilidi geri kapatmaz. Kilitliyken mod secilemez / yuklenemez (f_modSec, f_modYukle).
+const SERBEST_ANAHTAR := "doner_serbest_acik"
 
 # su an oynanan oyun serbest mi (G.serbest; kayittan gelir)
 func f_serbest() -> bool:
 	return J.truth(J.getv(game.j_G, "serbest"))
 
-# acilista: hatirlanan modu uygula (kayit yuvasi); bu, kayit okunmadan ONCE cagrilir
+# serbest mod secilebilir mi (hikaye bitmis mi)
+func f_serbestAcik() -> bool:
+	return game.serbest_acik
+
+# kilidi KALICI olarak acar. true = bu cagriyla yeni acildi (duyuru icin game.serbest_yeni da isaretlenir); zaten aciksa false
+func f_serbestAc() -> bool:
+	if game.serbest_acik: return false
+	game.serbest_acik = true
+	game.serbest_yeni = true
+	game.storage.setItem(SERBEST_ANAHTAR, "1")
+	return true
+
+# kilidi geri kapatir (YALNIZ gelistirici konsolu / test): baslikta serbest secili ise once ana oyuna doner, kayitlara dokunulmaz.
+# Serbest bir oyun OYNANIRKEN (baslik disinda) reddedilir (false): ortasinda bellekteki ilerleme sifirlanirdi
+func f_serbestKilitle() -> bool:
+	if f_serbest() and str(J.getv(game.j_G, "scene")) != "title": return false
+	if game.mod_serbest: f_modSec(false)
+	game.serbest_acik = false
+	game.serbest_yeni = false
+	game.storage.removeItem(SERBEST_ANAHTAR)
+	return true
+
+# hikaye bitti mi: oynanan oyun ANA oyun (serbest degil) ve borc tamamen odendi (borc 0). Her kayit noktasinda (save_system.f_saveAll) sorulur;
+# borc odemesi, gun sonu taksidi ve gelistirici konsolu "SIFIR" ayni kapidan gecer.
+func f_hikayeBittiMi() -> bool:
+	var d: Variant = J.getv(game.j_G, "debt")
+	return not f_serbest() and (typeof(d) == TYPE_FLOAT or typeof(d) == TYPE_INT) and float(d) <= 0.0
+
+# acilista kayit okunmadan: ana oyun kaydinda borc 0 ise (eski surumde hikayeyi bitirmis oyuncu) kilit acik sayilir
+func _anaKayitBitmis() -> bool:
+	var raw: Variant = game.storage.getItem(KAYIT_NORMAL)
+	if raw == null: return false
+	var parser := JSON.new()
+	if parser.parse(str(raw)) != OK or not parser.data is Dictionary: return false
+	var d: Dictionary = parser.data
+	var borc: Variant = d.get("debt")
+	return not J.truth(d.get("serbest")) and (typeof(borc) == TYPE_FLOAT or typeof(borc) == TYPE_INT) and float(borc) <= 0.0
+
+# acilista: hatirlanan modu uygula (kayit yuvasi); bu, kayit okunmadan ONCE cagrilir. Kilitliyse hatirlanan "serbest" yok sayilir (kayitlara dokunulmaz)
 func f_modYukle() -> void:
-	game.mod_serbest = str(game.storage.getItem(MOD_ANAHTAR)) == "serbest"
+	game.serbest_acik = str(game.storage.getItem(SERBEST_ANAHTAR)) == "1"
+	game.serbest_yeni = false
+	if not game.serbest_acik and _anaKayitBitmis():
+		f_serbestAc()
+		game.serbest_yeni = false   # acilista bulunan eski ilerleme: duyuru yok (borc bitti karti zaten gosterilmisti)
+	game.mod_serbest = game.serbest_acik and str(game.storage.getItem(MOD_ANAHTAR)) == "serbest"
 	game.j_SAVEKEY = KAYIT_SERBEST if game.mod_serbest else KAYIT_NORMAL
 
 # baslikta modu degistirir: kayit yuvasi doner, baslikta gorunen "en iyi gun" vb. yeni yuvadan okunur. Hicbir kayda dokunmaz (YENI OYUN degil).
-func f_modSec(serbest: bool) -> void:
-	if game.mod_serbest == serbest and game.j_SAVEKEY == (KAYIT_SERBEST if serbest else KAYIT_NORMAL): return
+# Serbest mod KILITLIYKEN serbest istegi reddedilir (false doner, mod / kayit yuvasi degismez). true = istenen mod uygulandi
+func f_modSec(serbest: bool) -> bool:
+	if serbest and not game.serbest_acik: return false
+	if game.mod_serbest == serbest and game.j_SAVEKEY == (KAYIT_SERBEST if serbest else KAYIT_NORMAL): return true
 	game.mod_serbest = serbest
 	game.j_SAVEKEY = KAYIT_SERBEST if serbest else KAYIT_NORMAL
 	game.storage.setItem(MOD_ANAHTAR, "serbest" if serbest else "normal")
@@ -157,6 +206,7 @@ func f_modSec(serbest: bool) -> void:
 	J.setv(game.j_G, "prologueSeen", true if serbest else (J.truth(v) and J.truth(J.getv(v, "prologueSeen"))))
 	J.setv(game.j_G, "luck", (J.getv(v, "luck") if (J.truth(v) and J.truth(J.getv(v, "luck"))) else 0.0))
 	J.setv(game.j_G, "serbest", serbest)
+	return true
 
 # BASLA (kayit yok): serbest modda taze oyun kurulur (borc yok, prolog yok); ana oyunda eskisi gibi dogrudan giris
 func f_modBaslat() -> Variant:

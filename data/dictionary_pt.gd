@@ -1362,4 +1362,8 @@ const VALUE = {
 	"geliştirmeleri al, şube aç;": "compre melhorias, abra filiais;",
 	"en iyi dükkân sende olsun!": "e faça da sua a melhor loja!",
 	"Oyun modu": "Modo de jogo",
+	# Serbest mod KILIDI (23. tur): hikaye (ana oyun) bitince acilir
+	"Serbest mod: hikâyeyi bitirince açılır": "Modo livre: abre ao terminar a história",
+	"SERBEST MOD AÇILDI": "MODO LIVRE DESBLOQUEADO!",
+	"Başlık ekranından seçebilirsin.": "Escolha-o na tela de título.",
 }
