@@ -287,6 +287,11 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 	# acikken de bekler (pencerenin alt yazisini ve KAPAT dugmesini ortuyordu)
 	if J.truth(game.j_BRP.open) or J.truth(game.j_PAYP.open) or J.truth(game.j_CUSTOM.open) or J.truth(game.j_EVP.open) or J.truth(game.j_TARIFP.open):
 		return null
+	# 21. tur (bagimsiz denetim B-03): mola, shell penceresi (yardim / ayarlar / isim) ya da gun sonu karti aciksa BEKLER: eskiden
+	# karartmanin ustunde parlak duruyor ve suresi molada da akip gidiyordu (oyuncu molada acilan basarimi kacirabiliyordu)
+	var v_sahne_b: String = str(J.getv(game.j_G, "scene"))
+	if v_sahne_b == "pause" or v_sahne_b == "dayend" or J.truth(game.get("overlay_open")):
+		return null
 	v_it = J.getv(J.getv(game.j_BSQ, "kuyruk"), 0.0)
 	J.setv(v_it, "t", J.add(J.getv(v_it, "t"), v_dt))
 	v_sure = 3.4
@@ -304,7 +309,9 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 	v_by = floor((((game.j_H - J.getv(game.j_VIEW, "bot")) - BILDIRIM_ALT) - (v_h * v_k)) + 0.5)
 	# BIRLESIK (13. tur): dukkanda alttaki yukseltme karti acikken bildirim ust ortada durur; eskiden kartin tam ustune biniyor,
 	# ilk yatirimda (Ilk Yatirim basarimi) siradaki kademenin fiyatini / etkisini 3,4 sn gizliyordu
-	if str(J.getv(game.j_G, "scene")) == "shop" and J.truth(game.j_SHOP.get("kartAcik")):
+	# 21. tur (B-03): oyun sirasinda da ust ortada (HUD bandinin altinda) durur; eskiden altta DEPO panelinin alt satirlarini, "DOGRA"
+	# etiketini ve hazirlik tezgahini 3,4 sn ortuyordu
+	if (str(J.getv(game.j_G, "scene")) == "shop" and J.truth(game.j_SHOP.get("kartAcik"))) or str(J.getv(game.j_G, "scene")) == "play":
 		var v_ustY: float = (J.n(J.getv(game.j_VIEW, "top")) + 6.0) if J.gt(J.getv(game.j_VIEW, "top"), 0.0) else (J.n(J.getv(game.j_VIEW, "top")) + 31.0)
 		v_by = floor(v_ustY + 0.5)
 	game.j_BSQ["kutu"] = Rect2(v_bx, v_by, v_w, v_h)

@@ -200,6 +200,19 @@ func f_ftext(p_s: Variant = null, p_x: Variant = null, p_y: Variant = null, p_co
 	var v_opt: Variant = p_opt
 	v_s = game.localization.f_T(v_s)
 	v_opt = (v_opt if J.truth(v_opt) else {})
+	# 21. tur (bagimsiz denetim B-07 / A-02): ayni yerde ayni anda dogan yazilar (birden cok "PIDE HAZIR", ceza yazilari) ust uste
+	# binip okunmaz oluyordu. Yeni yazi, yaklasik ayni noktadaki TAZE bir yazinin ustune kaydirilir (en cok 3 basamak).
+	var v_sc_yeni: float = J.n(J.getv(v_opt, "sc")) if J.truth(J.getv(v_opt, "sc")) else 1.0
+	var v_yy: float = J.n(v_y)
+	for v_basamak in 3:
+		var v_cakisan := false
+		for v_o in game.j_FT:
+			if float(v_o.t) < 0.7 and absf(float(v_o.x) - J.n(v_x)) < 0.5 * (float(game.f_textW(str(v_o.s))) * float(v_o.sc) + float(game.f_textW(str(v_s))) * v_sc_yeni) and absf(float(v_o.y) - v_yy) < 7.0 * maxf(float(v_o.sc), v_sc_yeni):
+				v_cakisan = true
+				break
+		if not v_cakisan: break
+		v_yy -= 9.0 * v_sc_yeni
+	v_y = v_yy
 	J.method(game.j_FT, "push", [{"s": v_s, "x": v_x, "y": v_y, "col": v_col, "t": 0.0, "life": (J.getv(v_opt, "life") if J.truth(J.getv(v_opt, "life")) else 1.1), "vy": ((-J.n(22.0)) if J.eq(J.getv(v_opt, "vy"), null) else J.getv(v_opt, "vy")), "sc": (J.getv(v_opt, "sc") if J.truth(J.getv(v_opt, "sc")) else 1.0), "out": (J.getv(v_opt, "out") if J.truth(J.getv(v_opt, "out")) else J.getv(game.j_P, "ui5"))}])
 	if J.gt(J.getv(game.j_FT, "length"), 40.0):
 		J.method(game.j_FT, "shift", [])

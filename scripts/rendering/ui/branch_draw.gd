@@ -196,7 +196,7 @@ func f_drawBranchPanel(p_t: Variant = null) -> Variant:
 	if float(game.f_textW(v_solMetin)) + float(game.f_textW(v_sagMetin)) > v_satirW:
 		v_sagMetin = v_sagEtiket + J.s(game.math_utils.f_fmtShort(v_base))
 	game.text_draw.f_txt(v_solMetin, J.add(v_x, 14.0), J.add(v_y, 16.0), J.getv(game.j_P, "ui4"), {"maxw": v_satirW - float(game.f_textW(v_sagMetin))})
-	game.text_draw.f_txt(v_sagMetin, (J.add(v_x, v_w) - 14.0), J.add(v_y, 16.0), (J.getv(game.j_P, "au2") if J.gt(v_base, 0.0) else J.getv(game.j_P, "ui3")), {"align": "r"})
+	game.text_draw.f_txt(v_sagMetin, (J.add(v_x, v_w) - 14.0), J.add(v_y, 16.0), ("#8a5d00" if J.gt(v_base, 0.0) else J.getv(game.j_P, "ui3")), {"align": "r"})
 	J.setv(game.j_ctx, "globalAlpha", 0.3)
 	game.f_hl(J.add(v_x, 12.0), J.add(v_y, 26.0), (v_w - 24.0), J.getv(game.j_P, "ui2"))
 	J.setv(game.j_ctx, "globalAlpha", 1.0)
@@ -248,7 +248,7 @@ func f_drawBranchPanel(p_t: Variant = null) -> Variant:
 		else:
 			if (J.truth(v_isNext) and J.truth(v_kilitli)):
 				game.text_draw.f_txt("DÜKKÂN SEVİYESİ", (J.add(v_x, v_w) - 20.0), J.add(v_ry, 1.0), "#a8763a", {"align": "r"})
-				game.text_draw.f_txt(J.add(J.add(v_seviye, "/"), J.getv(v_b, "req")), (J.add(v_x, v_w) - 20.0), J.add(v_ry, 11.0), "#d8a84a", {"align": "r"})
+				game.text_draw.f_txt(J.add(J.add(v_seviye, "/"), J.getv(v_b, "req")), (J.add(v_x, v_w) - 20.0), J.add(v_ry, 11.0), "#8a5d00", {"align": "r"})
 			else:
 				if J.truth(v_isNext):
 					if J.truth(game.f_button((J.add(v_x, v_w) - 96.0), J.add(v_ry, 1.0), 76.0, 16.0, J.add("$", game.math_utils.f_fmtShort(J.getv(v_b, "p"))), ("#3f8a4a" if J.truth(v_afford) else "#6a3a3a"), v_afford)):
@@ -297,7 +297,7 @@ func f_drawBranchPanel(p_t: Variant = null) -> Variant:
 						game.branch_draw.f_sehreGit(v_mi)
 			else:
 				if J.truth(v_mKilit):
-					game.text_draw.f_txt(J.add(J.add(v_seviye, "/"), J.getv(v_mb, "req")), (J.add(v_x, v_w) - 20.0), J.add(v_mby, 6.0), "#d8a84a", {"align": "r"})
+					game.text_draw.f_txt(J.add(J.add(v_seviye, "/"), J.getv(v_mb, "req")), (J.add(v_x, v_w) - 20.0), J.add(v_mby, 6.0), "#8a5d00", {"align": "r"})
 				else:
 					if J.truth(game.f_button((J.add(v_x, v_w) - 96.0), J.add(v_mby, 2.0), 76.0, 16.0, J.add("$", game.math_utils.f_fmtShort(J.getv(v_mb, "p"))), ("#3f8a4a" if J.truth(v_alinabilir) else "#6a3a3a"), v_alinabilir)):
 						if J.ge(J.getv(game.j_G, "money"), J.getv(v_mb, "p")):
@@ -316,9 +316,11 @@ func f_drawBranchPanel(p_t: Variant = null) -> Variant:
 		J.setv(game.j_ctx, "globalAlpha", 0.3)
 		game.f_hl(J.add(v_x, 12.0), (v_fy - 6.0), (v_w - 24.0), J.getv(game.j_P, "ui2"))
 		J.setv(game.j_ctx, "globalAlpha", 1.0)
-		game.text_draw.f_txt((game.localization.f_T("Gelir o günkü servise göre artar; kira, maaş, malzeme düşülür.") if J.ge(J.getv(game.j_G, "city"), 0.0) else game.localization.f_T("Yeni şube açmak için önce dükkânı geliştir.")), J.add(v_x, (float(v_w) / float(2.0))), v_fy, J.getv(game.j_P, "ui4"), {"align": "c"})
+		var v_altm: String = str(game.localization.f_T("Gelir o günkü servise göre artar; kira, maaş, malzeme düşülür.")) if J.ge(J.getv(game.j_G, "city"), 0.0) else _alt_ipucu(v_owned, v_nList)
+		if v_altm != "":
+			game.text_draw.f_txt(v_altm, J.add(v_x, (float(v_w) / float(2.0))), v_fy, J.getv(game.j_P, "ui4"), {"align": "c"})
 		if J.gt(v_owned, 0.0):
-			game.text_draw.f_txt(game.localization.f_T("Bir şubede çalışırsan o şubenin geliri %50 artar."), J.add(v_x, (float(v_w) / float(2.0))), J.add(v_fy, 10.0), "#c8a44a", {"align": "c", "maxw": v_w - 24.0})
+			game.text_draw.f_txt(game.localization.f_T("Bir şubede çalışırsan o şubenin geliri %50 artar."), J.add(v_x, (float(v_w) / float(2.0))), J.add(v_fy, 10.0), "#8a5d00", {"align": "c", "maxw": v_w - 24.0})
 	if J.ge(J.getv(game.j_G, "city"), 0.0):
 		if J.truth(game.f_button((J.add(v_x, (float(v_w) / float(2.0))) - 132.0), (J.add(v_y, v_h) - 20.0), 124.0, 17.0, game.localization.f_T("BABANIN DÜKKÂNI"), "#6a4a2a", true)):
 			game.branch_draw.f_sehreGit((-J.n(1.0)))
@@ -331,3 +333,11 @@ func f_drawBranchPanel(p_t: Variant = null) -> Variant:
 			J.method(game.j_SFX, "uiBack", [])
 	game.modal_fx.f_bitir()
 	return null
+
+# 21. tur (bagimsiz denetim A-09): alt satir "dukkani gelistir" demeyi YALNIZ siradaki sube dukkan seviyesi yuzunden kilitliyse yapar;
+# seviye yetiyorsa asil engel parasi / sirasidir, hepsi aciksa satir bos kalir.
+func _alt_ipucu(p_owned: Variant, p_n: Variant) -> String:
+	var v_o: int = int(J.n(p_owned))
+	if v_o >= int(J.n(p_n)): return ""
+	if J.truth(game.progression_system.f_branchLocked(v_o, game.j_G)): return str(game.localization.f_T("Yeni şube açmak için önce dükkânı geliştir."))
+	return str(game.localization.f_T("Şubeler sırayla açılır: sıradakinin ücretini öde."))

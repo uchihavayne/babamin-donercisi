@@ -31,13 +31,30 @@ func _init() -> void:
 # oradaki kayit ve cihaz ayarlari SALT OKUNUR kopyalanir; eski klasore yazilmaz.
 static func eski_kaydi_tasi() -> void:
 	if "--test" in OS.get_cmdline_user_args(): return
-	var eski := OS.get_data_dir().path_join("Godot/app_userdata/My Father's Kebab Shop")
+	tasi_klasorden(OS.get_data_dir(), "user://")
+
+# 21. tur (bagimsiz denetim C-06): Godot'un kullanici klasoru Windows / macOS'ta ".../Godot/app_userdata", Linux'ta ".../godot/app_userdata"
+# (kucuk harf). Eskiden yalniz "Godot" denendigi icin Linux'ta (Steam Deck dahil) eski surumun kaydi hic bulunmazdi. Iki yazim da denenir.
+static func eski_klasor_adaylari(veri_klasoru: String) -> Array[String]:
+	var sonuc: Array[String] = []
+	for kok in ["Godot", "godot"]:
+		var yol: String = veri_klasoru.path_join(kok + "/app_userdata/My Father's Kebab Shop")
+		if not yol in sonuc: sonuc.append(yol)
+	return sonuc
+
+# veri_klasoru altindaki eski klasorden hedef_klasor'e kopyalar; hedefte olan dosyaya dokunmaz. Doner: tasinan dosya sayisi.
+static func tasi_klasorden(veri_klasoru: String, hedef_klasor: String) -> int:
+	var tasinan := 0
 	for ad in ["records.json", "device_settings.cfg"]:
-		var hedef: String = "user://" + ad
-		var kaynak: String = eski.path_join(ad)
-		if FileAccess.file_exists(hedef) or not FileAccess.file_exists(kaynak): continue
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://"))
-		DirAccess.copy_absolute(kaynak, ProjectSettings.globalize_path(hedef))
+		var hedef: String = hedef_klasor.path_join(ad)
+		if FileAccess.file_exists(hedef): continue
+		for eski in eski_klasor_adaylari(veri_klasoru):
+			var kaynak: String = eski.path_join(ad)
+			if not FileAccess.file_exists(kaynak): continue
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(hedef_klasor))
+			if DirAccess.copy_absolute(kaynak, ProjectSettings.globalize_path(hedef)) == OK: tasinan += 1
+			break
+	return tasinan
 
 func getItem(key: Variant) -> Variant:
 	return values.get(str(key))

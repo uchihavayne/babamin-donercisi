@@ -256,6 +256,18 @@ func f_deliver(p_c: Variant = null) -> Variant:
 	v_sauceOk = ((not J.truth(J.getv(v_ord, "sauce"))) if (not J.truth(J.getv(v_ord, "sauce"))) else J.eq(J.getv(v_it, "sauce"), J.getv(v_ord, "sauce")))
 	v_price = (game.recipe_system.f_itemPrice({"kind": "wrap", "grilled": J.getv(v_it, "grilled"), "sauce": (J.getv(v_ord, "sauce") if J.truth(v_sauceOk) else null)}, game.j_G) if J.eq(J.getv(v_it, "kind"), "wrap") else game.recipe_system.f_itemPrice(v_it, game.j_G))
 	v_q = 1.0
+	# 21. tur (bagimsiz denetim A-01 / A-02): ayni teslimde dogan ceza yazilari (EKSIK / ISTEDIGI GIBI DEGIL / SOS YANLIS) ayni noktaya
+	# biniyor ve eksik malzemede "istedigi gibi degil" sozu yaniltiyordu. Para / sabir kurallari AYNEN korunur; yalniz yazilar:
+	#  - her yazi bir oncekinin 12 px ustune cikar (ust uste binmez)
+	#  - malzeme yalnizca EKSIKSE (musteri bir seyi istemedigi halde eklenmemisse) tek yazi: "EKSIK! -%N", N = eksiklikten gelen TOPLAM kayip
+	#  - "ISTEDIGI GIBI DEGIL!" yalniz musterinin istemedigi bir malzeme eklenmisse
+	var v_taban: float = J.n(v_price)
+	var v_yazi_sira: int = 0
+	var v_secim_pre: Variant = (true if not J.eq(J.getv(v_it, "kind"), "wrap") else game.f_secimUyuyor(v_it, v_ord))
+	var v_istenmeyen: bool = false
+	if J.eq(J.getv(v_it, "kind"), "wrap") and v_it is Dictionary and v_ord is Dictionary:
+		for v_ing in v_ord.get("yok", []):
+			if float(v_it.get(game.ORDER_FIELDS[v_ing], 0)) != 0.0: v_istenmeyen = true
 	if (J.eq(J.getv(v_it, "kind"), "wrap") or J.eq(J.getv(v_it, "kind"), "plate")):
 		v_q = ((game.recipe_system.f_plateQuality(v_it) if J.eq(J.getv(v_it, "kind"), "plate") else game.f_wrapQuality(v_it)) if J.eq(J.getv(v_it, "quality"), null) else J.getv(v_it, "quality"))
 		v_price = max(2.0, floor((v_price * v_q) + 0.5))
@@ -264,7 +276,12 @@ func f_deliver(p_c: Variant = null) -> Variant:
 			J.setv(v_c, "line", game.math_utils.f_pick(game.j_LINES_CHEAP))
 			J.setv(v_c, "lineT", 1.8)
 			J.setv(v_c, "patience", max(0.05, (J.getv(v_c, "patience") - ((1.0 - v_q) * 0.35))))
-			game.effects.f_ftext(J.add(J.add(game.localization.f_T("EKSİK! -%"), floor(((1.0 - v_q) * 100.0) + 0.5)), game.math_utils.yuzde_sonu()), J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0), J.getv(game.j_P, "bad"), {"life": 1.3})
+			var v_kayip: float = (1.0 - v_q) * 100.0
+			if (not J.truth(v_secim_pre)) and not v_istenmeyen:
+				# eksiklik ayrica "secim uyumsuz" carpanini (x0,6) tetikler: oyuncuya GERCEK toplam kaybi goster
+				v_kayip = (1.0 - max(2.0, floor((J.n(v_price) * 0.6) + 0.5)) / maxf(1.0, v_taban)) * 100.0
+			game.effects.f_ftext(J.add(J.add(game.localization.f_T("EKSİK! -%"), floor(v_kayip + 0.5)), game.math_utils.yuzde_sonu()), J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0 - 12.0 * v_yazi_sira), J.getv(game.j_P, "bad"), {"life": 1.3})
+			v_yazi_sira += 1
 			J.method(game.j_SFX, "bad", [])
 	v_secimOk = (not J.eq(J.getv(v_it, "kind"), "wrap") if not J.eq(J.getv(v_it, "kind"), "wrap") else game.f_secimUyuyor(v_it, v_ord))
 	if (not J.truth(v_secimOk)):
@@ -275,7 +292,9 @@ func f_deliver(p_c: Variant = null) -> Variant:
 		J.setv(v_c, "line", game.math_utils.f_pick(game.j_LINES_SECIM))
 		J.setv(v_c, "lineT", 1.9)
 		J.setv(v_c, "patience", max(0.05, (J.getv(v_c, "patience") - 0.18)))
-		game.effects.f_ftext(game.localization.f_T("İSTEDİĞİ GİBİ DEĞİL!"), J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0), J.getv(game.j_P, "bad"), {"life": 1.3})
+		if v_istenmeyen or not J.eq(J.getv(v_it, "kind"), "wrap") or v_yazi_sira == 0:
+			game.effects.f_ftext(game.localization.f_T("İSTEDİĞİ GİBİ DEĞİL!"), J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0 - 12.0 * v_yazi_sira), J.getv(game.j_P, "bad"), {"life": 1.3})
+			v_yazi_sira += 1
 		J.method(game.j_SFX, "bad", [])
 	if (not J.truth(v_sauceOk)):
 		v_price = max(2.0, floor((v_price * 0.65) + 0.5))
@@ -285,7 +304,8 @@ func f_deliver(p_c: Variant = null) -> Variant:
 		J.setv(v_c, "line", game.math_utils.f_pick(game.j_LINES_SAUCE))
 		J.setv(v_c, "lineT", 1.9)
 		J.setv(v_c, "patience", max(0.05, (J.getv(v_c, "patience") - 0.18)))
-		game.effects.f_ftext("SOS YANLIŞ!", J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0), J.getv(game.j_P, "bad"), {"life": 1.3})
+		game.effects.f_ftext("SOS YANLIŞ!", J.getv(v_c, "x"), (J.getv(v_c, "y") - 60.0 - 12.0 * v_yazi_sira), J.getv(game.j_P, "bad"), {"life": 1.3})
+		v_yazi_sira += 1
 		J.method(game.j_SFX, "bad", [])
 	# Baba'nin Defteri: adiyla istenen tarif dogru sos + dogru malzeme + tam kalite teslim edilirse prim, ustalik sayaci
 	if J.eq(J.getv(v_it, "kind"), "wrap") and v_ord is Dictionary and v_ord.has("tarif") and J.truth(v_sauceOk) and J.truth(v_secimOk) and J.ge(v_q, 0.99) and not J.truth(J.getv(v_c, "homeless")):

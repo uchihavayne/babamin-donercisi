@@ -81,7 +81,7 @@ func f_gunSonu() -> void:
 	st["itibarFark"] = fark
 	if absf(fark) >= FARK_GOSTER:
 		var yaz: String = str(game.localization.f_T("İTİBAR")) + (" +" if fark > 0.0 else " -") + game.math_utils.f_fmtOndalik(absf(fark), 1)
-		game.effects.f_ftext(yaz, float(game.j_W) / 2.0, 22.0, J.getv(game.j_P, "au1") if fark > 0.0 else "#e2483a", {"life": 2.2, "sc": 1.5})
+		game.effects.f_ftext(yaz, float(game.j_W) / 2.0, 42.0, J.getv(game.j_P, "au1") if fark > 0.0 else "#ff6b5b", {"life": 2.2, "sc": 1.5})   # 21. tur (B-02): tabelanin ALTINDA (opak oldugu ilk 1,3 sn y 34-42 bandinda kalir; eskiden y=22: tabela yazisinin ustune biniyor, kirmizi ustune kirmizi)
 
 # satir ilk gorundugu gunun ilk odemesinde bir kez ne oldugunu soyler (customer_system.f_payCustomer); ogretici gunlerinde sessiz
 func f_ipucu() -> void:

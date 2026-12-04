@@ -388,32 +388,39 @@ func disconnected(id: int) -> void:
 	device = -1
 	if game.j_G.scene == "play": game.j_G.scene = "pause"
 
-func back() -> void:
+# true: geri istegi bir sey yapti (hareket iptali, istasyon, metin girisi, panel, sandik, mola); false: yapilacak bir sey yoktu
+# (kabuk bunu baslik ekraninda "uygulamadan cik" diye yorumlar: Android'de quit_on_go_back=false, geri tusunu oyun kendisi isler).
+func back() -> bool:
 	if quick_cut_active or game.j_IN.down or not pointer_events.is_empty():
 		cancel_gesture()
-		return
-	if station_mode() and game.stations.back(): return
+		return true
+	if station_mode() and game.stations.back(): return true
 	if game.j_TEXTIN.active:
 		game.j_TEXTIN.cancel = true
-		return
+		return true
 	for panel in ["CUSTOM", "PAYP", "BRP", "SESP", "STATS", "BSP", "TARIFP"]:
 		var state: Dictionary = game.get("j_" + panel)
 		if state.get("open", false):
 			state.open = false
 			if state.has("tutulan"): state.tutulan = null
-			return
+			return true
 	if game.j_G.crate.open:
 		game.j_G.crate.open = false
-		return
-	pause()
+		return true
+	return pause()
 
-func pause() -> void:
+# true: sahne play <-> pause arasinda degisti
+func pause() -> bool:
 	release_all()
-	if game.j_G.scene == "play": game.j_G.scene = "pause"
+	if game.j_G.scene == "play":
+		game.j_G.scene = "pause"
+		return true
 	elif game.j_G.scene == "pause":
 		# Close an overlaid panel before returning to a running day.
 		for panel in ["SESP", "STATS", "BSP", "TARIFP"]: game.get("j_" + panel).open = false
 		game.j_G.scene = "play"
+		return true
+	return false
 
 func begin_targets() -> void:
 	next_targets.clear()

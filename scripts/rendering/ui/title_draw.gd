@@ -1,6 +1,9 @@
 # Title draw. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
+# YENI OYUN onayi bekleniyor mu (kayit varken)
+var yeni_onay := false
+
 # ui.js:513
 func f_drawTitle(p_t: Variant = null) -> Variant:
 	var v_i: Variant = null
@@ -108,15 +111,29 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 	v_bx = floor(((float(game.j_W) / float(2.0)) - (float(v_bw) / float(2.0))) + 0.5)
 	v_by = max(v_ust, floor(J.add(v_ust, (float((((v_sy - 2.0) - v_ust) - v_yigin)) / float(2.0))) + 0.5))
 	if J.truth(v_hasSave):
-		if J.truth(game.f_button(v_bx, v_by, v_bw, 26.0, "DEVAM ET", "#3f8a4a", true)):
-			J.method(game.j_SFX, "ui", [])
-			game.save_system.f_loadAndGo()
-		if J.truth(game.f_button(v_bx, J.add(v_by, 30.0), v_bw, 22.0, "YENİ OYUN", J.getv(game.j_P, "red1"))):
-			J.method(game.j_SFX, "ui", [])
-			game.f_clearSave()
-			game.session_system.f_resetProgress()
-			game.session_system.f_goIntro()
+		if yeni_onay:
+			# 21. tur (bagimsiz denetim A-03): YENI OYUN kaydi geri alinamaz silerdi ve DEVAM ET'in 4 px altindaydi (telefonda kazara basma).
+			# Artik ikinci bir onay ister: uyari + VAZGEC / SIL. Kayit yalniz SIL ile silinir.
+			game.text_draw.f_txt(game.localization.f_T("İLERLEME SİLİNECEK!"), (float(game.j_W) / float(2.0)), J.add(v_by, 8.0), "#ff8a7a", {"align": "c"})
+			var v_yarim: float = floor((v_bw - 4.0) / 2.0)
+			if J.truth(game.f_button(v_bx, J.add(v_by, 30.0), v_yarim, 22.0, "VAZGEÇ", "#3f8a4a", true)):
+				J.method(game.j_SFX, "uiBack", [])
+				yeni_onay = false
+			if J.truth(game.f_button(J.add(v_bx, v_yarim + 4.0), J.add(v_by, 30.0), v_yarim, 22.0, "SİL", J.getv(game.j_P, "red1"))):
+				J.method(game.j_SFX, "ui", [])
+				yeni_onay = false
+				game.f_clearSave()
+				game.session_system.f_resetProgress()
+				game.session_system.f_goIntro()
+		else:
+			if J.truth(game.f_button(v_bx, v_by, v_bw, 26.0, "DEVAM ET", "#3f8a4a", true)):
+				J.method(game.j_SFX, "ui", [])
+				game.save_system.f_loadAndGo()
+			if J.truth(game.f_button(v_bx, J.add(v_by, 30.0), v_bw, 22.0, "YENİ OYUN", J.getv(game.j_P, "red1"))):
+				J.method(game.j_SFX, "ui", [])
+				yeni_onay = true
 	else:
+		yeni_onay = false
 		if J.truth(game.f_button(v_bx, v_by, v_bw, 30.0, "BAŞLA", J.getv(game.j_P, "red1"), true)):
 			J.method(game.j_SFX, "ui", [])
 			game.session_system.f_goIntro()
@@ -242,35 +259,35 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt(game.itibar_system.f_etkiMetni(), v_ix + game.itibar_system.YILDIZ_SATIR + game.itibar_system.YILDIZ_BOSLUK, v_sy2, J.getv(game.j_P, "ui3"))
 		v_sy2 = J.add(v_sy2, 12.0)
 	if J.truth(v_yagmur):
-		game.text_draw.f_txt("☂ YAĞMURLU GÜN", (float(game.j_W) / float(2.0)), v_sy2, "#6b9ad8", {"align": "c"})
+		game.text_draw.f_txt("☂ YAĞMURLU GÜN", (float(game.j_W) / float(2.0)), v_sy2, "#2f5f9e", {"align": "c"})
 		v_sy2 = J.add(v_sy2, 10.0)
 		game.text_draw.f_txt("az müşteri • bol paket sipariş", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), v_mw)
 		v_sy2 = J.add(v_sy2, 12.0)
 	else:
 		if J.eq(J.getv(game.j_G, "weather"), "kar"):
-			game.text_draw.f_txt("KARLI GÜN", (float(game.j_W) / float(2.0)), v_sy2, "#5f8fc0", {"align": "c"})
+			game.text_draw.f_txt("KARLI GÜN", (float(game.j_W) / float(2.0)), v_sy2, "#2c5d8f", {"align": "c"})
 			v_sy2 = J.add(v_sy2, 10.0)
 			game.text_draw.f_txt("seyrek müşteri • sabırlı • bahşiş bol", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), v_mw)
 			v_sy2 = J.add(v_sy2, 12.0)
 		else:
 			if J.eq(J.getv(game.j_G, "weather"), "sicak"):
-				game.text_draw.f_txt("SICAK DALGASI", (float(game.j_W) / float(2.0)), v_sy2, "#ffc86a", {"align": "c"})
+				game.text_draw.f_txt("SICAK DALGASI", (float(game.j_W) / float(2.0)), v_sy2, "#9a4f00", {"align": "c"})
 				v_sy2 = J.add(v_sy2, 10.0)
 				game.text_draw.f_txt("herkes içecek ister • sabır az • ızgara çabuk yakar", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), v_mw)
 				v_sy2 = J.add(v_sy2, 12.0)
 	if J.truth(J.getv(game.j_G, "macGun")):
-		game.text_draw.f_txt("MAÇ GÜNÜ", (float(game.j_W) / float(2.0)), v_sy2, "#8ad86a", {"align": "c"})
+		game.text_draw.f_txt("MAÇ GÜNÜ", (float(game.j_W) / float(2.0)), v_sy2, "#2c7a22", {"align": "c"})
 		v_sy2 = J.add(v_sy2, 10.0)
 		game.text_draw.f_txt("gün ortasında taraftar akını — acele ederler, bahşiş bol", (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), v_mw)
 		v_sy2 = J.add(v_sy2, 12.0)
 	if not v_kural.is_empty():
 		# 12. tur: oynanan sehrin kurali + ziyaret primi
-		game.text_draw.f_txt(str(game.localization.f_T("ŞEHİR KURALI: ")) + str(game.localization.f_T(str(v_kural.ad))), (float(game.j_W) / float(2.0)), v_sy2, "#ffd75e", {"align": "c", "maxw": v_pw - 16.0})
+		game.text_draw.f_txt(str(game.localization.f_T("ŞEHİR KURALI: ")) + str(game.localization.f_T(str(v_kural.ad))), (float(game.j_W) / float(2.0)), v_sy2, "#7a4f00", {"align": "c", "maxw": v_pw - 16.0})
 		v_sy2 = J.add(v_sy2, 10.0)
 		game.text_draw.f_txt(str(game.localization.f_T(str(v_kural.acik))), (float(game.j_W) / float(2.0)), v_sy2, J.getv(game.j_P, "ui3"), v_mw)
 		v_sy2 = J.add(v_sy2, 11.0)
 		if game.city_rules.f_ziyaretTaban(game.j_G) > 0.0:
-			game.text_draw.f_txt("bu şubede çalışırsan geliri %50 artar", (float(game.j_W) / float(2.0)), v_sy2, "#8ad86a", v_mw)
+			game.text_draw.f_txt("bu şubede çalışırsan geliri %50 artar", (float(game.j_W) / float(2.0)), v_sy2, "#2c7a22", v_mw)
 			v_sy2 = J.add(v_sy2, 12.0)
 	if (J.gt(J.getv(game.j_G, "sceneT"), 0.4) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy2, 2.0), 92.0, 18.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
 		J.method(game.j_SFX, "bell", [])

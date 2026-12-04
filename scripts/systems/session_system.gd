@@ -294,7 +294,10 @@ func _closure_253(_args: Array, _captures: Dictionary = {}) -> Variant:
 	return null
 
 func _closure_254(_args: Array, _captures: Dictionary = {}) -> Variant:
-	return (J.ge(J.getv(J.getv(game.j_G, "stock"), "yogurt"), game.j_YOGURT_NEED) if J.ge(J.getv(J.getv(game.j_G, "stock"), "pickle"), game.j_PICKLE_NEED) else J.ge(J.getv(J.getv(game.j_G, "stock"), "pickle"), game.j_PICKLE_NEED))
+	# 21. tur (bagimsiz denetim A-06): ogretici stoku TAM doldurtur (2 x ihtiyac = iki kutu tiklamasi). Eskiden 4'e ulasinca bitiyordu;
+	# ogretici durumu 4'er harcayinca oyuncu 2 turşu / 2 yogurtla ilk gercek gune girip ilk musteride eksik durum yapip ceza yiyordu.
+	var v_stok: Variant = J.getv(game.j_G, "stock")
+	return J.ge(J.getv(v_stok, "pickle"), game.j_PICKLE_NEED * 2.0) and J.ge(J.getv(v_stok, "yogurt"), game.j_YOGURT_NEED * 2.0)
 	return null
 
 func _closure_255(_args: Array, _captures: Dictionary = {}) -> Variant:

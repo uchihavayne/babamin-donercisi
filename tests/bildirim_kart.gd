@@ -1,5 +1,7 @@
 # BASARIM BILDIRIMI / YUKSELTME KARTI (birlesik surum, 13. tur): dukkanda alttaki yukseltme karti (fiyat, etki) acikken basarim
-# bildirimi karti ORTMEZ (ust ortada durur); kart yokken ve diger sahnelerde eskisi gibi altta kalir.
+# bildirimi karti ORTMEZ (ust ortada durur); kart yokken (dukkan) eskisi gibi altta kalir.
+# 21. tur (bagimsiz denetim B-03): OYUN sirasinda da ust ortada durur (altta DEPO panelinin alt satirlarini / DOGRA etiketini ortuyordu);
+# MOLA, gun sonu karti ya da shell penceresi acikken BEKLER (karartmanin ustunde parlak duruyor, suresi akip gidiyordu).
 #   godot --headless --path . --script tests/bildirim_kart.gd --quit-after 3000 -- --test
 extends SceneTree
 var game: Node
@@ -72,14 +74,33 @@ func run() -> void:
 	step(2)
 	bildir()
 	kutu = game.j_BSQ.kutu
-	check(str(game.j_G.scene) == "play" and kutu.position.y > 150.0, "in the play scene the toast stays at the bottom (%s)" % str(kutu))
+	check(str(game.j_G.scene) == "play" and kutu.position.y < 60.0 and kutu.position.y >= 25.0, "in the play scene the toast sits at the top, below the HUD band (%s)" % str(kutu))
+	# oyun sirasinda alt serit (DEPO paneli / DOGRA etiketi / hazirlik tezgahi, y >= 200) bildirimle ortusmez
+	check(kutu.end.y < 200.0, "the play-scene toast clears the bottom strip (%s)" % str(kutu))
+	# mola: bildirim bekler (zaman akmaz, cizilmez)
+	game.j_BSQ.kuyruk = [{"b": game.j_BASARIM[0], "t": 1.0}]
+	game.j_G.scene = "pause"
+	game.j_BSQ.erase("kutu")
+	step(30)
+	check(not game.j_BSQ.has("kutu") and is_equal_approx(float(game.j_BSQ.kuyruk[0].t), 1.0), "the toast waits during the pause (no drawing, timer frozen)")
+	game.j_G.scene = "play"
+	step(2)
+	check(game.j_BSQ.has("kutu") and float(game.j_BSQ.kuyruk[0].t) > 1.0, "the toast resumes after the pause")
+	# shell penceresi (yardim / ayarlar) acik: bekler
+	game.j_BSQ.kuyruk = [{"b": game.j_BASARIM[0], "t": 1.0}]
+	game.overlay_open = true
+	game.j_BSQ.erase("kutu")
+	step(30)
+	check(not game.j_BSQ.has("kutu") and is_equal_approx(float(game.j_BSQ.kuyruk[0].t), 1.0), "the toast waits while a shell window is open")
+	game.overlay_open = false
 	game.j_G.stat.earned = 500.0; game.j_G.stat.wraps = 10.0
 	game.session_system.f_endDay()
 	game.tarif_system.f_durum().yeni = []
 	step(2)
-	bildir()
-	kutu = game.j_BSQ.kutu
-	check(str(game.j_G.scene) == "dayend" and kutu.position.y > 150.0, "in the day-end scene the toast stays at the bottom (%s)" % str(kutu))
+	game.j_BSQ.kuyruk = [{"b": game.j_BASARIM[0], "t": 1.0}]
+	game.j_BSQ.erase("kutu")
+	step(30)
+	check(str(game.j_G.scene) == "dayend" and not game.j_BSQ.has("kutu") and is_equal_approx(float(game.j_BSQ.kuyruk[0].t), 1.0), "in the day-end scene the toast waits for the card to close")
 	# 4) kart kapaninca (secim kalkinca) bildirim tekrar altta
 	kur("shop")
 	game.j_SHOP.sec = "knife"

@@ -66,7 +66,7 @@ func f_uncleUse() -> Variant:
 	var v_it: Variant = null
 	if (not J.truth(game.helper_system.f_uncleReady())):
 		if J.eq(J.method(game.j_TUN, "uncleUses", [game.j_G]), 0.0):
-			game.session_system.f_say("Dayı için upgrade al!")
+			game.session_system.f_say("Dayı için geliştirme al!")
 		else:
 			if J.le(J.getv(J.getv(game.j_G, "uncle"), "left"), 0.0):
 				game.session_system.f_say("Dayının hakkı kalmadı")

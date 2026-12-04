@@ -239,7 +239,87 @@ func f_loadGame() -> Variant:
 		game.j_SAVE_DURUM = "bozuk"
 		return null
 	if not data.has("sema"): data.sema = 1.0
+	data = kayit_temizle(data)
 	game.j_SAVE_DURUM = "ok"
+	return data
+
+# ---------------------------------------------------------------------------
+# KAYIT DOGRULAMA (21. tur, bagimsiz denetim C-05): ilerleme kaydi JSON olarak gecerli ama alan turleri bozuk olabilir (elle duzenleme,
+# arac, bozuk disk; ornek money:"5000"). Eskiden alanlar yalniz "dogruluk" ile alinirdi: tur bozuk deger her karede betik hatasi uretir
+# ve ayni turle yeniden yazilirdi (kendiliginden duzelmez). Artik yuklerken her alanin turu / araligi dogrulanir; gecersiz olan
+# atilir (oyun varsayilani uygular), aralik disi olan siniri alir. tarif / hikaye / icra kendi modullerinde dogrulanir.
+# Sinirlar KURAL degil, koruma sinirlaridir (gercek oyunun ulasamayacagi buyuklukler).
+const KAYIT_SAYI := {"day": [1.0, 9999.0], "best": [1.0, 9999.0], "money": [-1.0e12, 1.0e12], "totalSold": [0.0, 1.0e12], "debt": [0.0, 1.0e13],
+	"luck": [-1.0e6, 1.0e6], "fpara": [0.0, 1.0e13], "fgun": [0.0, 9999.0], "fbatik": [0.0, 1.0e13], "ev": [0.0, 1.0e13],
+	"ozelHedef": [0.0, 1.0e6], "rakipHedef": [0.0, 1.0e6], "rakipSeri": [0.0, 1.0e6], "macHedef": [0.0, 1.0e6]}
+const KAYIT_TAMSAYI := {"branch": [0.0, 20.0], "city": [-1.0, 20.0]}
+const KAYIT_MANTIK := ["prologueSeen", "dersGorulmus", "rakipKapandi"]
+const KAYIT_SOZLUK := ["stats", "custom", "moto", "ozelGecmis"]
+var kayit_onarilan := 0   # son yuklemede atilan / sinirlanan alan sayisi (test ve tanilama icin)
+
+func _sayi_mi(v: Variant) -> bool:
+	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and is_finite(float(v))
+
+func _tur_ayni(v: Variant, ornek: Variant) -> bool:
+	if typeof(ornek) == TYPE_INT or typeof(ornek) == TYPE_FLOAT: return _sayi_mi(v)
+	if ornek == null: return true
+	return typeof(v) == typeof(ornek)
+
+func kayit_temizle(data: Dictionary) -> Dictionary:
+	kayit_onarilan = 0
+	for k in KAYIT_SAYI:
+		if not data.has(k): continue
+		var r: Array = KAYIT_SAYI[k]
+		if _sayi_mi(data[k]):
+			var c := clampf(float(data[k]), float(r[0]), float(r[1]))
+			if c != float(data[k]): kayit_onarilan += 1
+			data[k] = c
+		else:
+			data.erase(k)
+			kayit_onarilan += 1
+	for k in KAYIT_TAMSAYI:
+		if not data.has(k): continue
+		var r: Array = KAYIT_TAMSAYI[k]
+		if _sayi_mi(data[k]):
+			var c := clampf(floorf(float(data[k]) + 0.5), float(r[0]), float(r[1]))
+			if c != float(data[k]): kayit_onarilan += 1
+			data[k] = c
+		else:
+			data.erase(k)
+			kayit_onarilan += 1
+	for k in KAYIT_MANTIK:
+		if data.has(k) and typeof(data[k]) != TYPE_BOOL:
+			if _sayi_mi(data[k]): data[k] = float(data[k]) != 0.0
+			else: data.erase(k)
+			kayit_onarilan += 1
+	if data.has("up"):
+		if data.up is Dictionary:
+			var up: Dictionary = {}
+			for id in data.up:
+				if _sayi_mi(data.up[id]): up[id] = clampf(floorf(float(data.up[id]) + 0.5), 0.0, 99.0)
+				else: kayit_onarilan += 1
+			data.up = up
+		else:
+			data.erase("up")
+			kayit_onarilan += 1
+	for k in KAYIT_SOZLUK:
+		if not data.has(k): continue
+		if not data[k] is Dictionary:
+			data.erase(k)
+			kayit_onarilan += 1
+			continue
+		var ornek: Variant = game.j_G.get(k) if game.j_G is Dictionary else null
+		if ornek is Dictionary:
+			for id in ornek:
+				var varsayilan: Variant = ornek[id].duplicate(true) if (ornek[id] is Dictionary or ornek[id] is Array) else ornek[id]
+				if not data[k].has(id):
+					data[k][id] = varsayilan   # eski surumde olmayan alan: varsayilan (hata sayilmaz)
+				elif not _tur_ayni(data[k][id], ornek[id]):
+					data[k][id] = varsayilan
+					kayit_onarilan += 1
+	if data.has("bs") and data.bs != null and not data.bs is Dictionary:
+		data.erase("bs")
+		kayit_onarilan += 1
 	return data
 
 

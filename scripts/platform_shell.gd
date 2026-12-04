@@ -270,10 +270,21 @@ func _notification(what: int) -> void:
 	if game == null or game.controls == null: return
 	if what == NOTIFICATION_APPLICATION_PAUSED: cancel_capture()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if modal.visible:
-			if modal_kind == "name": game.j_TEXTIN.cancel = true
-			close_modal()
-		else: game.controls.back()
+		if geri_istegi():
+			if game.has_method("f_appPause"): game.f_appPause()   # cikmadan once bekleyen ilerleme / titresim temizligi
+			get_tree().quit()
+
+# Android sistem geri tusu (NOTIFICATION_WM_GO_BACK_REQUEST). project.godot'ta quit_on_go_back=false: motor kendiliginden
+# kapatmaz; once acik pencere / panel / mola islenir. true doner YALNIZ baslik ekraninda ve yapilacak baska bir sey yokken:
+# cagiran uygulamadan cikar (Android'de kok ekranda geri = cik). Test bunu dogrudan cagirir (_notification test kipinde calismaz).
+func geri_istegi() -> bool:
+	if game == null or game.controls == null: return false
+	if modal.visible:
+		if modal_kind == "name": game.j_TEXTIN.cancel = true
+		close_modal()
+		return false
+	if game.controls.back(): return false
+	return str(game.j_G.scene) == "title"
 
 func _input(event: InputEvent) -> void:
 	if game == null: return

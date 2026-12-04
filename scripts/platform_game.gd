@@ -531,7 +531,7 @@ func f_doSlice() -> Variant:
 	mouse_cut_travel = 0.0
 	var k := kesim_baslat(gorunur)
 	var uc := bicak_ucu() if gorunur else Vector2(koni_sol_x(kesim_supurme_y(k)) + 1.0, kesim_supurme_y(k))
-	var cut_y := clampf(float(j_IN.y), float(j_LAY.spit.top) + 14, float(j_LAY.spit.bot) - 20)
+	var cut_y := clampf(float(j_IN.y) if gorunur else uc.y, float(j_LAY.spit.top) + 14, float(j_LAY.spit.bot) - 20)   # 21. tur (B-12): suzulen bicakta rozet bicagin yuksekliginde (imlecin degil)
 	cut_marks.append({"age": 0.0, "y": cut_y, "amount": int(j_G.meat - before), "x": uc.x})
 	if cut_marks.size() > 3: cut_marks.pop_front()
 	# temel kesim 5 parcacigi (et kivrimi / kirinti / kivilcim) donerin ORTASINDAN (cx - 12) atar: bicakla ilgisiz bir yerden cikip seritlerle
