@@ -288,7 +288,9 @@ func run() -> void:
 	check(yazi_var("İTİBAR +0,5"), "and floats 'İTİBAR +0,5'")
 	check(yazi_renk("İTİBAR +") == J.getv(game.j_P, "au1"), "the gain is gold")
 	var f_yer: Variant = yazi_ogesi("İTİBAR +")
-	check(f_yer != null and is_equal_approx(float(f_yer.x), float(game.j_W) / 2.0) and float(f_yer.y) >= 8.0 and float(f_yer.y) <= 36.0, "the floating text is centered near the top, above the day-end card (%s)" % [("%s,%s" % [f_yer.x, f_yer.y]) if f_yer != null else "none"])
+	# 21. tur (B-02): yazi tabelanin yazisinin (x 230-320) ve gun sonu kartinin baslik sekmesinin ustune binmez: sag ust kosede, kartin ustunde
+	var f_w: float = float(game.f_textW(str(f_yer.s))) * float(f_yer.sc) if f_yer != null else 0.0
+	check(f_yer != null and float(f_yer.x) - f_w * 0.5 >= 330.0 and float(f_yer.x) + f_w * 0.5 <= float(game.j_W) - 4.0 and float(f_yer.y) >= 8.0 and float(f_yer.y) <= 36.0, "the floating text sits at the top right, clear of the shop sign and the day-end card title (%s)" % [("%s,%s w%s" % [f_yer.x, f_yer.y, f_w]) if f_yer != null else "none"])
 	fresh(6.0)
 	gun_notu_kur(8.0, 2.0)
 	game.j_FT.clear()

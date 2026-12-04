@@ -249,7 +249,7 @@ func f_loadGame() -> Variant:
 # ve ayni turle yeniden yazilirdi (kendiliginden duzelmez). Artik yuklerken her alanin turu / araligi dogrulanir; gecersiz olan
 # atilir (oyun varsayilani uygular), aralik disi olan siniri alir. tarif / hikaye / icra kendi modullerinde dogrulanir.
 # Sinirlar KURAL degil, koruma sinirlaridir (gercek oyunun ulasamayacagi buyuklukler).
-const KAYIT_SAYI := {"day": [1.0, 9999.0], "best": [1.0, 9999.0], "money": [-1.0e12, 1.0e12], "totalSold": [0.0, 1.0e12], "debt": [0.0, 1.0e13],
+const KAYIT_SAYI := {"day": [1.0, 9999.0], "best": [0.0, 9999.0], "money": [-1.0e12, 1.0e12], "totalSold": [0.0, 1.0e12], "debt": [0.0, 1.0e13],
 	"luck": [-1.0e6, 1.0e6], "fpara": [0.0, 1.0e13], "fgun": [0.0, 9999.0], "fbatik": [0.0, 1.0e13], "ev": [0.0, 1.0e13],
 	"ozelHedef": [0.0, 1.0e6], "rakipHedef": [0.0, 1.0e6], "rakipSeri": [0.0, 1.0e6], "macHedef": [0.0, 1.0e6]}
 const KAYIT_TAMSAYI := {"branch": [0.0, 20.0], "city": [-1.0, 20.0]}

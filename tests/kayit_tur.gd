@@ -91,6 +91,12 @@ func run() -> void:
 	check(d is Dictionary and typeof(d.get("rakipKapandi")) == TYPE_BOOL and d.rakipKapandi == true, "f_loadGame: rakipKapandi:1 -> true")
 	check(d is Dictionary and d.get("branch") == 2.0, "f_loadGame: branch:2.4 -> 2")
 	check(d is Dictionary and not d.has("luck"), "f_loadGame: luck:'sans' atilir")
+	# 4c) best:0 yeni oyunun mesru ilk degeridir (sinir alt degeri 1 olsaydi her yuklemede 0 -> 1 degisir, module_snapshot "save" kirilir)
+	v = saglam(); v.best = 0.0; v.sema = game.j_SAVE_SEMA
+	game.storage.setItem(game.j_SAVEKEY, JSON.stringify(v))
+	d = game.f_loadGame()
+	check(d is Dictionary and float(d.get("best", -1.0)) == 0.0, "f_loadGame: best:0 (yeni oyun degeri) 0 olarak kalir")
+	check(game.save_system.kayit_onarilan == 0, "best:0 onarim sayilmaz (%s)" % game.save_system.kayit_onarilan)
 	# 5) bozuk kayit tamamen: oyun yeni oyun akisina duser
 	game.storage.setItem(game.j_SAVEKEY, "[1,2,3]")
 	check(game.f_loadGame() == null, "dizi biciminde kayit reddedilir")
