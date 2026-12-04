@@ -51,7 +51,11 @@ if [ ! -f "$HTML" ]; then
 fi
 if command -v node > /dev/null 2>&1; then
 	NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}" node qa/web/kara_kutu.js "$HTML" "$CIKTI" $HIZLI > "$CIKTI/kara_kutu.log" 2>&1
+	KK=$?
+	echo "$KK" > "$CIKTI/kara_kutu_cikis.txt"
 	tail -n 3 "$CIKTI/kara_kutu.log"
+	# 0 = temiz, 1 = ENGEL bulundu (rapor yine yazilir), baska = betik coktu / calismadi (rapor yok): nedeni gorunur olsun
+	if [ "$KK" != "0" ] && [ "$KK" != "1" ]; then echo "   KARA KUTU CALISMADI (cikis $KK): $CIKTI/kara_kutu.log"; fi
 else
 	echo "   node yok: kara kutu calistirilamadi"
 	exit 2
@@ -61,10 +65,20 @@ if [ "$TAM" = "1" ]; then
 	echo "== birim ve gorsel testler (tests/hepsi.sh; uzun surer)"
 	GODOT="$GODOT" sh tests/hepsi.sh > "$CIKTI/testler.log" 2>&1
 	SON="$(tail -n 1 "$CIKTI/testler.log")"
-	case "$SON" in
-		"HEPSI GECTI") printf '{"durum": "GECTI"}\n' > "$CIKTI/testler.json" ;;
-		*) printf '{"durum": "KALDI", "kalan": "%s"}\n' "$(printf '%s' "$SON" | tr -d '"\\')" > "$CIKTI/testler.json" ;;
-	esac
+	# sonuc kanitli yazilir: hangi commit, calisma agaci temiz miydi, log degismemis mi (ozet_yaz.py bunlari dogrular)
+	"$PY" - "$CIKTI" "$SON" <<'PYEOF'
+import hashlib, json, subprocess, sys, datetime
+klasor, son = sys.argv[1], sys.argv[2]
+def git(*a):
+    try:
+        return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        return ""
+h = hashlib.sha256(open(klasor + "/testler.log", "rb").read()).hexdigest()
+d = {"durum": "GECTI" if son.strip() == "HEPSI GECTI" else "KALDI", "kalan": "" if son.strip() == "HEPSI GECTI" else son.strip()[:300],
+     "commit": git("rev-parse", "HEAD"), "kirli": bool(git("status", "--porcelain")), "log_sha256": h, "zaman": datetime.datetime.now().isoformat(timespec="seconds")}
+open(klasor + "/testler.json", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+PYEOF
 	echo "   $SON"
 fi
 

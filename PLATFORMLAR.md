@@ -93,7 +93,7 @@ PS4/PS5 için sahte bir export profili eklenmedi. Godot'un standart açık kayna
 
 Resmî yönergeler: [Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html), [iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html), [farklı çözünürlükler](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html).
 
-Yerel önkoşulları görmek için `python3 tools/check_platforms.py` çalıştır. Bu araç kurulum yapmaz, şifre veya imza dosyası okumaz. Hazırlama sırasında Android SDK ve Xcode klasörleri vardı; Godot 4.7.1 dışa aktarma şablonları yoktu. Dolayısıyla bu pakette EXE/APK/IPA/PlayStation uygulaması yoktur. Doğrulama için Godot kaynak PCK paketi üretildi ve kurulu Godot motoruyla açıldı; bu bağımsız Windows uygulaması değildir.
+Yerel önkoşulları görmek için `python3 tools/check_platforms.py` çalıştır. Bu araç kurulum yapmaz, şifre veya imza dosyası okumaz. Hazırlama sırasında Android SDK ve Xcode klasörleri vardı; Godot 4.7.1 dışa aktarma şablonları yoktu (21. tur: sonradan 4.7.2 şablonlarıyla Web / Linux / Windows / macOS paketleri üretildi, bkz. PAKETLEME.md). Dolayısıyla bu pakette EXE/APK/IPA/PlayStation uygulaması yoktur. Doğrulama için Godot kaynak PCK paketi üretildi ve kurulu Godot motoruyla açıldı; bu bağımsız Windows uygulaması değildir.
 
 ## Test kapsamı
 

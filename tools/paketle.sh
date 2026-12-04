@@ -67,6 +67,18 @@ cp THIRD_PARTY_NOTICES.txt "$CIKTI/THIRD_PARTY_NOTICES.txt"
 
 ADLAR=""
 SONUC=0
+zip_bildirim_ekle() {   # $1 = zip dosyasi: lisans bildirimlerini zip'in köküne ekler (Godot MIT + üçüncü taraf; dağıtılan pakette bulunmalı)
+	"$PY" - "$1" "$CIKTI" <<'PYEOF'
+import os, sys, zipfile
+hedef, kaynak = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(hedef, "a", zipfile.ZIP_DEFLATED) as z:
+    mevcut = set(z.namelist())
+    for ad in ("THIRD_PARTY_NOTICES.txt", "LICENSES-FULL.txt"):
+        yol = os.path.join(kaynak, ad)
+        if os.path.isfile(yol) and ad not in mevcut:
+            z.write(yol, ad)
+PYEOF
+}
 paketle_masaustu() {   # $1=etiket  $2=on ayar adi  $3=cikti klasoru  $4=ana dosya  $5=arsiv turu (zip|tar)
 	etiket="$1"; onayar="$2"; klasor="exports/$3"; ana="$4"; tur="$5"
 	rm -rf "${klasor:?}"; mkdir -p "$klasor"
@@ -82,7 +94,13 @@ paketle_masaustu() {   # $1=etiket  $2=on ayar adi  $3=cikti klasoru  $4=ana dos
 	fi
 	cp "$CIKTI/THIRD_PARTY_NOTICES.txt" "$CIKTI/LICENSES-FULL.txt" "$klasor/" 2> /dev/null
 	arsiv="MyFathersDoner-$SURUM-$etiket"
-	"$PY" - "$klasor" "$CIKTI/$arsiv" "$tur" <<'PYEOF'
+	case "$tur" in
+		dosya)   # .apk / .aab: mağazaya olduğu gibi gider, arşive sarılmaz
+			cp "$klasor/$ana" "$CIKTI/$arsiv.${ana##*.}" ;;
+		zipekle)   # macOS: Godot zaten .app içeren bir zip üretir; ikinci bir zip'e SARMA, bildirimleri aynı zip'in köküne ekle
+			cp "$klasor/$ana" "$CIKTI/$arsiv.zip" && zip_bildirim_ekle "$CIKTI/$arsiv.zip" ;;
+		*)
+			"$PY" - "$klasor" "$CIKTI/$arsiv" "$tur" <<'PYEOF'
 import os, sys, tarfile, zipfile
 klasor, hedef, tur = sys.argv[1], sys.argv[2], sys.argv[3]
 kok = "MyFathersDoner"
@@ -97,6 +115,8 @@ else:
             if os.path.isfile(yol):
                 z.write(yol, os.path.join(kok, ad))
 PYEOF
+			;;
+	esac
 	echo "   tamam: $etiket"
 }
 
@@ -104,18 +124,22 @@ echo "== paketler"
 for p in $(echo "$PLATFORMLAR" | tr ',' ' '); do
 	case "$p" in
 		web)
-			cp exports/babamin-donercisi.html "$CIKTI/MyFathersDoner-$SURUM-web.html" && cp exports/babamin-donercisi-web.zip "$CIKTI/MyFathersDoner-$SURUM-web.zip" && echo "   tamam: web" || SONUC=1 ;;
+			if cp exports/babamin-donercisi.html "$CIKTI/MyFathersDoner-$SURUM-web.html" && cp exports/babamin-donercisi-web.zip "$CIKTI/MyFathersDoner-$SURUM-web.zip"; then
+				zip_bildirim_ekle "$CIKTI/MyFathersDoner-$SURUM-web.zip"
+				if "$PY" qa/paket/pck_denetle.py "$CIKTI/MyFathersDoner-$SURUM-web.zip" > "$CIKTI/web-pck.txt" 2>&1; then echo "   tamam: web"
+				else echo "   BASARISIZ: web paket icerigi temiz degil (bkz. $CIKTI/web-pck.txt)"; SONUC=1; fi
+			else SONUC=1; fi ;;
 		linux) paketle_masaustu linux "Linux" linux MyFathersDoner.x86_64 tar ;;
 		linux-arm64) paketle_masaustu linux-arm64 "Linux ARM64" linux-arm64 MyFathersDoner.arm64 tar ;;
 		windows) paketle_masaustu windows "Windows" windows MyFathersDoner.exe zip ;;
-		macos) paketle_masaustu macos "macOS" macos MyFathersDoner.zip zip ;;
+		macos) paketle_masaustu macos "macOS" macos MyFathersDoner.zip zipekle ;;
 		android)
 			if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "   ATLANDI: android (ANDROID_HOME / ANDROID_SDK_ROOT yok; PAKETLEME.md bolum 5)"; SONUC=1
-			else paketle_masaustu android "Android" android MyFathersDoner.apk zip; fi ;;
+			else paketle_masaustu android "Android" android MyFathersDoner.apk dosya; fi ;;
 		aab)
 			if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "   ATLANDI: aab (ANDROID_HOME / ANDROID_SDK_ROOT yok; PAKETLEME.md bolum 5)"; SONUC=1
 			elif [ ! -f android/build/build.gradle ]; then echo "   ATLANDI: aab (android/build yok: Project > Install Android Build Template ya da PAKETLEME.md bolum 5)"; SONUC=1
-			else paketle_masaustu aab "Android AAB" android MyFathersDoner.aab zip; fi ;;
+			else paketle_masaustu aab "Android AAB" android MyFathersDoner.aab dosya; fi ;;
 		ios)
 			case "$(uname -s)" in
 				Darwin) paketle_masaustu ios "iOS" ios MyFathersDoner.zip zip ;;
@@ -127,10 +151,13 @@ done
 
 # ---- 3) saglama toplamlari ve rapor
 (cd "$CIKTI" && ls | grep -v -e '\.log$' -e SHA256SUMS -e PAKET-RAPORU | while read -r f; do [ -f "$f" ] && $HASH "$f"; done > SHA256SUMS.txt)
-"$PY" - "$CIKTI" "$SURUM" "$COMMIT" "$PLATFORMLAR" "$KAPI" <<'PYEOF'
+AGAC="temiz"
+[ -n "$(git status --porcelain 2> /dev/null | grep -v ' validation/' | grep -v ' artifacts/' | grep -v ' exports/')" ] && AGAC="KIRLI (--kirli-izin: paket commit ile birebir uyusmayabilir)"
+[ "$KAPI" != "atla" ] && [ -f qa/raporlar/son/OZET.md ] && cp qa/raporlar/son/OZET.md "$CIKTI/KALITE-OZETI.md"
+"$PY" - "$CIKTI" "$SURUM" "$COMMIT" "$PLATFORMLAR" "$KAPI" "$AGAC" <<'PYEOF'
 import os, sys, datetime
-klasor, surum, commit, platformlar, kapi = sys.argv[1:6]
-satir = ["# Paket raporu", "", "- Sürüm: %s" % surum, "- Commit: %s" % commit, "- Platformlar (istenen): %s" % platformlar, "- Kalite kapısı: %s" % kapi,
+klasor, surum, commit, platformlar, kapi, agac = sys.argv[1:7]
+satir = ["# Paket raporu", "", "- Sürüm: %s" % surum, "- Commit: %s" % commit, "- Platformlar (istenen): %s" % platformlar, "- Kalite kapısı: %s%s" % (kapi, " (özet: KALITE-OZETI.md)" if os.path.isfile(os.path.join(klasor, "KALITE-OZETI.md")) else ""), "- Çalışma ağacı: %s" % agac,
          "- Tarih: %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "- İmza: YOK (imzasız paketler; mağaza imzası PAKETLEME.md'de, kullanıcı işi)", "", "| Dosya | Boyut | SHA-256 |", "| --- | --- | --- |"]
 sums = {}
 try:
@@ -144,6 +171,14 @@ for ad in sorted(os.listdir(klasor)):
     if ad.endswith(".log") or ad in ("SHA256SUMS.txt", "PAKET-RAPORU.md") or not os.path.isfile(yol):
         continue
     satir.append("| %s | %.1f MB | `%s` |" % (ad, os.path.getsize(yol) / 1048576, sums.get(ad, "?")[:16] + "…"))
+pck = []
+for ad in sorted(os.listdir(klasor)):
+    if ad.endswith("-pck.txt"):
+        sonuc = [s.strip() for s in open(os.path.join(klasor, ad), encoding="utf-8", errors="replace") if s.startswith("SONUÇ")]
+        uyari = [s.strip() for s in open(os.path.join(klasor, ad), encoding="utf-8", errors="replace") if s.strip().startswith("UYARI")]
+        pck.append("| %s | %s | %d |" % (ad[:-len("-pck.txt")], sonuc[0] if sonuc else "?", len(uyari)))
+if pck:
+    satir += ["", "## Paket içeriği denetimi (qa/paket/pck_denetle.py)", "", "| Platform | Sonuç | Uyarı |", "| --- | --- | --- |"] + pck
 open(os.path.join(klasor, "PAKET-RAPORU.md"), "w", encoding="utf-8").write("\n".join(satir) + "\n")
 print("\n".join(satir))
 PYEOF

@@ -91,6 +91,7 @@ async function sayfaAc(baglam, adres, etiket) {
   sayfa.on('console', (m) => g.konsol.push({ tip: m.type(), metin: m.text().slice(0, 300), url: (m.location() || {}).url || '' }));
   sayfa.on('pageerror', (e) => g.hata.push(String(e && e.message).slice(0, 300)));
   sayfa.on('request', (r) => g.istek.push(r.url().slice(0, 160)));
+  sayfa.on('websocket', (w) => g.istek.push(w.url().slice(0, 160)));   // WebSocket el sıkışması 'request' olayında görünmez; ws:// / wss:// adresi izinli http kaynağıyla başlamadığı için K-AG'de dış istek sayılır (bağımsız denetçi C-14)
   sayfa.on('requestfailed', (r) => g.basarisiz.push(`${r.url().slice(0, 120)} ${(r.failure() || {}).errorText}`));
   sayfa.on('dialog', async (d) => { g.diyalog.push(d.type() + ': ' + d.message().slice(0, 80)); try { await d.dismiss(); } catch (e) { /* kapandı */ } });
   await sayfa.addInitScript(() => {
@@ -175,8 +176,8 @@ async function istatistik(buf) {
     return { w, h, renk: renkler.size, ort_parlaklik: +(top / n).toFixed(1), sol: sol / w, sag: sag / w, ust: ust / h, alt: alt / h, kullanilan: (1 - (sol + sag) / w) * (1 - (ust + alt) / h) };
   }, buf.toString('base64'));
 }
-async function fark(a, b) {
-  return analizSayfasi.evaluate(async ([pa, pb]) => {
+async function fark(a, b, bolge = null) {   // bolge: [x0, y0, x1, y1] görüntü kesri (0-1); verilmezse tüm görüntü
+  return analizSayfasi.evaluate(async ([pa, pb, bol]) => {
     const yukle = async (b64) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -186,12 +187,20 @@ async function fark(a, b) {
     const A = await yukle(pa), B = await yukle(pb);
     if (A.width !== B.width || A.height !== B.height) return 1;
     let f = 0, n = 0;
+    if (bol) {
+      const x0 = Math.floor(bol[0] * A.width), y0 = Math.floor(bol[1] * A.height), x1 = Math.ceil(bol[2] * A.width), y1 = Math.ceil(bol[3] * A.height);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const i = (y * A.width + x) * 4; n++;
+        if (Math.abs(A.data[i] - B.data[i]) > 24 || Math.abs(A.data[i + 1] - B.data[i + 1]) > 24 || Math.abs(A.data[i + 2] - B.data[i + 2]) > 24) f++;
+      }
+      return n ? f / n : 0;
+    }
     for (let i = 0; i < A.data.length; i += 8) {
       n++;
       if (Math.abs(A.data[i] - B.data[i]) > 24 || Math.abs(A.data[i + 1] - B.data[i + 1]) > 24 || Math.abs(A.data[i + 2] - B.data[i + 2]) > 24) f++;
     }
     return f / n;
-  }, [a.toString('base64'), b.toString('base64')]);
+  }, [a.toString('base64'), b.toString('base64'), bolge]);
 }
 
 async function wasmMb(sayfa) {
@@ -593,41 +602,114 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
     const hedef = dosyalar.find((k) => /records\.json$/i.test(k)) || dosyalar.find((k) => /\.json$/i.test(k)) || dosyalar[0];
     const orijinal = await idbOku(sf, dbAd, hedef);
     if (!orijinal || !orijinal.length) { bulgu('DÜŞÜK', 'C9', 'Kayıt dosyası okunamadı / boş', hedef); return; }
-    const enc = (s) => Array.from(new TextEncoder().encode(s));
+    const enc = (x) => Array.from(new TextEncoder().encode(x));
     const metinOrj = Buffer.from(orijinal).toString('utf8');
-    const varyantlar = [
-      ['kesik-yari', orijinal.slice(0, Math.max(1, Math.floor(orijinal.length / 2)))],
-      ['cop-metin', enc('}{ bozuk \u0000 ###')],
-      ['bos', []],
-      ['bos-nesne', enc('{}')],
-      ['yanlis-tur', enc('[1,2,3]')],
-      ['asiri-buyuk-sayi', enc(metinOrj.replace(/"(day|gun|money|para)"\s*:\s*[-\d.e+]+/gi, '"$1": 999999999999'))],
-    ].slice(0, HIZLI ? 3 : 6);
+    // records.json = {anahtar: "<json dizesi>", ...}; ilerleme kaydı iç içe JSON DİZESİ olarak durur (bağımsız denetçi C-14: eski sürüm bunu atlıyordu)
+    const kayitAnahtari = (nesne) => Object.keys(nesne).find((k) => { try { const ic = JSON.parse(nesne[k]); return ic && typeof ic === 'object' && 'day' in ic && 'money' in ic; } catch (e) { return false; } });
+    const icDegistir = (degistir) => {
+      try {
+        const nesne = JSON.parse(metinOrj);
+        const k = kayitAnahtari(nesne);
+        if (!k) return null;
+        const ic = JSON.parse(nesne[k]);
+        degistir(ic);
+        nesne[k] = JSON.stringify(ic);
+        return enc(JSON.stringify(nesne));
+      } catch (e) { return null; }
+    };
+    const icDizeBozuk = () => { try { const nesne = JSON.parse(metinOrj); const k = kayitAnahtari(nesne); if (!k) return null; nesne[k] = '{bozuk'; return enc(JSON.stringify(nesne)); } catch (e) { return null; } };
+    const yari = orijinal.slice(0, Math.max(1, Math.floor(orijinal.length / 2)));
+    // [ad, ana dosya, yedek (.bak) dosyası ya da null, Devam Et basılsın mı, kontrolEsit: temizlenince sağlam kayıtla AYNI arayüzü vermeli]
+    // hızlı kipteki ilk üçü: yedeksiz kesik dosya, TÜR BOZUK ama geçerli JSON (devam edince çizim hatası verirdi), ana + yedek bozuk
+    const hepsi = [
+      ['kesik-yari', yari, null, false, false],
+      ['tur-bozuk', icDegistir((ic) => { ic.money = '5000'; ic.day = '20'; ic.up = { knife: '9' }; }), null, true, true],
+      ['ana-ve-yedek-bozuk', enc('}{ bozuk'), enc('}{ bozuk yedek'), false, false],
+      ['kesik-yari-yedek-saglam', yari, orijinal, true, false],
+      ['cop-metin', enc('}{ bozuk \u0000 ###'), null, false, false],
+      ['bos', [], null, false, false],
+      ['yanlis-tur-dizi', enc('[1,2,3]'), null, false, false],
+      ['asiri-buyuk-sayi', icDegistir((ic) => { ic.day = 1e12; ic.money = 1e30; }), null, true, false],
+      ['ic-kayit-bozuk', icDizeBozuk(), null, true, false],
+    ];
+    const varyantlar = hepsi.filter((v) => v[1] !== null).slice(0, HIZLI ? 3 : hepsi.length);
+    if (hepsi.some((v) => v[1] === null)) bulgu('DÜŞÜK', 'C9', 'Bazı kayıt varyantları üretilemedi (records.json yapısı tanınmadı)', hepsi.filter((v) => v[1] === null).map((v) => v[0]).join(', '));
     olcumler.kayit_varyantlari = {};
-    for (const [ad, baytlar] of varyantlar) {
+    // Ortak hazırlık: yeni bağlam, oyun BAŞLA → prolog atla → DÜKKANI AÇ ile gerçekten kayıt yazar. ÖNEMLİ (ilk sürümün kör noktası): Emscripten IDBFS,
+    // bellekte bulunmayan dosyayı sonraki eşzamanlamada IndexedDB'den SİLER; oyun henüz kayıt dosyasını oluşturmadan enjekte edilen bozuk dosya silinir,
+    // oyun "kayıt yok" görür ve sınama boşa geçer. Bu yüzden önce oyuna kayıt yazdırılır, sonra enjekte edilir ve enjeksiyonun SÜRDÜĞÜ doğrulanır.
+    const hazirla = async (etiket) => {
       const baglam = await tarayici.newContext({ viewport: { width: 960, height: 540 }, locale: 'tr-TR' });
-      const k = await sayfaAc(baglam, adres, 'kayit-' + ad);
+      const k = await sayfaAc(baglam, adres, 'kayit-' + etiket);
       tumGunlukler.push(k.g);
+      if (k.g.durum !== 'acildi') return { baglam, k, mevcut: null };
+      await bekle(3000);
+      await tikla(k.sayfa, 480, 297, 3000);
+      await tikla(k.sayfa, 111, 511, 3000);
+      await tikla(k.sayfa, 480, 302, 3500);
+      await bekle(5000);
+      return { baglam, k, mevcut: await idbOku(k.sayfa, dbAd, hedef) };
+    };
+    const yenidenAc = async (k) => {
+      await k.sayfa.reload({ waitUntil: 'load' });
+      let d = 'bekliyor';
+      for (let i = 0; i < 240 && d === 'bekliyor'; i++) {
+        d = await k.sayfa.evaluate(() => { const e = document.getElementById('durum'); return !e ? 'acildi' : (e.classList.contains('hata') ? 'hata' : 'bekliyor'); });
+        if (d === 'bekliyor') await bekle(500);
+      }
+      await bekle(3500);
+      return d;
+    };
+    // başlıkta kayıt varken DEVAM ET (ana düğme, y ≈ 272 px) → oyuna gir, birkaç sn çiz
+    const devamEt = async (sayfa, dosyaAdi) => { await tikla(sayfa, 480, 272, 4000); await tikla(sayfa, 480, 302, 5000); return ekran(sayfa, dosyaAdi); };
+    // KONTROL: sağlam (orijinal) kayıtla aynı akış. Tür bozuk kayıt temizlenince aynı arayüzü vermeli; eski sürümde HUD yazıları karışıp tamamen
+    // bozuluyordu ve konsola HİÇBİR hata yazılmıyordu, yani yalnız konsol izleyen bir sınama bunu göremezdi.
+    let kontrolBuf = null;
+    if (varyantlar.some((v) => v[4])) {
+      const h = await hazirla('kontrol');
+      if (h.mevcut && h.mevcut.length) {
+        await idbYaz(h.k.sayfa, dbAd, hedef, orijinal);
+        if ((await yenidenAc(h.k)) === 'acildi') kontrolBuf = await devamEt(h.k.sayfa, '08-kayit-kontrol-devam');
+      }
+      await h.baglam.close();
+      if (!kontrolBuf) bulgu('DÜŞÜK', 'C9', 'Kayıt kontrol koşusu (sağlam kayıtla devam) alınamadı: arayüz karşılaştırması yapılamadı');
+    }
+    for (const [ad, baytlar, yedek, devam, kontrolEsit] of varyantlar) {
+      const { baglam, k, mevcut } = await hazirla(ad);
       let sonuc = 'acildi';
       if (k.g.durum === 'acildi') {
-        // orijinal kaydı bu bağlama yaz, ardından bozuk sürümü: oyun ilk açılışta oluşturduğu dosyaların üzerine yaz
-        await idbYaz(k.sayfa, dbAd, hedef, orijinal);
-        await idbYaz(k.sayfa, dbAd, hedef, baytlar);
-        await k.sayfa.reload({ waitUntil: 'load' });
-        let d = 'bekliyor';
-        for (let i = 0; i < 240 && d === 'bekliyor'; i++) {
-          d = await k.sayfa.evaluate(() => { const e = document.getElementById('durum'); return !e ? 'acildi' : (e.classList.contains('hata') ? 'hata' : 'bekliyor'); });
-          if (d === 'bekliyor') await bekle(500);
+        if (!mevcut || !mevcut.length) {
+          bulgu('ORTA', 'C9', `Kayıt varyantı (${ad}) sınanamadı: oyun kayıt dosyasını oluşturmadı`, 'Gün içi / ilerleme kaydı yazılmıyor olabilir.');
+          olcumler.kayit_varyantlari[ad] = 'enjeksiyon-yok';
+          await baglam.close();
+          continue;
         }
+        await idbYaz(k.sayfa, dbAd, hedef, baytlar);
+        if (yedek) await idbYaz(k.sayfa, dbAd, hedef + '.bak', yedek);
+        const d = await yenidenAc(k);
         sonuc = d;
-        await bekle(3500);
+        const kalan = await idbOku(k.sayfa, dbAd, hedef);
+        const surdu = !!kalan && kalan.length > 0;   // enjekte edilen dosya (ya da oyunun onarıp yeniden yazdığı sürüm) hâlâ var mı
+        olcumler.kayit_varyantlari[ad] = { sonuc, enjeksiyon_surdu: surdu };
+        if (!surdu) bulgu('ORTA', 'C9', `Kayıt varyantı (${ad}) sınanamadı: enjekte edilen dosya yeniden yüklemede kayboldu`, 'IndexedDB eşzamanlaması dosyayı sildi; sınama anlamsız.');
         const buf = await ekran(k.sayfa, '08-kayit-' + ad);
-        const s = await istatistik(buf);
+        const st = await istatistik(buf);
         if (d !== 'acildi') bulgu('ENGEL', 'C9', `Bozuk kayıtla (${ad}) oyun açılmıyor`, '', '08-kayit-' + ad + '.png');
-        else if (s.renk < 40 || s.ort_parlaklik < 6) bulgu('ENGEL', 'C9', `Bozuk kayıtla (${ad}) ekran boş`, JSON.stringify(s), '08-kayit-' + ad + '.png');
-        if (k.g.hata.length) bulgu('YÜKSEK', 'C9', `Bozuk kayıt (${ad}) sayfa hatası üretti`, k.g.hata.join(' | '), '08-kayit-' + ad + '.png');
-      } else bulgu('ENGEL', 'C1', `Kayıt denemesi (${ad}) için oyun açılamadı`, k.g.durum);
-      olcumler.kayit_varyantlari[ad] = sonuc;
+        else if (st.renk < 40 || st.ort_parlaklik < 6) bulgu('ENGEL', 'C9', `Bozuk kayıtla (${ad}) ekran boş`, JSON.stringify(st), '08-kayit-' + ad + '.png');
+        if (devam && d === 'acildi') {
+          const dbuf = await devamEt(k.sayfa, '08-kayit-' + ad + '-devam');
+          if (kontrolEsit && kontrolBuf) {
+            const fh = await fark(kontrolBuf, dbuf, [0, 0, 1, 0.09]);   // üst çubuk (gün, saat, borç, sayaçlar)
+            olcumler.kayit_varyantlari[ad].hud_fark = +fh.toFixed(3);
+            if (fh > 0.12) bulgu('YÜKSEK', 'C9', `Tür bozuk kayıt (${ad}) devam edilince arayüz bozuluyor: üst çubuk sağlam kayıttan %${(fh * 100).toFixed(0)} farklı`, 'Konsola hata yazılmadan HUD yazıları karışıyor / sayılar bozuk görünüyor (kayıt doğrulanmıyor olabilir).', '08-kayit-' + ad + '-devam.png');
+          }
+        }
+        const motorHatalari = konsolTemiz(k.g).filter((m) => m.tip === 'error').map((m) => m.metin);
+        if (k.g.hata.length || motorHatalari.length) bulgu('YÜKSEK', 'C9', `Bozuk kayıt (${ad}) ${devam ? 'devam edilince ' : ''}hata üretti`, k.g.hata.concat(motorHatalari).slice(0, 4).join(' | '), '08-kayit-' + ad + (devam ? '-devam' : '') + '.png');
+      } else {
+        bulgu('ENGEL', 'C1', `Kayıt denemesi (${ad}) için oyun açılamadı`, k.g.durum);
+        olcumler.kayit_varyantlari[ad] = k.g.durum;
+      }
       await baglam.close();
     }
   });

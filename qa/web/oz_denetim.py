@@ -28,6 +28,8 @@ MUTANTLAR = [
     ("M7", "dikey telefonda 'yan çevir' bandı yok", ("replace", "@media (orientation: portrait) and (pointer: coarse)", "@media (orientation: landscape) and (max-width: 1px)"), "K-DOKUNMA", ("ORTA", "yan çevir")),
     ("M8", "bellek sızıntısı (saniyede 8 MB)", ("body", "<script>setInterval(function(){ (window.__sizinti = window.__sizinti || []).push(new Uint8Array(8 * 1024 * 1024).fill(7)); }, 1000);</script>"), "K-BELLEK", ("YÜKSEK", "büyüyor")),
     ("M9", "viewport meta etiketi yok", ("replace", '<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">', ""), "K-KABUK", ("YÜKSEK", "viewport")),
+    # bağımsız denetçi C-14: WebSocket el sıkışması Playwright'ın 'request' olayında görünmez; ayrı 'websocket' olayı izlenmeli
+    ("M10", "gizli WebSocket bağlantısı (telemetri)", ("body", "<script>setTimeout(function(){ try { var w = new WebSocket('ws://127.0.0.2:9/telemetri'); w.onerror = function(){}; } catch (e) {} }, 3000);</script>"), "K-AG", ("ENGEL", "dış adreslere istek")),
 ]
 
 

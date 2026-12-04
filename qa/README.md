@@ -32,9 +32,9 @@ node qa/web/kara_kutu.js exports/babamin-donercisi.html qa/raporlar/son [--hizli
 python3 qa/paket/pck_denetle.py exports/macos/MyFathersDoner.zip
 
 # denetimin denetimi (araçlar bozuk sürümleri yakalıyor mu?)
-python3 qa/statik/oz_denetim.py          # 16 bozuk proje kopyası
-python3 qa/paket/oz_denetim.py           # 7 yapay PCK
-NODE_PATH=$(npm root -g) python3 qa/web/oz_denetim.py exports/babamin-donercisi.html   # 9 bozuk HTML (~6 dk)
+python3 qa/statik/oz_denetim.py          # 30 bozuk proje kopyası
+python3 qa/paket/oz_denetim.py           # 30 yapay PCK / zip / gömülü dosya (sızan sır, bozuk, şifreli dahil)
+NODE_PATH=$(npm root -g) python3 qa/web/oz_denetim.py exports/babamin-donercisi.html   # 10 bozuk HTML (~7 dk)
 ```
 
 Çıktılar `raporlar/son/` altında (Git'e girmez, her koşuda yeniden üretilir): `OZET.md` (geçti / kaldı), `statik.*`, `kara_kutu.*`,

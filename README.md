@@ -43,7 +43,7 @@ Güncellemeleri almak için klasörde `git pull`.
 2. İlk açılışta görsel ve ses dosyalarının içe aktarılmasını bekle.
 3. **F5** ile oyunu çalıştır.
 
-Doğrulanan sürüm: **Godot 4.7.1**, macOS / Apple Silicon. PC, Android, iPhone/iPad ve PS4/PS5 hedefleri için ortak kontrol ve ekran altyapısı eklendi. Paket düzenlenebilir kaynak projedir; diğer cihazlar için hazır uygulama veya sertifikalı konsol sürümü değildir. Dışa aktarma, kontroller ve kalan cihaz testleri **[PLATFORMLAR.md](PLATFORMLAR.md)** içinde.
+Doğrulanan sürüm: **Godot 4.7.2** (testler, web / Linux / Windows / macOS paketleri Linux'ta; önceki turlarda 4.7.1, macOS / Apple Silicon). PC, Android, iPhone/iPad ve PS4/PS5 hedefleri için ortak kontrol ve ekran altyapısı eklendi. Paket düzenlenebilir kaynak projedir; diğer cihazlar için hazır uygulama veya sertifikalı konsol sürümü değildir. Dışa aktarma, kontroller ve kalan cihaz testleri **[PLATFORMLAR.md](PLATFORMLAR.md)** içinde.
 
 ## Müşteriden önce hazırlık — 0.7.2
 

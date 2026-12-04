@@ -4,11 +4,14 @@ Bu liste, kod tarafında yapılabilenlerle **senin yapman gerekenleri** ayırır
 
 ## 1. Kod tarafı (bitti, sürüm adayı)
 
-- [x] Tam test seti, uzun oyun (soak 6 kişilik × 250 gün), kaos botu (geç oyun + menü maymunu), usta bot, bozma denemeleri: temiz
+- [x] Tam test seti, uzun oyun (soak 6 kişilik × 250 gün; mantık düzeyinde, gün içi hizmet taklit), kaos botu (geç oyun + menü maymunu; kapıda DEĞİL, elle koşulur), usta bot, bozma denemeleri: temiz. **21. tur eki:** `tests/gercek_kare.gd` motorun GERÇEK `_process` + gerçek girdi hattında kısa bir oynatma yapar (kapıda); gerçek cihazda uzun oturum hâlâ senin testin
 - [x] 6 dilde yazı taşması, çeviri taraması, kayıt gidiş-dönüş, mobil dokunma yakalama
 - [x] Kayıt dosyası için son sağlam yedek (`records.json.bak`); ilk açılış dili aygıt dilini izler
 - [x] Ağ yok (Android'de `INTERNET` izni kapalı), reklam yok, uygulama içi satın alma yok, veri toplanmıyor → mağaza formlarında "veri toplanmıyor"
 - [x] Sürüm **1.0.0** (Android sürüm kodu 10000): `project.godot` `config/version` + `export_presets.cfg` (Android kodu = ana·10000 + ara·100 + yama). Başka numara istersen ikisini birlikte değiştir; `tests/cila.gd` eşitliği kilitler.
+
+- [x] **Bağımsız kalite kontrol (21. tur):** `qa/` (statik + kara kutu + paket içeriği + kapı) ve 3 ayrı denetçinin raporları [qa/raporlar/DUZELTME-KAYDI.md](qa/raporlar/DUZELTME-KAYDI.md); bulunanlar düzeltildi ya da gerekçeyle kayıtlı. Paketleme: [PAKETLEME.md](PAKETLEME.md) (`tools/paketle.sh`, kapıdan geçmeden paket üretmez).
+- [ ] **Ses kaynağı ve yapay zekâ beyanı (SENİN KARARIN):** `assets/audio/asset_02.mp3` dosyasının üst verisinde Suno şarkı adresi ve C2PA "yapay zekâ ile üretildi" (`trainedAlgorithmicMedia`) etiketi var (statik denetim bulur; diğer iki mp3'te iz yok). Yapılacaklar: (1) Suno hesabının planı ticari kullanımı kapsıyor muydu doğrula, plan + üretim tarihi kanıtını sakla; (2) Steam mağaza formundaki yapay zekâ içerik beyanını doldur (Google Play / Apple için de politika sayfalarını kontrol et); (3) üst veriyi gizlemek için SİLME; (4) kaynakları `assets/audio/KAYNAK.txt` içine yaz (denetim bu dosyayı arar).
 
 ## 2. Gerçek cihaz testi (kod tarafı benzetimle bitti, cihazda yapılmadı)
 
@@ -26,7 +29,7 @@ Masaüstü benzetimi telefonu ve oyun kolunu taklit eder; **gerçek parmak, ger�
 | --- | --- |
 | Google Play | Geliştirici hesabı; **kendi benzersiz paket kimliğin** (şu an örnek `com.myfathersdoner.game`); AAB için `Project → Install Android Build Template` + `gradle_build/use_gradle_build=true` + `export_format=1`; **kendi release keystore'un** (kaybetme!); Play Console'un güncel hedef API şartı; veri güvenliği formu ("veri toplanmıyor"); içerik derecelendirme anketi (IARC); gizlilik politikası adresi |
 | App Store | Apple Developer hesabı, Team ID, provisioning, macOS + Xcode (Godot iOS profili Xcode projesi üretir); gizlilik "veri toplanmıyor"; yaş sınırı anketi |
-| Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; **başarım kimlikleri `ACH_<ID>` (69 başarım, yeni: `ACH_ACELE_5`, `ACH_ACELE_30`, `ACH_OZEL_5`, `ACH_ELESTIRMEN_5`, `ACH_ITIBAR_5`; Game Center: `<paket>.ach.<id>`) Steamworks'te önceden tanımlanmalı**; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
+| Steam | Steamworks hesabı + uygulama ücreti, App ID, mağaza görselleri, `steamcmd` ile depo yükleme; **başarım kimlikleri `ACH_<ID>` (69 başarım, yeni: `ACH_ACELE_5`, `ACH_ACELE_30`, `ACH_OZEL_5`, `ACH_ELESTIRMEN_5`, `ACH_ITIBAR_5`; Game Center: `<paket>.ach.<id>`) Steamworks'te önceden tanımlanmalı. UYARI (21. tur denetimi): oyun şu an Steam'e başarım GÖNDERMİYOR** — `achievement_system.gd` yalnız bir web kabuğu nesnesi (`window.steamworks`) varsa çağırır; Godot masaüstü derlemesinde Steamworks bağlantısı (GodotSteam / GDExtension) YOK. Steam yayını için ayrı iş: GodotSteam kurulumu + başarım / Steam Cloud / overlay entegrasyonu + `steam_appid.txt`; kayıt yolu `Babamin_Donercisi_Birlesik/records.json` (Steam Cloud istersen bu yolu ekle) |
 | itch.io / web | `exports/babamin-donercisi.html` (tek dosya) ya da `…-web.zip` (index.html kökte). **`babamin-donercisi-dev.html` yayına konmaz:** aynı oyun, ama geliştirici konsolu (T / DEV) açık; yalnız test için (`tools/web_derle.sh --tek --dev`) |
 
 Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Templates**. Komut satırı: `godot --headless --path . --export-release "Windows" exports/windows/MyFathersDoner.exe` (profil adları: Windows, macOS, Linux, Android, iOS, Web). Ayrıntı: [PLATFORMLAR.md](PLATFORMLAR.md) "Dışa aktarma".
@@ -43,7 +46,7 @@ Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Template
 - `assets/icon.png` **192×192** (piksel-art; Godot'un Android ana simgesi için yeterli).
 - Mağaza simgeleri: `art/magaza/ikon_512_buyutulmus.png` (Google Play 512×512) ve `ikon_1024_buyutulmus.png` (App Store 1024×1024, alfa yok). Bunlar 192'den **Lanczos ile büyütülmüş geçici** sürümlerdir (piksel görünümü korunuyor, kenarlar biraz yumuşak). En iyisi `blender/models/ikon_hd.py` ile Blender'da 1024'te yeniden render etmek (bu ortamda Blender yok). iOS dışa aktarmasında `icons/app_store_1024x1024` seçeneğine 1024'lüğü ver.
 - Ekran görüntüleri: `tools/ekran_senaryo.gd` (6 dil, `--boyut 1200x540 --touch-preview` telefon gibi; senaryo listesi dosyanın başında). Google Play: en az 2 görüntü, yatay 16:9; App Store: cihaz boyuna göre yeniden boyutlandır.
-- **Windows exe simgesi / ürün adı:** Windows profilinde `application/icon`, ürün adı, sürüm alanları boş; Godot'un `rcedit` ayarı (Editor Settings → Export → Windows) yapılmadan exe Godot simgesiyle çıkar. `rcedit`'i kur, profilde `application/modify_resources=true` + `application/icon` (`.ico`) + ürün / şirket adını doldur. Steam için `binary_format/embed_pck` (tek dosya) tercih meselesi (şu an `.exe` + `.pck`).
+- **Windows exe simgesi / ürün adı:** Godot 4.7.2 Windows exe kaynaklarını (simge, ürün adı, dosya açıklaması, sürüm) KENDİSİ yazar; `rcedit` GEREKMEZ (Linux'ta üretilen exe'de doğrulandı: proje simgesi gömülü, `FileDescription` / `ProductName` / `FileVersion` yazılı). Alanlar `export_presets.cfg` Windows profilinde (`application/product_name`, `file_description`, `file_version`, `product_version`). **Şirket adı ve telif (`company_name`, `copyright`) bilerek boş — senin kararın** (Steam / mağaza adıyla aynı olsun). Steam için `binary_format/embed_pck` (tek dosya) tercih meselesi (şu an `.exe` + `.pck`; PCK denetimi ikisini de okur).
 - Google Play "özellik grafiği" 1024×500 ve Steam kapsülleri (header 460×215, küçük 231×87, ana 616×353, dikey 374×448): tasarım işi (logo: `assets/remake/logo/`).
 
 ## 5. Mağaza metni (taslak, düzenle)

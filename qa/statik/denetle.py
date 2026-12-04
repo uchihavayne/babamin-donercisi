@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+HEDEF_API_MIN = 35   # Google Play yeni uygulama / güncelleme için en düşük hedef API (yıllık yükselir: gözden geçir)
 BULGULAR = []
 SAYAC = Counter()
 
@@ -63,7 +64,7 @@ METIN_UZANTI = {".gd", ".tscn", ".tres", ".cfg", ".godot", ".json", ".gdshader",
 
 # ---------------------------------------------------------------- S1: res:// yolları (büyük-küçük harf + eksik dosya)
 def res_yollari():
-    kalip = re.compile(r'"(res://[^"\n]*)"')
+    kalip = re.compile(r"""["'](res://[^"'\n]*)["']""")   # tek ve cift tirnak
     eksik = defaultdict(list)
     harf = defaultdict(list)
     disarida = defaultdict(list)
@@ -81,8 +82,16 @@ def res_yollari():
         for no, satir in enumerate(metin_oku(KOK / g).splitlines(), 1):
             for m in kalip.finditer(satir):
                 yol = m.group(1)[6:]
-                if not yol or yol.endswith("/") or any(c in yol for c in "%{*") or yol.startswith((".godot", "user:")):
+                if not yol or yol.startswith((".godot", "user:")):
                     continue
+                dinamik = yol.endswith("/") or any(c in yol for c in "%{*")
+                if dinamik:
+                    # biçimli / birleştirilen yol ("res://x/%s/a.json" % ad, "res://x/" + ad): değişken kısım denetlenemez ama SABİT KLASÖR ÖNEKİ denetlenir
+                    on = re.split(r"[%{*]", yol, maxsplit=1)[0]
+                    on = on if on.endswith("/") else (on.rsplit("/", 1)[0] + "/" if "/" in on else "")
+                    yol = on.rstrip("/")
+                    if not yol:
+                        continue
                 if yol.startswith(PAKETE_GIRMEYEN):
                     disarida[yol].append((g, no))   # üretim kodu paketten dışlanan bir klasöre başvuruyor: paketlenmiş oyunda dosya yok
                     continue
@@ -92,8 +101,8 @@ def res_yollari():
                 if kucuk in KUCUK_HARITA or kucuk in KLASOR_KUCUK:
                     harf[yol].append((g, no))
                 else:
-                    # dinamik birlesim ("res://x/" + ad) disinda gercek eksik: uzantisi olan yollar
-                    if os.path.splitext(yol)[1]:
+                    # eksik: uzantılı dosya yolu ya da dinamik yolun sabit klasör öneki
+                    if os.path.splitext(yol)[1] or dinamik:
                         eksik[yol].append((g, no))
     for yol, yerler in harf.items():
         bulgu("YÜKSEK", "C11", "Büyük-küçük harf uyumsuz yol: Linux / Android / macOS'ta dosya bulunamaz",
@@ -157,6 +166,10 @@ def onayar_denetimi():
     ayarlar = onayar_oku()
     gerekli_dislama = ["tests/*", "tools/*", "art/*", "source/*", "validation/*", "exports/*", "artifacts/*", "qa/*", "blender/*"]
     surum = proje_ayar("application/config/version")
+    beklenen_kod = ""
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", surum or "")
+    if m:
+        beklenen_kod = str(int(m.group(1)) * 10000 + int(m.group(2)) * 100 + int(m.group(3)))
     aab_var = False
     for kimlik, a in ayarlar.items():
         ad = a.get("name", kimlik)
@@ -179,6 +192,13 @@ def onayar_denetimi():
         if plat == "Android":
             if opt.get("gradle_build/use_gradle_build") == "true" and opt.get("gradle_build/export_format") == "1":
                 aab_var = True
+            if beklenen_kod and opt.get("version/code", "") != beklenen_kod:
+                bulgu("ORTA", "C12", "[%s] version/code=%s, projeden türeyen beklenen=%s" % (ad, opt.get("version/code"), beklenen_kod), "Android sürüm kodu = ana·10000 + ara·100 + yama.", "export_presets.cfg")
+            hedef = opt.get("gradle_build/target_sdk", "")
+            if hedef.isdigit() and int(hedef) < HEDEF_API_MIN:
+                bulgu("YÜKSEK", "C12", "[%s] hedef API %s, Google Play şartı en az %d" % (ad, hedef, HEDEF_API_MIN), "gradle_build/target_sdk güncellenmeli (Play şartı yıllık yükselir; HEDEF_API_MIN sabitini yıllık gözden geçir).", "export_presets.cfg")
+            elif not hedef and opt.get("gradle_build/use_gradle_build") == "true":
+                bulgu("ORTA", "C12", "[%s] hedef API (gradle_build/target_sdk) boş: Godot şablon varsayılanı kullanılır" % ad, "KULLANICI İŞİ: yükleme sırasında Play Console'un güncel hedef API şartıyla karşılaştır.", "export_presets.cfg", sahip="kullanici")
             if opt.get("architectures/arm64-v8a") != "true":
                 bulgu("ENGEL", "C12", "[%s] arm64-v8a kapalı" % ad, "Google Play 64-bit zorunlu.", "export_presets.cfg")
             izinler = [k for k, v in opt.items() if k.startswith("permissions/") and v == "true"]
@@ -195,8 +215,12 @@ def onayar_denetimi():
                     bulgu("ORTA", "C12", "[%s] %s boş" % (ad, anahtar), "KULLANICI İŞİ: Apple geliştirici hesabı; iOS derlemesi yalnız macOS + Xcode'da yapılır.", "export_presets.cfg", sahip="kullanici")
         if plat == "macOS" and opt.get("notarization/notarization") in ("0", None):
             bulgu("ORTA", "C12", "[%s] noter onayı (notarization) kapalı" % ad, "İmzasız / onaysız macOS uygulaması Gatekeeper uyarısı verir; KULLANICI İŞİ (Apple hesabı).", "export_presets.cfg", sahip="kullanici")
-        if plat == "Windows Desktop" and not opt.get("application/icon"):
-            bulgu("DÜŞÜK", "C12", "[%s] uygulama simgesi atanmamış (Godot varsayılan simgesi çıkar)" % ad, "application/icon ile assets/icon çıktısı (ico) verilebilir.", "export_presets.cfg")
+        if plat == "Windows Desktop" and not (opt.get("application/product_name") and opt.get("application/file_description")):
+            bulgu("DÜŞÜK", "C12", "[%s] exe ürün adı / dosya açıklaması boş (Windows 'Ayrıntılar' sekmesi ve görev yöneticisi boş görünür)" % ad, "application/product_name ve application/file_description doldurulabilir (simge proje simgesinden gelir).", "export_presets.cfg")
+        if plat == "Web" and opt.get("variant/thread_support") == "true":
+            bulgu("YÜKSEK", "C11", "[%s] thread_support açık" % ad, "Çok iş parçacıklı web derlemesi SharedArrayBuffer + COOP/COEP başlıkları ister; iframe / itch.io gömmesini bozar.", "export_presets.cfg")
+        if plat in ("iOS", "macOS") and beklenen_kod and opt.get("application/version", "") != beklenen_kod:
+            bulgu("ORTA", "C12", "[%s] application/version=%s, projeden türeyen beklenen=%s" % (ad, opt.get("application/version"), beklenen_kod), "", "export_presets.cfg")
     if any(a.get("platform") == "Android" for a in ayarlar.values()) and not aab_var:
         bulgu("YÜKSEK", "C12", "Android için AAB üreten ön ayar yok",
               "Google Play yeni uygulamalar için AAB ister; gradle_build/use_gradle_build=true + export_format=1 olan bir ön ayar gerekir (derleme: Android SDK + JDK + build template).", "export_presets.cfg")
@@ -212,6 +236,8 @@ def proje_denetimi():
         yol = proje_ayar(anahtar)
         if not yol.startswith("res://") or yol[6:] not in TAM_KUME:
             bulgu("ENGEL", "C1", "project.godot %s geçersiz: %r" % (anahtar, yol), "", "project.godot")
+    if proje_ayar("application/config/quit_on_go_back") != "false":
+        bulgu("YÜKSEK", "C11", "quit_on_go_back kapalı değil: Android geri tuşu uygulamayı (panel açıkken bile) kapatır", "project.godot application/config/quit_on_go_back=false olmalı; geri tuşunu oyun işler (platform_shell.geri_istegi).", "project.godot")
     yon = proje_ayar("display/window/handheld/orientation")
     if yon not in ("0", "2", "4"):
         bulgu("ORTA", "C11", "Mobil yön ayarı yatay değil: %r (yatay oyun için 0, 2 ya da 4)" % yon, "", "project.godot")
@@ -262,7 +288,7 @@ def boyut_denetimi():
 
 # ---------------------------------------------------------------- S6: ağ / gizlilik / gizli anahtar
 def agi_ve_gizlilik():
-    ag_kalip = re.compile(r"HTTPRequest|HTTPClient|WebSocketPeer|StreamPeerTCP|PacketPeerUDP|UDPServer|TCPServer|ENetMultiplayerPeer|JavaScriptBridge\.eval|OS\.shell_open")
+    ag_kalip = re.compile(r"HTTPRequest|HTTPClient|WebSocketPeer|StreamPeerTCP|StreamPeerTLS|PacketPeerUDP|UDPServer|TCPServer|ENetMultiplayerPeer|ENetConnection|WebRTC\w*|UPNP|JavaScriptBridge\.(?:eval|get_interface|create_callback)|OS\.shell_open|OS\.execute|OS\.create_process|OS\.create_instance")
     url_kalip = re.compile(r"https?://[^\s\"')]+")
     ag = defaultdict(list)
     urller = defaultdict(list)
@@ -298,7 +324,8 @@ def agi_ve_gizlilik():
     for g in DOSYALAR:
         if g.endswith(yasak_uzanti) or os.path.basename(g) in (".env", "id_rsa", "credentials.json"):
             bulgu("ENGEL", "C12", "İmza / gizli anahtar dosyası depoda: %s" % g, "Depodan çıkarılmalı ve anahtar yenilenmeli.", g)
-    gizli = re.compile(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?i:api[_-]?key|secret|passwd|password)\s*[:=]\s*['\"][^'\"]{8,}['\"]")
+    gizli = re.compile(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_\-]{35}|xox[baprs]-[0-9A-Za-z\-]{10,}|sk_live_[0-9A-Za-z]{16,}"
+                       r"|(?i:[A-Za-z_]*(?:api[_-]?key|secret|passwd|password|token|keystore)[A-Za-z_]*[\"']?\s*(?::=|=|:)\s*[\"'][^\"'\n]{8,}[\"'])")
     for g in DOSYALAR:
         if os.path.splitext(g)[1] not in (".gd", ".cfg", ".json", ".sh", ".py", ".js", ".cjs", ".md", ".godot"):
             continue
@@ -307,6 +334,27 @@ def agi_ve_gizlilik():
         for no, satir in enumerate(metin_oku(KOK / g).splitlines(), 1):
             if gizli.search(satir):
                 bulgu("YÜKSEK", "C12", "Olası gizli anahtar / parola: %s" % g, satir.strip()[:80], g, no)
+
+
+def web_kabugu_agi():
+    """web/kabuk.html ve web/tek_dosya_yukleyici.js oyuncuya giden sayfa kodudur: dış adres / ağ API'si olmamalı (C-13/4)."""
+    kalip = re.compile(r"https?://[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+|XMLHttpRequest|sendBeacon|new\s+WebSocket|EventSource|importScripts")
+    for g in ("web/kabuk.html", "web/tek_dosya_yukleyici.js"):
+        if g not in TAM_KUME:
+            continue
+        for no, satir in enumerate(metin_oku(KOK / g).splitlines(), 1):
+            m = kalip.search(satir)
+            if m:
+                bulgu("YÜKSEK", "C12", "Web kabuğu dış adrese / ağ API'sine başvuruyor: %s" % m.group(0)[:60], "Oyun çevrimdışı olmalı (gizlilik beyanı). %s:%d" % (g, no), g, no)
+
+
+def test_kopyasi():
+    """scripts/ ya da data/ altında `extends SceneTree` olan betik test / araç betiğidir (tests/ ve tools/ bunlarla doludur); üretim
+    klasörüne kopyalanmışsa pakete girer ve oyunun kendi çalışma zamanında anlamsızdır (bağımsız denetçi C-19)."""
+    for g in DOSYALAR:
+        if g.endswith(".gd") and g.startswith(("scripts/", "data/", "shaders/", "scenes/")):
+            if re.search(r"^extends\s+SceneTree\b", metin_oku(KOK / g), re.M):
+                bulgu("YÜKSEK", "C12", "Test / araç betiği üretim klasöründe (extends SceneTree): %s" % g, "tests/ ya da tools/ altında olmalı; burada pakete girer.", g)
 
 
 # ---------------------------------------------------------------- S7: geliştirici artıkları / platform sabitleri
@@ -373,6 +421,29 @@ def lisans_denetimi():
               sahip="kullanici")
 
 
+    # 21. tur (bağımsız PCK taraması): ses dosyasının içinde Suno şarkı adresi + C2PA "yapay zekâ ile üretildi" etiketi çıktı. Üretken yapay zekâ
+    # izi taşıyan varlık, mağaza beyanını (Steam: yapay zekâ içerik formu) ve üretim planının ticari kullanım hakkını ilgilendirir: KULLANICI KARARI.
+    yz_izleri = [(re.compile(rb"trainedAlgorithmicMedia", re.I), "IPTC/C2PA 'yapay zekâ ile üretildi' etiketi"),
+                 (re.compile(rb"suno\.com/song/[0-9a-f\-]{8,}", re.I), "Suno şarkı adresi"),
+                 (re.compile(rb"(?:udio\.com/songs|midjourney|dall-?e|stability\.ai|adobe firefly|elevenlabs|openai)", re.I), "üretken yapay zekâ servisi adı")]
+    for g in DOSYALAR:
+        if not (g.startswith("assets/") and g.lower().endswith((".mp3", ".ogg", ".wav", ".m4a", ".png", ".jpg", ".jpeg", ".webp", ".ttf", ".otf"))):
+            continue
+        try:
+            yol = KOK / g
+            if yol.stat().st_size > 12 * 1024 * 1024:
+                continue
+            veri = yol.read_bytes()
+        except OSError:
+            continue
+        izler = [ad for desen, ad in yz_izleri if desen.search(veri)]
+        if izler:
+            bulgu("ORTA", "C12", "Üretken yapay zekâ izi taşıyan varlık: %s" % g,
+                  "Dosyanın üst verisinde: %s. KULLANICI KARARI: (1) üretim hesabının planı ticari kullanımı kapsıyor mu (ör. Suno ücretsiz planda ticari hak yok; plan + üretim tarihi kanıtını sakla), "
+                  "(2) Steam mağaza formundaki yapay zekâ içerik beyanını doldur, (3) üst veriyi gizlemek için SİLME (gizleme sayılır; beyan et), (4) assets/audio/KAYNAK.txt içine yaz." % ", ".join(izler),
+                  g, sahip="kullanici")
+
+
 # ---------------------------------------------------------------- S10: depo hijyeni
 def depo_hijyeni():
     try:
@@ -415,6 +486,8 @@ def main():
     ozet["paket_toplam_mb"] = round(ozet["paket_toplam_mb"] / 1048576, 1)
     ozet["en_buyuk"] = [(g, round(b / 1048576, 2)) for g, b in en_buyuk[:8]]
     agi_ve_gizlilik()
+    web_kabugu_agi()
+    test_kopyasi()
     gelistirici_artiklari()
     ozet["ceviri_anahtar_sayisi"] = ceviri_denetimi()
     lisans_denetimi()
@@ -434,7 +507,8 @@ def main():
         for b in sirali[:40]:
             etiket = "KULLANICI İŞİ" if b.get("sahip") == "kullanici" else b["ciddiyet"]
             print("  [%s] %s %s" % (etiket, b["baslik"], ("(%s:%d)" % (b["dosya"], b["satir"])) if b["dosya"] else ""))
-    sys.exit(1 if SAYAC.get("ENGEL", 0) else 0)
+    # çıkış kodu: 1 = ENGEL, 2 = ENGEL yok ama (kullanıcı işi dışında) YÜKSEK var, 0 = temiz (kapı kararını ozet_yaz.py verir)
+    sys.exit(1 if SAYAC.get("ENGEL", 0) else (2 if SAYAC.get("YÜKSEK", 0) else 0))
 
 
 if __name__ == "__main__":

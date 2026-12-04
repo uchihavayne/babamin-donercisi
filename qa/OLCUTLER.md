@@ -43,5 +43,13 @@ Bu belge denetçinin **neye bakacağını**, bir bulgunun **ne kadar ciddi** say
 | --- | --- | --- |
 | `statik/denetle.py` | Büyük-küçük harf hatalı / eksik `res://` yolu, ön ayar eksikleri, sürüm tutarsızlığı, sızan gizli anahtar, ağ çağrısı, test / kaynak dosyalarının pakete girmesi, kullanılmayan büyük varlık | Çizimin güzelliği, oynanış hissi |
 | `web/kara_kutu.js` | Açılış hatası, konsol hatası, ölçekleme (çoklu çözünürlük / en-boy), dil değişimi, dokunma / fare akışı, duraklatma, sekme gizleme, yeniden boyutlama, bellek büyümesi, ağ çağrısı | Metnin doğruluğu, animasyon kalitesi (ekran görüntüsünü denetçi inceler) |
-| `tests/hepsi` | Oyun kuralları, ekonomi, çeviri anahtarları, yerleşim, GPU piksel testleri | Gerçek tarayıcı / cihaz farkları |
+| `paket/pck_denetle.py` | Paketin içeriği: yasak klasör / dosya (tests, qa, art, belge, anahtar), içeriğe sızan özel anahtar / bulut belirteci / imza şifresi, geliştirici makinesi yolu, e-posta, harici adres, büyük dosya; ayrı `.pck`, gömülü PCK (exe / ikili), macOS / web zip'i, APK / AAB ağacı | Şifreli PCK'nin içi (denetlenemez, söyler); APK / AAB düzeni gerçek Android derlemesiyle doğrulanmadı (yalnız yapay örnekle); rastgele biçimli şifre / anahtar (yalnız bilinen kalıplar) |
+| `tests/hepsi` | Oyun kuralları, ekonomi, çeviri anahtarları, yerleşim, GPU piksel testleri, gerçek kare döngüsü + gerçek girdi hattı (`gercek_kare`) | Gerçek tarayıcı / cihaz farkları |
 | Ayrı denetçiler | Anlam, kullanılabilirlik, görsel tutarlılık, mantık hatası, platform riski | — |
+
+### Bu sistemin dürüst sınırları (kapı "geçti" dese bile yapılması gerekenler)
+
+- **Gerçek cihaz yok.** Kara kutu, Chromium + yazılım GL ile web derlemesini dener. Android / iOS / Windows / macOS'ta yerel çalıştırma, gerçek GPU, Safari / WebKit, ses gecikmesi, pil / ısınma, düşük bellekli telefon bu ortamda **sınanmadı**. Paketler yalnız içerik düzeyinde (PCK / zip) denetlenir. Yayın öncesi en az bir gerçek Android telefon ve bir Windows PC'de elle oynama zorunludur (geri tuşu dahil).
+- **Oynanış hissi ve denge** otomatik ölçüt değildir: botlar tempoyu ölçer, "eğlenceli mi" sorusunu insan yanıtlar.
+- **Hukuki / mağaza kararları** araç işi değildir: ses / görsel telif kaynağı, yapay zekâ içerik beyanı, yaş derecelendirmesi, gizlilik formu, imza / noter onayı `sahip=kullanici` olarak listelenir. Statik denetim yalnız **iz** bulur (ör. dosya üst verisinde üretken yapay zekâ etiketi); hak sahipliğine karar vermez.
+- **Kanıtsız "temiz" yoktur:** her denetim aracı `oz_denetim.py` ile bilerek bozulmuş örneklerde sınanır; yeni kural = yeni bozuk örnek. Kara kutunun kayıt sınaması IndexedDB eşzamanlamasının enjekte edilen dosyayı silebileceğini bilir ve enjeksiyonun sürdüğünü doğrular (21. tur dersi: ilk sürüm bunu atlıyordu ve boşa geçiyordu).

@@ -71,12 +71,14 @@ Oyun nesnesine her yerden `game.<modül>.<fonksiyon>` ile erişilir (örn. `game
 ## 5. Testler
 
 ```sh
-GODOT=/godot/yolu sh tests/hepsi.sh      # hepsi; sonda "HEPSI GECTI" ya da kalanlar
+GODOT=/godot/yolu sh tests/hepsi.sh      # hepsi (her test için bir satır, kayıtlar geçici klasörde); sonda "HEPSI GECTI" ya da kalanlar
 sh tests/kontrol.sh                       # yalnız betik ayrıştırma (hızlı)
 godot --headless --path . --script tests/cila.gd --quit-after 3000 -- --test   # tek test
 ```
 
 Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kontrol) ekle, sonra düzelt.** Test geçmeden commit yok.
+
+**Bağımsız kalite kontrol (21. tur):** testler geliştiricinin kendi gözüdür; yayın öncesi `qa/` (statik + gerçek tarayıcıda kara kutu + paket içeriği + kapı) ayrıca koşar ve `qa/DENETCI_GOREVLERI.md` ile taze bağlamlı denetçiler oyunu baştan aşağıya gözden geçirir. Kullanım: [qa/README.md](qa/README.md); paketleme: [PAKETLEME.md](PAKETLEME.md).
 
 | Test | Neyi korur |
 | --- | --- |
@@ -112,6 +114,11 @@ Kural: **bir hata bulursan önce onu yakalayan bir test (ya da mevcut teste kont
 | `dokunma_yakala` | Dokunmatik parmak hatası payı: arayüz sahnelerinde düğmenin / yükseltme rozetinin 7 px dışındaki dokunuş en yakın hedefe yapışır; fare, oyun sahnesi, prolog, giriş kartı, yazı girişi değişmez; rozetler gezinme hedefi |
 | `ilk_dil`, `kayit_yedek` | İlk açılışta aygıt dili (kayıtlı seçim önceliklidir, desteklenmeyen dil İngilizce); kayıt dosyasının son sağlam yedeği (bozuk ana kayıt yedekten döner, silinmiş ana kayıt canlanmaz) |
 | `bildirim_kart` | Dükkânda yükseltme kartı açıkken başarım bildirimi kartı örtmez (üst ortada), kartsız ve diğer sahnelerde altta |
+| `geri_tusu` | Android geri tuşu: açık pencere / panel önce kapanır, oyunda geri = mola, molada geri = devam, yalnız başlıkta çıkış; `_notification` gerçekten `geri_istegi`'ne bağlı (24 kontrol) |
+| `kayit_tur`, `kayit_tasi` | Kayıt doğrulama (bozuk alan türü atılır, aralık dışı sınırlanır, `best:0` korunur) ve eski kayıt taşıma (Godot / godot klasör yazımı) |
+| `ceza_yazisi`, `yuzer_yazi` | Teslim ceza yazıları (tek yazı, doğru metin, para kuralı AYNI) ve yüzer yazıların üst üste binmemesi |
+| `itibar` | Dükkân itibarı: kural sabitleri, gün notu → hedef, gün sonu yazısı sağ üstte (tabela ve kart başlığına binmez) |
+| `gercek_kare` | Motorun GERÇEK `_process` + gerçek girdi hattı: BASLA tıklaması, ~15 sn rastgele girdi, Esc, pencere boyutu (`--fixed-fps 60`; ~30 sn) |
 | `soak` | Uzun oyun: 6 kişilik × 250 gün (gerçek gün sonu, alım, şube, şehir, icra, hikâye, kayıt gidiş-dönüş), her gün değişmezlik + bellek denetimi (~30 sn) |
 | `*_visual` | Gerçek GPU penceresiyle ekran kontrolleri (`--gpu-test`). Piksel karşılaştırırken oyunu dondur (`set_process(false)`, `advance(0.0)`), girdiyi kapat ve **döner ile sokak sahnesini pencerenin dışında bırak**: `shaders/sis.gdshader` motorun `TIME`'ını kullanır, sokak sahnesi de durmuşken değişir; ikisi aynı durumdaki iki karede bile farklı piksel verir |
 
