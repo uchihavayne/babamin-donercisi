@@ -1849,6 +1849,19 @@ func _yaya_atki(X: float, yy: float, gw2: int, K: float, ayna: bool) -> void:
 	_hp(ux, y0 + 2.0, 2.0, 2.0, c1)
 	_hp(ux, y0 + 4.0, 2.0, 2.0, c0)
 
+# 22. tur: tutulan semsiyenin sapi + eli (mantik px, yarim piksel konum). cx = kubbenin orta x'i, yy = yuruyus oynamasi dahil kisinin taban y'si,
+# yon = +1 sagi, -1 solu goren kisi. Sap kubbenin altindan (yy - 13,5) ele (yy - 5) iner: 1 px acik tahta + isik / golge cizgisi (eskiden 0,6 px koyu
+# cizgi 1x olcekte kayboluyordu); el sapi kavrar (ten rengi); altinda govdeye dogru kivrilan tutamak (J).
+func _semsiye_sap(cx: float, yy: float, yon: float, ten: Variant) -> void:
+	var x0 := cx - 0.5
+	var golge := "#6a5638"                  # _hr / _renk renk METNI ister ("#rrggbb"); Color nesnesi sessizce siyaha doner
+	_hr(x0, yy - 13.5, 1.0, 9.5, "#9c865c")
+	_hr(x0, yy - 13.5, 0.5, 9.5, "#d2be8e")
+	_hr(x0 + 0.5, yy - 13.5, 0.5, 9.5, golge)
+	_hr(x0, yy - 7.0, 1.0, 1.5, ten)
+	_hr(x0, yy - 4.0, 1.0, 0.5, golge)
+	_hr(x0 - 0.5 if yon > 0.0 else x0 + 1.0, yy - 4.0, 0.5, 0.5, golge)
+
 func f_hdYaya(x: Variant, y: Variant, k: Variant, dir: Variant, t: Variant, sc: Variant, umb: Variant) -> bool:
 	if not hd("sokak"): return false
 	var A := atlas("sokak")
@@ -1906,9 +1919,13 @@ func f_hdYaya(x: Variant, y: Variant, k: Variant, dir: Variant, t: Variant, sc: 
 	_sabit_ayna(A, "yaya_bas_sabit", X, yy, ayna, 0.0)
 	if J.truth(umb) and A.parca.has("semsiye_kubbe"):
 		# BIRLESIK: dilimli HD semsiye (sokak_hd.semsiye), kisinin rengiyle
+		# 22. tur (kullanici: "semsiye halen olmamis"): Blender sapi (0,6 px, koyu) kafanin ORTASINDAN geciyordu (kisiye saplanmis gibi) ve
+		# 1x olcekte gorunmuyordu; kubbe havada asili duruyordu. Simdi kisi semsiyeyi ONUNDE tutar: kubbe yone dogru 2,5 px kayar, sap kafanin
+		# disinda (govdenin on kenari), acik tonlu 1 px; elde tutamak. Kubbe parcasi aynen, sap eski parca yerine kodla (salt gorsel).
 		var PS0: Array = get("j_PED_SHIRT")
-		hd_ton(A, "semsiye_kubbe", X, yy, 0, _renk(PS0[int(fposmod(K * 4.0, PS0.size()))]), ayna, .5)
-		_sabit_ayna(A, "semsiye_sap", X, yy, ayna, .5)
+		var dx := 2.5 * (-1.0 if ayna else 1.0)
+		hd_ton(A, "semsiye_kubbe", X + dx, yy, 0, _renk(PS0[int(fposmod(K * 4.0, PS0.size()))]), ayna, .5)
+		_semsiye_sap(X + 0.5 + dx, yy, -1.0 if ayna else 1.0, P0.skin)
 	elif J.truth(umb):
 		var PS: Array = get("j_PED_SHIRT")
 		f_ell(X, yy - 15 + boy, 6.0, 2.0, "#2f4f6a")
@@ -2878,14 +2895,20 @@ func f_hdEtDilimi(x: Variant, y: Variant, kv: Variant, k: Variant, sc: Variant) 
 	return true
 
 # 20. tur: DONEN ucan et dilimi. Ilk surum onbellekli eski "talas" dokusunu (zincirleme ince dikdortgenler) donduruyordu: 1-2 piksellik
-# TEL gibi halkalar cikti ("dilim degil, tel"). Simdi kendi dokusu: KALIN, orta yerinde 3-4 px, uclarda incelen, hafif kivrik bir et seridi;
-# ust kenar acik (isik), orta govde, alt kenar koyu, dis cizgi pismis kabuk. Merkezi etrafinda `aci` kadar doner, dikeyde `dikey` kadar
-# ezilir (dilimin ters donmesi), `olcek` ile buyur / kuculur, `alfa` ile solar. Salt gorsel: oyunun rastgele sayisina dokunmaz.
-const SERIT_KENAR := Color8(0x7a, 0x44, 0x14)
-const SERIT_ALT := Color8(0xb9, 0x6e, 0x24)
-const SERIT_GOVDE := Color8(0xcd, 0x8b, 0x41)
-const SERIT_UST := Color8(0xec, 0xb0, 0x5d)
-const SERIT_PARLAK := Color8(0xf8, 0xc2, 0x73)
+# TEL gibi halkalar cikti ("dilim degil, tel"). Sonra kendi dokusu: kalin, uclarda incelen, hafif kivrik bir et seridi.
+# 22. tur (kullanici: "ucan et parcalari hic ete benzemiyor, cip gibiler"): ikinci surum duzgun, simetrik ve acik sari-altin bir "yaprak"ti
+# (kizarmis patates cubugu gibi okunuyordu). Simdi DONER ETI: koyu, kizilimsi-kahve; kenari pismis / kavrulmus koyu kabuk; ust yuzu yer yer parlayan
+# yag; govdede lif cizgileri; alt yuzu koyu; kenarlari DUZENSIZ (yirtik), kalinlik sutundan sutuna oynak; ara sira kavrulmus nokta. Merkezi etrafinda
+# `aci` kadar doner, dikeyde `dikey` kadar ezilir (dilimin ters donmesi), `olcek` ile buyur / kuculur, `alfa` ile solar.
+# Salt gorsel: oyunun rastgele sayisina dokunmaz (sabit tohumlu sin-hash; ayni anahtar ayni doku).
+const SERIT_KABUK := "#3e1f0e"       # kavrulmus dis kenar
+const SERIT_ALT := "#6b3414"         # alt yuz (golgede)
+const SERIT_ALT2 := "#8a4a1f"        # alt-orta
+const SERIT_GOVDE := "#a95b25"       # govde
+const SERIT_LIF := "#8f4c1d"         # lif cizgisi (govdede)
+const SERIT_UST := "#c4752f"         # ust yuz (isik alan)
+const SERIT_YAG := "#e2a04c"         # yag parlamasi (yer yer)
+const SERIT_KOMUR := "#2c1608"       # kavrulmus nokta
 var _serit_doku: Dictionary = {}
 
 func f_hdEtDilimiDonuk(x: float, y: float, kv: float, k: Variant, sc: float, aci: float, dikey: float, olcek: float, alfa: float) -> bool:
@@ -2902,35 +2925,55 @@ func f_hdEtDilimiDonuk(x: float, y: float, kv: float, k: Variant, sc: float, aci
 	draw_context.texture_hd_donuk(e[0], Rect2(0, 0, e[1], e[2]), floorf(x + 0.5), floorf(y + 0.5), aci, olcek, olcek * dikey, alfa)
 	return true
 
-# [doku, genislik, yukseklik] (HD px); merkezi kendi ortasi. SOYULMUS ET DILIMI: yaprak gibi, ortada kalin (6-7 mantik px), iki ucunda sivrilen, S gibi
-# hafif bukulmus, kenari duzensiz. (Ilk surum esit kalinlikli duz bir "cubuk"tu; kullanici onceki turda "cubuk gibi dilimler" demisti.) Ust kenar
-# parlak (yag / isik), govde altin, alt kenar koyu, etrafinda ince pismis kabuk cizgisi; tepsideki gercek et dilimleriyle ayni palet.
+# sabit "rastgele" (0..1): tohum + sutun + tur; oyunun rastgele uretecine DOKUNMAZ
+static func _serit_h(a: float, b: float, c: float) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453, 1.0)
+
+# [doku, genislik, yukseklik] (HD px); merkezi kendi ortasi. SOYULMUS DONER ETI SERIDI (bkz. ust aciklama).
 func _serit_uret(boy: int, egri: float, vary: int) -> Array:
 	var n := boy * 2                                   # sutun sayisi (HD px)
-	var kal := float(11 + (vary % 2) * 2)              # en kalin yer (HD px): 5,5-6,5 mantik px
+	var kal := float(9 + (vary % 3))                   # en kalin yer (HD px): 4,5-5,5 mantik px (tel gibi ince degil)
 	var genlik := 3.0 + egri * 2.5                     # bukulme (HD px)
 	var W := n + 6
-	var H := int(ceilf(genlik + kal)) + 8
+	var H := int(ceilf(genlik + kal)) + 10
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	var faz := float(vary) * 1.3 + 0.2
+	var tohum := float(vary) * 5.17 + 1.3
+	var sutunlar: Array = []                           # her sutun icin [y0, y1] (kenar / ic ayrimi icin)
 	for i in n:
 		var u := float(i) / float(n - 1)
 		var yc := float(H) * 0.5 + sin(u * PI * 1.25 + faz) * genlik * 0.5
-		var tas := pow(sin(u * PI), 0.62)                                     # 0 uclarda, 1 ortada
-		var oynak := fposmod(sin(float(i) * 12.9898 + float(vary) * 78.233) * 43758.5453, 1.0) - 0.5
-		var kal_i := maxf(2.0, kal * (0.26 + 0.74 * tas) + oynak * 1.3)       # kenar hafif duzensiz
-		var y0 := int(floorf(yc - kal_i * 0.5))
-		var y1 := int(ceilf(yc + kal_i * 0.5))
+		# kalin ucu soldan ~%35'te, sag uc ince ve sivri DEGIL yirtik: sin tabanli taban + oynak
+		var tas := pow(sin(clampf(u * 0.9 + 0.04, 0.0, 1.0) * PI), 0.5)
+		var ust_oynak := (_serit_h(tohum, float(i), 1.0) - 0.5) * 1.8
+		var alt_oynak := (_serit_h(tohum, float(i), 2.0) - 0.5) * 2.6
+		var kal_i := maxf(3.0, kal * (0.34 + 0.66 * tas))
+		var y0 := int(floorf(yc - kal_i * 0.5 + ust_oynak))
+		var y1 := int(ceilf(yc + kal_i * 0.5 + alt_oynak))
+		# yirtik isirik: alt kenarda ara sira 1-2 piksellik girinti
+		if _serit_h(tohum, float(i / 3), 3.0) > 0.78: y1 -= 1 + int(_serit_h(tohum, float(i), 4.0) * 2.0)
+		if _serit_h(tohum, float(i / 4), 5.0) > 0.86: y0 += 1
+		y1 = maxi(y1, y0 + 3)
+		sutunlar.append([y0, y1])
+	for i in n:
+		var y0: int = sutunlar[i][0]
+		var y1: int = sutunlar[i][1]
 		for yy in range(y0, y1):
 			if yy < 0 or yy >= H: continue
-			var v := (float(yy) + 0.5 - yc) / (kal_i * 0.5)                   # -1 ust .. +1 alt
-			var c: Color
-			if i < 1 or i >= n - 1 or yy == y0 or yy == y1 - 1: c = SERIT_KENAR
-			elif v < -0.55: c = SERIT_PARLAK
-			elif v < -0.05: c = SERIT_UST
-			elif v < 0.5: c = SERIT_GOVDE
+			var v := (float(yy) + 0.5 - float(y0)) / float(maxi(1, y1 - y0))        # 0 ust .. 1 alt
+			var c: String
+			# dis kenar: ucta ve ust / alt sinirda kavrulmus kabuk (komsu sutunla fark varsa da kabuk: duzensiz kenar kalin gorunmesin)
+			var ustte := yy == y0 or (i > 0 and yy < int(sutunlar[i - 1][0])) or (i < n - 1 and yy < int(sutunlar[i + 1][0]))
+			var altta := yy == y1 - 1 or (i > 0 and yy >= int(sutunlar[i - 1][1])) or (i < n - 1 and yy >= int(sutunlar[i + 1][1]))
+			if i < 1 or i >= n - 1 or ustte or altta: c = SERIT_KABUK
+			elif v < 0.30:
+				c = SERIT_YAG if _serit_h(tohum, float(i / 2), float(yy)) > 0.72 else SERIT_UST
+			elif v < 0.62:
+				c = SERIT_LIF if sin(float(i) * 0.9 + float(yy) * 1.7 + faz) > 0.55 else SERIT_GOVDE
+			elif v < 0.84: c = SERIT_ALT2
 			else: c = SERIT_ALT
-			img.set_pixel(3 + i, yy, c)
+			if c != SERIT_KABUK and _serit_h(tohum, float(i), float(yy) + 9.0) > 0.955: c = SERIT_KOMUR
+			img.set_pixel(3 + i, yy, Color(c))
 	return [ImageTexture.create_from_image(img), W, H]
 
 var _talas_doku: Dictionary = {}
