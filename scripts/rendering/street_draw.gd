@@ -206,6 +206,22 @@ func f_drawStreet(p_t: Variant = null, p_dayK: Variant = null, p_rainOn: Variant
 			J.setv(game.j_ctx, "globalAlpha", 0.16)
 			game.f_fr(_cells["gx"][0], v_gy, _cells["gw"][0], v_gh, "#ffb64a")
 			J.setv(game.j_ctx, "globalAlpha", 1.0)
+	# 22. tur (kullanici: "arkaplandaki insanlar esyalarin ustunden yuruyormus gibi"): yayalar kaldirimin kenarinda (walkY 89) yuruyor,
+	# sokak esyalari (direk, durak, agac govdesi, posta kutusu, isik) bir piksel onde (taban y 90) duruyor; yayalar ONCE cizilmeli ki
+	# esyalar onlari ORTSUN (eskiden yayalar en son cizilip esyalarin UZERINDEN geciyordu). Salt cizim sirasi: oyun durumu / rastgele sayi ayni.
+	v_span = J.add(_cells["gw"][0], 110.0)
+	v_devriye = (game.progression_system.f_fermanSehri(game.j_G) if (not J.eq(J.kind(game.j_G), "undefined") and J.truth(J.getv(game.j_G, "ferman"))) else (J.getv(game.j_G, "ferman") if not J.eq(J.kind(game.j_G), "undefined") else not J.eq(J.kind(game.j_G), "undefined")))
+	v_wi = 0.0
+	while J.lt(v_wi, J.getv(game.j_WALKERS, "length")):
+		v_wk = J.getv(game.j_WALKERS, v_wi)
+		v_uw = fmod(J.n(J.add((float((_cells["t"][0] * J.getv(v_wk, "sp"))) / float(v_span)), J.getv(v_wk, "off"))), J.n(1.0))
+		v_wx = (J.add((_cells["gx"][0] - 24.0), (v_uw * v_span)) if J.gt(J.getv(v_wk, "dir"), 0.0) else (J.add(J.add(_cells["gx"][0], _cells["gw"][0]), 24.0) - (v_uw * v_span)))
+		if (J.truth(v_devriye) and (J.eq(v_wi, 1.0) or J.eq(v_wi, 3.0))):
+			game.pedestrian_draw.f_drawAsker(v_wx, J.getv(_cells["M"][0], "walkY"), _cells["t"][0], J.getv(v_wk, "dir"), 0.0)
+			game.pedestrian_draw.f_drawAsker((v_wx - (J.getv(v_wk, "dir") * 7.0)), J.getv(_cells["M"][0], "walkY"), _cells["t"][0], J.getv(v_wk, "dir"), 0.0)
+		else:
+			game.pedestrian_draw.f_drawPed(v_wx, J.getv(_cells["M"][0], "walkY"), J.getv(v_wk, "k"), J.getv(v_wk, "dir"), _cells["t"][0], 1.0, ((J.n(game.f_hash1(J.n(J.getv(v_wk, "k")) * 1.37)) < 0.8) if J.truth(_cells["rainOn"][0]) else _cells["rainOn"][0]))
+		v_wi = J.add(v_wi, 1.0)
 	game.street_draw.f_drawStreetProps(_cells["t"][0], (J.gt(v_dayK, 0.35) if J.gt(v_dayK, 0.35) else _cells["rainOn"][0]))
 	if (J.eq(J.kind(J.ref(game.weather_system.f_isSicak, 0)), "function") and J.truth(game.weather_system.f_isSicak())):
 		J.setv(game.j_ctx, "globalAlpha", 0.13)
@@ -230,19 +246,6 @@ func f_drawStreet(p_t: Variant = null, p_dayK: Variant = null, p_rainOn: Variant
 			game.f_px(J.add(v_bx2, 1.0), (v_by2 - v_kanat), "#4a5560")
 			J.setv(game.j_ctx, "globalAlpha", 1.0)
 			v_bi2 = J.add(v_bi2, 1.0)
-	v_span = J.add(_cells["gw"][0], 110.0)
-	v_devriye = (game.progression_system.f_fermanSehri(game.j_G) if (not J.eq(J.kind(game.j_G), "undefined") and J.truth(J.getv(game.j_G, "ferman"))) else (J.getv(game.j_G, "ferman") if not J.eq(J.kind(game.j_G), "undefined") else not J.eq(J.kind(game.j_G), "undefined")))
-	v_wi = 0.0
-	while J.lt(v_wi, J.getv(game.j_WALKERS, "length")):
-		v_wk = J.getv(game.j_WALKERS, v_wi)
-		v_uw = fmod(J.n(J.add((float((_cells["t"][0] * J.getv(v_wk, "sp"))) / float(v_span)), J.getv(v_wk, "off"))), J.n(1.0))
-		v_wx = (J.add((_cells["gx"][0] - 24.0), (v_uw * v_span)) if J.gt(J.getv(v_wk, "dir"), 0.0) else (J.add(J.add(_cells["gx"][0], _cells["gw"][0]), 24.0) - (v_uw * v_span)))
-		if (J.truth(v_devriye) and (J.eq(v_wi, 1.0) or J.eq(v_wi, 3.0))):
-			game.pedestrian_draw.f_drawAsker(v_wx, J.getv(_cells["M"][0], "walkY"), _cells["t"][0], J.getv(v_wk, "dir"), 0.0)
-			game.pedestrian_draw.f_drawAsker((v_wx - (J.getv(v_wk, "dir") * 7.0)), J.getv(_cells["M"][0], "walkY"), _cells["t"][0], J.getv(v_wk, "dir"), 0.0)
-		else:
-			game.pedestrian_draw.f_drawPed(v_wx, J.getv(_cells["M"][0], "walkY"), J.getv(v_wk, "k"), J.getv(v_wk, "dir"), _cells["t"][0], 1.0, ((J.n(game.f_hash1(J.n(J.getv(v_wk, "k")) * 1.37)) < 0.8) if J.truth(_cells["rainOn"][0]) else _cells["rainOn"][0]))
-		v_wi = J.add(v_wi, 1.0)
 	_cells["laneY"][0] = [J.getv(_cells["M"][0], "farY"), J.getv(_cells["M"][0], "nearY")]
 	_cells["actors"][0] = []
 	game.traffic_system.f_trafGerek()

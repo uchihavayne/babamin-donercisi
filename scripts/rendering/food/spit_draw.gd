@@ -197,20 +197,22 @@ func f_drawSpit(p_sp: Variant = null, p_t: Variant = null) -> Variant:
 		game.f_fr((v_cx - 4.0), v_top, 26.0, v_H0, "#ff8a2a")
 		J.setv(game.j_ctx, "globalAlpha", 1.0)
 	game.counter_draw.f_heatShimmer((v_cx + 8.0), (v_top + 6.0), 18.0, (v_H0 - 12.0), v_t)
-	game.f_vl((v_cx - 1.0), (v_top - 12.0), (v_H0 + 16.0), game.j_P["mt4"])
-	game.f_vl(v_cx, (v_top - 12.0), (v_H0 + 16.0), game.j_P["mt1"])
-	game.f_vl((v_cx + 1.0), (v_top - 12.0), (v_H0 + 16.0), game.j_P["mt3"])
-	game.f_fr((v_cx - 5.0), (v_top - 15.0), 11.0, 4.0, game.j_P["mt3"])
-	game.f_hl((v_cx - 5.0), (v_top - 15.0), 11.0, game.j_P["mt0"])
+	v_mass = game.math_utils.f_clamp(v_sp["mass"], 0.0, 1.0)
+	v_scaleR = (0.45 + (0.55 * v_mass))
+	v_coneTop = (v_top + floor(((1.0 - v_mass) * 10.0) + 0.5))
+	v_coneH = (v_H0 - floor(((1.0 - v_mass) * 18.0) + 0.5))
+	# 22. tur (kullanici: "doner standa iyi oturmuyor"): eskiden mil tavandaki plakadan koniye kadar bos kaliyor, 8 px havada duran plaka koniye
+	# degmiyor, koni de ucuyla tepsinin ustunde asili gorunuyordu. Simdi: mil buyuk (tavan) plakanin altindan baslar; BASKI PLAKASI etin ustundeki
+	# kirmizi kapagin uzerine oturur ve et azaldikca onunle birlikte iner (yayli baski plakasi); koninin alt ucu bir tutucu kupun icinde durur
+	# (kup konin ucunu izler, altinda mil tepsiye iner). Salt gorsel: oyun durumu / rastgele sayi / tiklama alani ayni.
+	game.f_vl((v_cx - 1.0), (v_top - 15.0), (v_H0 + 19.0), game.j_P["mt4"])
+	game.f_vl(v_cx, (v_top - 15.0), (v_H0 + 19.0), game.j_P["mt1"])
+	game.f_vl((v_cx + 1.0), (v_top - 15.0), (v_H0 + 19.0), game.j_P["mt3"])
 	game.f_fr((v_cx - 8.0), (v_top - 19.0), 17.0, 4.0, game.j_P["mt2"])
 	game.f_hl((v_cx - 8.0), (v_top - 19.0), 17.0, game.j_P["mt0"])
 	game.f_hl((v_cx - 8.0), (v_top - 16.0), 17.0, game.j_P["mt4"])
 	game.f_vl(v_cx, 0.0, (v_top - 18.0), game.j_P["mt3"])
 	game.f_vl((v_cx + 1.0), 0.0, (v_top - 18.0), game.j_P["mt4"])
-	v_mass = game.math_utils.f_clamp(v_sp["mass"], 0.0, 1.0)
-	v_scaleR = (0.45 + (0.55 * v_mass))
-	v_coneTop = (v_top + floor(((1.0 - v_mass) * 10.0) + 0.5))
-	v_coneH = (v_H0 - floor(((1.0 - v_mass) * 18.0) + 0.5))
 	J.setv(game.j_ctx, "globalAlpha", 0.3)
 	game.f_ell((v_cx + 2.0), (v_bot + 3.0), 15.0, 4.0, "#000")
 	J.setv(game.j_ctx, "globalAlpha", 1.0)
@@ -316,12 +318,29 @@ func f_drawSpit(p_sp: Variant = null, p_t: Variant = null) -> Variant:
 	game.f_ell((v_cx - 2.0), (v_coneTop - 1.0), max(2.0, (v_topR - 5.0)), 1.0, "#f2887a")
 	game.f_px((v_cx + 3.0), (v_coneTop - 2.0), game.j_P["g2"])
 	game.f_px((v_cx + 4.0), (v_coneTop - 3.0), game.j_P["g1"])
+	# baski plakasi: kapagin ust kenarina (coneTop - 3) oturur; boyun halkasi + plaka (isik ustte, golge altta)
+	game.f_fr((v_cx - 3.0), (v_coneTop - 8.0), 7.0, 2.0, game.j_P["mt3"])
+	game.f_hl((v_cx - 3.0), (v_coneTop - 8.0), 7.0, game.j_P["mt0"])
+	game.f_fr((v_cx - 6.0), (v_coneTop - 6.0), 13.0, 3.0, game.j_P["mt2"])
+	game.f_hl((v_cx - 6.0), (v_coneTop - 6.0), 13.0, game.j_P["mt0"])
+	game.f_hl((v_cx - 6.0), (v_coneTop - 4.0), 13.0, game.j_P["mt4"])
 	game.f_fr((v_cx - 9.0), (v_bot - 3.0), 19.0, 3.0, game.j_P["mt4"])
 	game.f_hl((v_cx - 9.0), (v_bot - 3.0), 19.0, game.j_P["mt1"])
 	game.f_ell(v_cx, (v_bot + 2.0), 13.0, 4.0, game.j_P["mt4"])
 	game.f_ell(v_cx, (v_bot + 1.0), 13.0, 4.0, game.j_P["mt1"])
 	game.f_ell(v_cx, (v_bot + 1.0), 10.0, 2.0, game.j_P["mt2"])
 	game.f_ell((v_cx + 1.0), (v_bot + 2.0), 7.0, 1.0, "#9a6a1e")
+	# alt tutucu kup: konin ucunu (HD govdesi son ~4 satirda sivrilir) icine alir; konin alt ucunu izler, altinda mil tepsiye iner
+	var v_kupY: float = v_coneTop + v_coneH - 6.0
+	var v_kupW: Array = [9.0, 9.0, 10.0, 11.0, 12.0, 13.0]
+	for v_ki in 6:
+		var v_kw: float = v_kupW[v_ki]
+		var v_kx0: float = v_cx - floor(v_kw / 2.0)
+		var v_kr: float = v_kupY + float(v_ki)
+		game.f_hl(v_kx0, v_kr, v_kw, game.j_P["mt0"] if v_ki == 0 else (game.j_P["mt4"] if v_ki == 5 else game.j_P["mt2"]))
+		if v_ki > 0 and v_ki < 5:
+			game.f_px(v_kx0, v_kr, game.j_P["mt1"])
+			game.f_px(v_kx0 + v_kw - 1.0, v_kr, game.j_P["mt4"])
 	if J.truth(game.f_chance(0.02)):
 		game.effects.f_part({"x": (v_cx + game.math_utils.f_rnd((-J.n(4.0)), 4.0)), "y": (v_bot - 4.0), "vx": 0.0, "vy": 20.0, "life": 0.5, "col": "#c08a2a", "g": 90.0, "sz": 1.0, "floor": (v_bot + 1.0)})
 	if (((J.kind(game.j_TUN) != "undefined") and J.truth(game.j_G["up"])) and J.truth(J.method(game.j_TUN, "autoShave", [game.j_G]))):
