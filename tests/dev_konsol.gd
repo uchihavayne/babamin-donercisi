@@ -58,6 +58,12 @@ func tikla(onek: String) -> bool:
 	click(r.get_center())
 	return true
 
+# etiketi TAM eslesen hedef ("SIFIR" ile "SIFIRLA" karismasin)
+func hedef_tam(etiket: String) -> Rect2:
+	for t in game.controls.targets:
+		if str(t.label) == etiket: return t.rect
+	return Rect2()
+
 func bulunan() -> Array:
 	return game.tarif_system.f_durum().bulunan
 
@@ -164,6 +170,32 @@ func run() -> void:
 	tikla("MÜFETTİŞ")
 	check(game.j_G.inspect is Dictionary and str(game.j_G.inspect.state) in ["wait", "in", "check"], "MÜFETTİŞ sends the inspector to the door (%s)" % [game.j_G.inspect])
 	check(not game.J.truth(game.j_G.test), "and closes the console")
+	# ---- 3g) SERBEST MOD kilidi (23. tur): borc satirindaki dugme kilidi acar / kapatir; borc "SIFIR" ana oyunda hikayeyi bitirir -> kilit de acilir
+	fresh(); panel_ac()
+	check(not game.serbest_acik, "SERBEST lock: a fresh game starts with free mode locked")
+	var kilit_r: Rect2 = hedef_tam("SERBEST: KİLİTLİ")
+	check(kilit_r.size.x > 0.0 and panel.encloses(kilit_r), "SERBEST lock button is registered and lies inside the panel (%s)" % [kilit_r])
+	for t in game.controls.targets:
+		if str(t.label) != "SERBEST: KİLİTLİ" and panel.encloses(t.rect):
+			check(not kilit_r.intersects(t.rect), "SERBEST lock button does not overlap '%s'" % [t.label])
+	tikla("SERBEST: KİLİTLİ")
+	check(game.serbest_acik and not game.serbest_yeni and str(game.storage.getItem(game.session_system.SERBEST_ANAHTAR)) == "1" and hedef_tam("SERBEST: AÇIK").size.x > 0.0, "clicking it opens free mode for good (key written, label flips to AÇIK)")
+	check(game.J.truth(game.j_G.test), "and keeps the console open")
+	tikla("SERBEST: AÇIK")
+	check(not game.serbest_acik and game.storage.getItem(game.session_system.SERBEST_ANAHTAR) == null and hedef_tam("SERBEST: KİLİTLİ").size.x > 0.0, "clicking again locks it (key removed, label flips back)")
+	game.session_system.f_serbestAc(); game.session_system.f_modSec(true)
+	game.j_G.scene = "play"; step(2)
+	tikla("SERBEST: AÇIK")
+	check(game.serbest_acik and bool(game.j_G.serbest), "while a free game is being played the lock button refuses (nothing changes)")
+	game.j_G.scene = "title"
+	game.session_system.f_serbestKilitle()
+	fresh(); panel_ac()
+	var sifir: Rect2 = hedef_tam("SIFIR")
+	check(sifir.size.x > 0.0, "debt ZERO button is registered")
+	check(not game.serbest_acik, "debt still owed: free mode locked")
+	click(sifir.get_center())
+	check(float(game.j_G.debt) == 0.0 and game.serbest_acik and game.serbest_yeni, "debt ZERO finishes the main story, so free mode unlocks too")
+	check(game.J.truth(game.j_G.test), "(the console stays open)")
 	# ---- 3f) dugmeler oyunu bozmaz: her biri sonrasi 150 kare oyna
 	for e in ["DEFTER+", "DEFTER HEPS", "GÜN +10", "İTİBAR", "ELEŞTİRMEN", "ACELE", "MÜFETTİŞ"]:
 		fresh(); panel_ac()

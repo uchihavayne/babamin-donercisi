@@ -38,6 +38,8 @@
 #   acele / acele_gelis (acele musteri balonu: --sabir 0.8; gelis kareleri: --mesafe px, --say N, --adim N)
 #   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
 #   hikaye (gun sonu hikaye karti: --yazi KIMLIK), epilog_demirkent (kapanis hikayesinin Demirkent sahnesi: --varyant uyum|sifa|direnis, --eksik 1)
+#   borc_bitti (borc bitti karti + "SERBEST MOD ACILDI" duyurusu, 23. tur: --yeni 0 duyuruyu kapatir, --t sn kartin yasi (3.0))
+#   baslik (23. tur: --acik 1 serbest kilidini acar; varsayilan KILITLI; --ipucu 1 kilitli SERBEST'e dokunur)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
 #   (defter: --sayfa 1-8, --gun N bulunan sayfalarin gunu; yeni_sayfa: --gun N, --sayfa 1-8, --kare N)
 # Linux'ta ekransiz sunucuda: xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 ...
@@ -111,6 +113,8 @@ func calis() -> void:
 	if arg("--eski") == "1": g.hd_acik = false   # eski (HD kapali) cizimi goster
 	klasor = arg("--cikti", "res://artifacts")
 	ad = arg("--senaryo", "bos")
+	# 23. tur: serbest mod KILITLI basladigi icin --serbest 1 (ve --acik 1) once kilidi acar; --acik 1 yalniz kilidi acar (baslikta acik secici gorunur)
+	if arg("--serbest", "0") == "1" or arg("--acik", "0") == "1": g.session_system.f_serbestAc()
 	if arg("--serbest", "0") == "1" and ad != "baslik": g.session_system.f_modSec(true)   # 22. tur: her senaryo SERBEST modda gosterilebilir
 	G = g.j_G
 	match ad:
@@ -212,6 +216,18 @@ func calis() -> void:
 			g.story_draw.f_epiStart()
 			g.j_PRO.i = 3.0
 			await adim(int(arg("--kare", "320")))
+			await kaydet()
+		"borc_bitti":
+			# borc bitti karti (kutlama) + serbest mod KILIDI duyurusu (23. tur): son taksit gun sonunda borcu bitirir, kilit acilir;
+			# --yeni 0 duyuruyu kapatir (ikinci kez bitirme), --t sn kartin yasi (3.0)
+			g.storage.path = "res://artifacts/senaryo-borc-bitti-save.json"; g.storage.values = {}
+			kur(40.0, false, -1, 2)
+			G.debt = 50.0; G.money = 5000.0; G.stat.earned = 5000.0
+			g.session_system.f_endDay()
+			if arg("--yeni", "1") == "0": g.serbest_yeni = false
+			G.tarif.yeni = []
+			G.celeb = {"t": float(arg("--t", "3.0"))}
+			await adim(int(arg("--bekle", "6")))
 			await kaydet()
 		"icra_gunsonu":
 			kur(8.0, false, -1, 2)
@@ -636,16 +652,27 @@ func calis() -> void:
 				await kaydet("_%03d" % i)
 			print("ET ", G.meat)
 		"baslik":
-			# baslik ekrani (22. tur, mod secici NORMAL | SERBEST): --serbest 0|1 secili mod, --kayit 0|1 secili yuvada kayit var (DEVAM ET / YENI OYUN), --bekle N kare (30)
+			# baslik ekrani (22. tur, mod secici NORMAL | SERBEST): --serbest 0|1 secili mod (1 = kilit de acilir), --acik 0|1 yalniz kilidi ac (varsayilan: SERBEST kilitli),
+			# --kayit 0|1 secili yuvada kayit var (DEVAM ET / YENI OYUN), --ipucu 0|1 kilitli SERBEST'e dokun (ipucu baloncugu), --bekle N kare (30)
 			g.storage.path = "res://artifacts/senaryo-baslik-save.json"; g.storage.values = {}
 			g.session_system.f_modSec(arg("--serbest", "0") == "1")
 			if arg("--kayit", "0") == "1":
 				g.storage.setItem(g.j_SAVEKEY, JSON.stringify({"day": 5.0, "money": 120.0, "best": 7.0, "sema": g.j_SAVE_SEMA, "prologueSeen": true, "serbest": g.mod_serbest, "debt": 0.0 if g.mod_serbest else 4000000.0}))
 			g.j_G.scene = "title"; g.j_G.sceneT = 5.0
 			await adim(int(arg("--bekle", "30")))
+			if arg("--ipucu", "0") == "1":   # 23. tur: kilitli SERBEST dugmesine gercek dokunus -> "bad" sesi + ipucu baloncugu
+				for r in g.controls.targets:
+					if str(r.label) == "SERBEST":
+						g.pointer(r.rect.get_center())
+						g.j_IN.pressed = true
+						break
+				await adim(2)
+				g.j_IN.pressed = false
+				await adim(8)
 			await kaydet()
 		"serbest_giris":
 			# serbest mod ilk gun karti + oyun ici HUD etiketi (22. tur): --adim N kare (60)
+			g.session_system.f_serbestAc()
 			g.session_system.f_modSec(true)
 			g.session_system.f_resetProgress()
 			G = g.j_G

@@ -421,7 +421,9 @@ func run() -> void:
 	# oyunun kendi rastgele ureteci test kipinde sabit baslar (123456); --tohum
 	# onu da kaydirir, yoksa her tur ayni olay dizisini oynar (tohum 1: eski dizi)
 	if tohum != 1: game.random_state = (123456 + tohum * 7919) & 0xffffffff
-	if "--serbest" in OS.get_cmdline_user_args(): game.session_system.f_modSec(true)   # 22. tur: serbest mod (kayit yuvasi + borcsuz / icrasiz oyun)
+	if "--serbest" in OS.get_cmdline_user_args():   # 22. tur: serbest mod (kayit yuvasi + borcsuz / icrasiz oyun); 23. tur: mod kilitli basladigi icin once kilit acilir
+		game.session_system.f_serbestAc()
+		game.session_system.f_modSec(true)
 	game.session_system.f_resetProgress()
 	G = game.j_G
 	game.controls.set_mode("controller")
