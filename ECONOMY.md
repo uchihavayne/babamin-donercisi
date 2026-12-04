@@ -391,3 +391,11 @@ Kullanıcı: "bütün döneri kesme animasyonu kötü". Animasyon baştan yapıl
 **Kanıt:** usta bot, 10 koşu (taze 12 gün × 3 tohum, yavaş 1,1 sn × 3, tam yükseltme gün 60-63 × 2, Demirkent gün 60-63 × 2): betik hatası 0, ihlal 0 ve **gün kayıtları 19. turla (dolayısıyla 18. turla) birebir aynı**. Test düzeyinde ayrıca `doner_kesme_fx` aynı betiği animasyonsuz taban oyunla ve animasyonlu oyunla 2 tohumda 700 kare koşturup rastgele sayı / stok / uçan dilim / tepsi durumunun aynı gittiğini sınar.
 
 **Dürüst not:** ilk yazışta şeritlere görsel gecikme verirken oyunun `t` / `sp` alanlarını değiştirmiştim; tepsiye iniş anı kaydığı için (iniş patlaması oyunun rastgele sayısını tüketir) 10 botun 10'unda gün kayıtları 19. turdan ayrılmıştı (taze tohum 1, gün 1: kazanç 144 → 143). Kural / zorluk değişmemişti, ama "salt görsel" iddiası yanlış olurdu; gecikme yalnız görsele taşındı ve bot karşılaştırması bu yüzden yeniden koşuldu.
+
+## 21. tur: bağımsız denetim düzeltmeleri (ekonomi etkisi yok)
+
+Oyun kodundaki değişiklikler yazı, yerleşim, doğrulama ve araç düzeyindedir; **para, sabır, stok, fiyat, ceza ve rastgele sayı tüketimi kuralları değişmedi** (ayrıntı [BIRLESIK.md](BIRLESIK.md) "Yirmi birinci tur"). Bilerek dokunulmayanlar: eksik malzeme / "istediği gibi değil" fiyat ve sabır cezaları (yalnız **yazılar** düzeltildi: tek yazı toplam kaybı söyler; et yarım −%20 / yoğurt yarım −%45 farkı tasarım kararı olarak duruyor), hızlı kesimde 15 şerit sınırı (`cutting_system.gd:98`; kaldırmak rastgele sayı çekimlerini değiştirir).
+
+**Öğretici:** 4. adım ("Kutuyu aç, turşu ve yoğurt doldur") artık stoku **tam** doldurtur (turşu ve yoğurt ≥ 2 × ihtiyaç). Eskiden 4'e ulaşınca bitiyor, öğretici dürümü 4'er harcayınca oyuncu ilk gerçek güne 2 turşu / 2 yoğurtla girip ilk müşteride eksik dürüm cezası yiyordu. Yalnız öğretici günü etkilenir (botlar öğreticiyi atlar; gerçek oyundaki sonraki günler aynı).
+
+**Kanıt:** usta bot, 10 koşu (taze 12 gün × 3 tohum, yavaş 1,1 sn × 3, tam yükseltme gün 60-63 × 2, Demirkent gün 60-63 × 2): betik hatası 0, ihlal 0 ve **gün kayıtları 20. turla birebir aynı** (10 / 10; her günün kazancı, bahşişi, cezası, kaçan müşteri sayısı dahil).

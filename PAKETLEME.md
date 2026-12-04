@@ -33,7 +33,8 @@ GODOT=/godot/yolu sh tools/paketle.sh --kapi tam
 (2) web derlemesini üretir, (3) **kalite kapısını** koşar (statik + kara kutu; `--kapi tam` ile + tüm testler) — kapı kalırsa paket üretmez,
 (4) her platformu dışa aktarır, (5) **PCK içeriğini** Godot'tan bağımsız bir ayrıştırıcıyla denetler (pakette `tests/`, `tools/`, `qa/`, `art/`, `source/`, belge, anahtar dosyası var mı),
 (6) Godot MIT lisans bildirimini (`THIRD_PARTY_NOTICES.txt` + motorun kendi metninden üretilen `LICENSES-FULL.txt`) her pakete koyar,
-(7) `SHA256SUMS.txt` ve `PAKET-RAPORU.md` yazar. Çıktı: `exports/paketler/<sürüm>/` (Git'e girmez).
+(7) `SHA256SUMS.txt` ve `PAKET-RAPORU.md` yazar (rapor: sürüm, commit, **çalışma ağacı durumu**, kalite kapısı özeti `KALITE-OZETI.md`, her platformun paket-içeriği denetimi sonucu). Çıktı: `exports/paketler/<sürüm>/` (Git'e girmez).
+Paket biçimleri: **web** `.html` + `.zip` (bildirimler zip'in içinde); **Linux** `.tar.gz`; **Windows** `.zip` (exe + pck + bildirimler); **macOS** Godot'un ürettiği `.app` zip'i **olduğu gibi** (bildirimler aynı zip'in köküne eklenir, iç içe zip yok); **Android** `.apk` / `.aab` arşive sarılmadan; **iOS** Xcode projesi zip'i. PCK `embed_pck=true` ise (tek dosya exe) `pck_denetle.py` gömülü PCK'yi de okur.
 
 ## 2. Aşama planı
 
@@ -57,7 +58,7 @@ Bu makinede yapılamaz; **kendi bilgisayarında** ya da CI'da:
 1. JDK 17 + Android SDK (komut satırı araçları, platform-tools, build-tools, platform, NDK, CMake). **Gerekli sürümler Godot 4.7 belgesindeki "Exporting for Android" sayfasında yazandır** (sürümleri oradan al; bu belgede sabitlemiyorum).
 2. Godot editörü → Editor Settings → Export → Android: `Android Sdk Path`, `Java Sdk Path`, debug keystore.
 3. Şablonlar: `python3 tools/web_sablon_indir.py --platform android` (APK / gradle şablonu).
-4. **Deneme APK'sı:** `GODOT=… sh tools/paketle.sh --platform android` (`ANDROID_HOME` tanımlı olmalı) → cihaza `adb install`.
+4. **Deneme APK'sı:** `GODOT=… sh tools/paketle.sh --platform android` (SDK yolu `ANDROID_HOME` / `ANDROID_SDK_ROOT` ortam değişkeninden **ya da** Godot'un editör ayarından (`export/android/android_sdk_path`) okunur) → cihaza `adb install`. APK / AAB düzeni (`assets/` altında tek tek dosyalar) bu ortamda gerçek derlemeyle doğrulanamadı: `qa/paket/pck_denetle.py` iki düzeni de dener ve tanımazsa açıkça söyler; ilk gerçek APK'da `python3 qa/paket/pck_denetle.py MyFathersDoner.apk` çıktısına bak.
 5. **Google Play için AAB:** Project → *Install Android Build Template* (gradle projesi `android/build` oluşur), `export_presets.cfg` içindeki **"Android AAB"** ön ayarı (`gradle_build/use_gradle_build=true`, `export_format=1`) → `GODOT=… sh tools/paketle.sh --platform aab`.
 6. **Kendi paket kimliğin:** şu an yer tutucu `com.myfathersdoner.game` (Android APK, Android AAB, iOS, macOS ön ayarlarında dördünde de). Mağazada benzersiz olmalı ve yayından sonra değiştirilemez: **yayından önce seç, dört yerde birlikte değiştir.**
 7. **Kendi release keystore'un** (kaybedilirse güncelleme yayınlayamazsın; Play App Signing önerilir). Anahtarı depoya koyma (`.gitignore` `*.keystore`, `*.jks` dışlar); ön ayarda yol / parola yerine ortam değişkeni kullan.
