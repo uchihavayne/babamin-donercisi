@@ -31,7 +31,7 @@ func run() -> void:
 	check(second.j_PRICE.wrap == 20.0,"recipe price defaults are copied per game")
 	first.j_G.day = 7.0; first.j_G.money = 345.0
 	first.j_G.custom = {"sign":"TEST","sub":"","poster":0.0,"counter":2.0}
-	first.j_G.stats.wraps = 12.0; first.save_system.f_saveAll()
+	first.j_G.stats.wraps = 12.0; first.j_G.scene = "shop"; first.save_system.f_saveAll()   # 24. tur: gun ortasinda kayit yazilmaz, kayit noktasindan (dukkan) kaydedilir
 	var saved: Dictionary = first.f_loadGame()
 	check(first.storage.last_error == OK and FileAccess.file_exists(first.storage.path),"save module writes through the existing atomic store")
 	check(not FileAccess.file_exists(first.storage.path + ".tmp"),"atomic save leaves no temporary record behind")

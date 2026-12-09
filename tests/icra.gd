@@ -158,6 +158,8 @@ func run() -> void:
 	check(G.icra.birikim == 0.0 and G.icra.sonraki == 13.0 and G.icra.muhur == 0.0, "a new game starts with a clean icra state")
 	# ilerleme kaydi gercekten yazar / okur
 	G.icra.birikim = 777.0; G.icra.ihtar = 1.0; G.icra.sonraki = 26.0
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	G.icra = null
 	game.save_system.f_loadAndGo()

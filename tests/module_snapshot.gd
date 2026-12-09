@@ -43,6 +43,7 @@ func run() -> void:
 	game.j_CLAYER=null
 	game.potato_system.f_potatoTake(); game.customer_system.f_spawnCustomer()
 	capture("upgraded-shop")
+	game.j_G.scene = "shop"   # 24. tur: gun ortasinda kayit yazilmaz; kayit noktasindan (dukkan) kaydet
 	game.save_system.f_saveAll()
 	captures["save"] = JSON.stringify(game.f_loadGame())
 	var path := "res://artifacts/module-snapshot-" + label + ".json"

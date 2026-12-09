@@ -160,6 +160,8 @@ func run() -> void:
 	game.session_system.f_resetProgress()
 	check(not game.j_G.rakipTanisti and not kosul("rakip_tanisma"), "a new game forgets the rival (the first-meeting card and greeting can happen again)")
 	G.hikaye = {"gorulen": ["ilk_sube"], "sira": ["icra_zarf"]}
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	G.hikaye = null
 	game.save_system.f_loadAndGo()

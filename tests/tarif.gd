@@ -411,6 +411,8 @@ func kayit_testi() -> void:
 	gun_kur(40.0)
 	var d: Dictionary = T.f_durum()
 	d.bulunan = ["acili", "sarimsakli", "tursusuz"]; d.gorulen = ["acili"]; d.yeni = ["sarimsakli"]; d.servis = {"acili": 7, "sarimsakli": 2}
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	var disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(YOL))
 	check(disk is Dictionary and disk.has(game.j_SAVEKEY), "ilerleme kaydi dosyada")
@@ -457,14 +459,6 @@ func kayit_testi() -> void:
 	check(tuhaf.bulunan == ["acili"] and tuhaf.yeni == ["acili"] and tuhaf.gorulen.is_empty(), "yukleme ayiklar: bilinmeyen / tekrarli / bulunmamis sayfa (%s)" % str(tuhaf))
 	check(tuhaf.servis == {"acili": 0, "tursusuz": 12}, "sayaclar: eksi 0'a, bozuk atilir (%s)" % str(tuhaf.servis))
 	g2.free(); eski.free()
-	# gun ici anlik goruntu de defteri tasir
-	gun_kur(12.0, {"sauce": 1.0})
-	T.f_durum().bulunan = ["acili"]; T.f_durum().servis = {"acili": 3}
-	game.j_G.scene = "play"
-	check(game.save_system.gunici_kaydet(), "gun ici kayit yazildi")
-	var anlik: Dictionary = game.save_system.gunici_oku()
-	check(anlik.get("tarif") is Dictionary and float(anlik.tarif.servis.get("acili", 0)) == 3.0 and "acili" in anlik.tarif.bulunan, "gun ici anlik goruntu defteri tasir (%s)" % str(anlik.get("tarif")))
-	game.save_system.gunici_sil()
 
 # ---------------------------------------------------------------- 9) arayuz
 func arayuz_testi() -> void:

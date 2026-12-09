@@ -143,6 +143,8 @@ func run() -> void:
 
 	# 5) kayit / yukleme / sifirlama
 	game.j_G.bahisGecmis = [kayit(10, 300, 20, 0), kayit(12, 340, 25, 1)]
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	var disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(YOL))
 	check(disk is Dictionary and disk.has(game.j_SAVEKEY), "ilerleme kaydi dosyada")

@@ -6,7 +6,7 @@
 #  2) ucus 0.30 sn; inince flyF biter, "sizzle" bir kez calar, sepette patates 0.14 sn'de belirginlesir (gir 1 -> 0)
 #  3) kizartma zamani ucustan etkilenmez: t tikla anindan sayilir, tam dur'da "done"
 #  4) eski cizim (CPU): ucus surerken yag penceresinde patates yok, cubuklar yolda cizilir, inince patates gorunur
-#  5) ucus ortasinda gun ici goruntu flyF'i tasir; yeni gun ucusu temizler
+#  5) yeni gun ucusu temizler
 #   godot --headless --path . --script tests/fritoze_koy.gd --quit-after 3000 -- --test
 extends SceneTree
 var game: Node
@@ -125,15 +125,11 @@ func run() -> void:
 	var inis_sonrasi: Image = game.screen_canvas.image.duplicate()
 	var p_sonra := patates_pikseli(inis_sonrasi)
 	check(p_sonra >= 40, "inince yag penceresinde patates gorunur (%d px)" % p_sonra)
-	# 5) gun ici kayit ucusu tasir; yeni gun temizler
+	# 5) yeni gun ucusu temizler (24. tur: gun ici anlik goruntu kalktigi icin yalniz bu kaldi)
 	kur(); ses_say(); G = game.j_G
 	game.potato_system.f_fryerClick()
 	step(5)
-	G.scene = "play"
-	check(game.save_system.gunici_kaydet(), "ucus ortasinda gun ici kayit yazilir")
-	var anlik: Dictionary = game.save_system.gunici_oku()
-	check(anlik.get("flyF") is Dictionary and float(anlik.flyF.t) > 0.0 and float(anlik.flyF.t) < 1.0, "anlik goruntu fritoz ucusunu tasir (%s)" % str(anlik.get("flyF")))
-	game.save_system.gunici_sil()
+	check(G.flyF is Dictionary and float(G.flyF.t) > 0.0 and float(G.flyF.t) < 1.0, "ucus ortasinda flyF canli (%s)" % str(G.get("flyF")))
 	game.f_startDay()
 	check(game.j_G.flyF == null, "yeni gun fritoz ucusunu temizler")
 	game.localization.f_setLang("tr")

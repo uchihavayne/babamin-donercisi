@@ -35,10 +35,13 @@ func f_saveUyar() -> Variant:
 
 # game.js:233
 func f_saveAll() -> Variant:
-	game.f_saveGame({"day": J.getv(game.j_G, "day"), "money": J.getv(game.j_G, "money"), "up": J.getv(game.j_G, "up"), "best": J.getv(game.j_G, "best"), "totalSold": J.getv(game.j_G, "totalSold"), "debt": J.getv(game.j_G, "debt"), "stats": J.getv(game.j_G, "stats"), "custom": J.getv(game.j_G, "custom"), "moto": J.getv(game.j_G, "moto"), "prologueSeen": J.getv(game.j_G, "prologueSeen"), "luck": J.getv(game.j_G, "luck"), "branch": J.getv(game.j_G, "branch"), "city": J.getv(game.j_G, "city"), "dersGorulmus": J.getv(game.j_G, "dersGorulmus"), "fpara": J.getv(game.j_G, "fpara"), "fgun": J.getv(game.j_G, "fgun"), "hane": J.getv(game.j_G, "hane"), "fbatik": J.getv(game.j_G, "fbatik"), "ev": J.getv(game.j_G, "ev"), "bs": J.getv(game.j_G, "bs"), "ozelHedef": J.getv(game.j_G, "ozelHedef"), "ozelGecmis": J.getv(game.j_G, "ozelGecmis"), "bahisGecmis": J.getv(game.j_G, "bahisGecmis"), "tarif": J.getv(game.j_G, "tarif"), "rakipHedef": J.getv(game.j_G, "rakipHedef"), "rakipKapandi": J.getv(game.j_G, "rakipKapandi"), "rakipSeri": J.getv(game.j_G, "rakipSeri"), "macHedef": J.getv(game.j_G, "macHedef"), "icra": game.icra_system.f_kayit(), "hikaye": game.hikaye_system.f_kayit(), "serbest": J.truth(J.getv(game.j_G, "serbest"))})
-	# 23. tur: hikaye (ana oyun) bitti = borc 0 -> SERBEST MOD kilidi KALICI olarak acilir (borc odemesi, gun sonu taksidi, gelistirici "SIFIR" hep buradan gecer)
+	# 23. tur: hikaye (ana oyun) bitti = borc 0 -> SERBEST MOD kilidi KALICI olarak acilir (borc odemesi, gun sonu taksidi, gelistirici "SIFIR" hep buradan gecer).
+	# Kaydedilen icerikten bagimsiz oldugu icin gun ortasi korumasindan ONCE calisir
 	if game.session_system.f_hikayeBittiMi():
 		game.session_system.f_serbestAc()
+	# 24. tur: gunun ORTASINDA (oyun / mola sahnesi) ilerleme yazilmaz: o gun sayilmaz (gun ici kayit yok, bkz. "GUN ORTASI KAYIT YOK")
+	if game.session_system.f_gunIcinde(): return null
+	game.f_saveGame({"day": J.getv(game.j_G, "day"), "money": J.getv(game.j_G, "money"), "up": J.getv(game.j_G, "up"), "best": J.getv(game.j_G, "best"), "totalSold": J.getv(game.j_G, "totalSold"), "debt": J.getv(game.j_G, "debt"), "stats": J.getv(game.j_G, "stats"), "custom": J.getv(game.j_G, "custom"), "moto": J.getv(game.j_G, "moto"), "prologueSeen": J.getv(game.j_G, "prologueSeen"), "luck": J.getv(game.j_G, "luck"), "branch": J.getv(game.j_G, "branch"), "city": J.getv(game.j_G, "city"), "dersGorulmus": J.getv(game.j_G, "dersGorulmus"), "fpara": J.getv(game.j_G, "fpara"), "fgun": J.getv(game.j_G, "fgun"), "hane": J.getv(game.j_G, "hane"), "fbatik": J.getv(game.j_G, "fbatik"), "ev": J.getv(game.j_G, "ev"), "bs": J.getv(game.j_G, "bs"), "ozelHedef": J.getv(game.j_G, "ozelHedef"), "ozelGecmis": J.getv(game.j_G, "ozelGecmis"), "bahisGecmis": J.getv(game.j_G, "bahisGecmis"), "tarif": J.getv(game.j_G, "tarif"), "rakipHedef": J.getv(game.j_G, "rakipHedef"), "rakipKapandi": J.getv(game.j_G, "rakipKapandi"), "rakipSeri": J.getv(game.j_G, "rakipSeri"), "macHedef": J.getv(game.j_G, "macHedef"), "icra": game.icra_system.f_kayit(), "hikaye": game.hikaye_system.f_kayit(), "serbest": J.truth(J.getv(game.j_G, "serbest")), "gunBitti": J.truth(J.getv(game.j_G, "gunBitti"))})
 	if J.eq(J.kind(J.ref(game.save_system.f_saveUyar, 0)), "function"):
 		game.save_system.f_saveUyar()
 	return null
@@ -46,6 +49,9 @@ func f_saveAll() -> Variant:
 # ui.js:623
 func f_loadAndGo() -> Variant:
 	var v_s: Variant = null
+	# 24. tur: Devam Et HER ZAMAN kayittan kurar: ayni oturumda Mola > ANA MENU ile cikilan yarim gunun bellekteki kalintilari (sans, motor, istatistik ...)
+	# kalmaz; soguk acilistaki gibi (kayit = gunun basi / gun sonu)
+	game.session_system.f_bellegiKayittanKur()
 	v_s = game.f_loadGame()
 	if J.truth(v_s):
 		J.setv(game.j_G, "day", (J.getv(v_s, "day") if J.truth(J.getv(v_s, "day")) else 1.0))
@@ -83,150 +89,26 @@ func f_loadAndGo() -> Variant:
 		J.setv(game.j_G, "bs", (J.getv(v_s, "bs") if J.truth(J.getv(v_s, "bs")) else null))
 	if J.eq(J.kind(J.ref(game.achievement_system.f_basarimBaslat, 1)), "function"):
 		game.achievement_system.f_basarimBaslat(true)
-	if J.truth(v_s) and game.save_system.gunici_yukle(): return null
-	game.session_system.f_goIntro()
+	game.save_system.gunici_sil()   # eski surumun gun ici goruntusu varsa at (24. tur: artik hic kullanilmaz)
+	if J.truth(v_s) and J.truth(J.getv(v_s, "gunBitti")):
+		game.session_system.f_dukkaninaDon()   # gun bitmisti (gun sonu ekraninda / dukkanda cikildi): dukkandan devam, biten gun tekrar oynanmaz
+		return null
+	game.session_system.f_goIntro()   # gun yarim kalmissa (kayit gunun basindan): gun BASTAN baslar
 	return null
 
 # ---------------------------------------------------------------------------
-# GUN ICI KAYIT (BIRLESIK 11. tur, kullanici karari: mobilde uygulama isletim
-# sistemince kapatilirsa devam eden gun kaybolmasin).
-#
-# Devam eden gunun butun oyun durumu (game.j_G) anlik goruntu olarak, ilerleme
-# kaydindan AYRI bir anahtarla ("<SAVEKEY>_gunici") saklanir; ilerleme kaydinin
-# semasi degismez. Yazilir: uygulama arka plana alinirken / pencere kapanirken
-# (platform_game.f_appPause), Mola menusunden Ana Menu'ye cikarken ve oynarken
-# her GUNICI_ARALIK saniyede bir. Silinir: gun bitince, yeni oyunda. Devam Et'te
-# (f_loadAndGo) ayni gunun anlik goruntusu varsa gun MOLADA, kalinan yerden surer;
-# yoksa ya da gecersizse eskisi gibi gunun giris kartina gidilir.
-# Ayni nesneye iki yerden baglanti ({"$r": id}) korunur (tahtadaki urunun
-# siparis sahibi musteri gibi).
-const GUNICI_SURUM := 1
-const GUNICI_ARALIK := 12.0
-const _ETIKET := "\u0001"
-# anlik goruntuye girmeyen (gecici / arayuz) alanlar
-const GUNICI_ATLA := ["scene", "sceneT", "hint", "hintT", "drag", "test", "tutanak", "celeb", "hesap", "night"]
-
+# GUN ORTASI KAYIT YOK (24. tur, kullanici karari: "oyundan cikinca o gun gitsin, kaldigimiz yerden (musteriler vb.) devam etmeyelim; gun bittikten
+# sonra save alinir, gun bitmeden kapatirsak gunu bastan baslatalim"). 11. turdaki gun ici anlik goruntu (<anahtar>_gunici) KALDIRILDI
+# (git gecmisinde: 18c88f0 ve oncesi). Kural:
+#  - ilerleme yalniz KAYIT NOKTALARINDA yazilir: gun sonu (f_endDay), dukkan islemleri (gelistirme ...), yeni gunun baslangici (f_gunBaslat), prolog sonu
+#  - gunun ortasinda (oyun / mola sahnesi) f_saveAll() HICBIR sey yazmaz (uygulama arka plana gitse / pencere kapansa da): o gun sayilmaz,
+#    kazanc / istatistik / musteri hepsi gider; Devam Et gunu BASTAN baslatir (gunun giris karti)
+#  - gun bitmisse (G.gunBitti: gun sonu ekraninda / dukkanda cikildi) Devam Et dukkandan devam eder (biten gun tekrar oynanmaz, kazanci iki kez saymaz)
+# Eski surumun yazdigi "<anahtar>_gunici" anahtari artik hicbir yerde okunmaz; gunici_sil() onu temizler (Devam Et, Yeni Oyun, sifirlama).
 func gunici_anahtar() -> String: return str(game.j_SAVEKEY) + "_gunici"
-
-func uygulama_surumu() -> String: return str(ProjectSettings.get_setting("application/config/version", ""))
-
-func _gunici_enc(v: Variant, ctx: Dictionary) -> Variant:
-	match typeof(v):
-		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_STRING: return v
-		TYPE_FLOAT: return v if is_finite(v) else 0.0
-		TYPE_STRING_NAME: return str(v)
-		TYPE_ARRAY:
-			var a: Array = []
-			for e in v: a.append(_gunici_enc(e, ctx))
-			return a
-		TYPE_DICTIONARY:
-			var d: Dictionary = v
-			var salt_okunur: bool = d.is_read_only()
-			if not salt_okunur and d.has(_ETIKET): return {"$r": d[_ETIKET]}
-			var o: Dictionary = {}
-			if not salt_okunur:
-				ctx.say += 1
-				d[_ETIKET] = ctx.say
-				ctx.etiketli.append(d)
-				o["$d"] = ctx.say
-			for k in d:
-				# _station_uid: istasyon modulunun gecici kimligi; geri yuklemede cakismasin
-				if str(k) == _ETIKET or str(k) == "_station_uid": continue
-				o[str(k)] = _gunici_enc(d[k], ctx)
-			return o
-	ctx.hata = true
-	return null
-
-func _gunici_dec(v: Variant, ctx: Dictionary) -> Variant:
-	if v is Array:
-		var a: Array = []
-		for e in v: a.append(_gunici_dec(e, ctx))
-		return a
-	if v is Dictionary:
-		if v.has("$r"): return ctx.nesne.get(int(v["$r"]))
-		var o: Dictionary = {}
-		if v.has("$d"): ctx.nesne[int(v["$d"])] = o
-		for k in v:
-			if k == "$d": continue
-			o[k] = _gunici_dec(v[k], ctx)
-		return o
-	return v
-
-# Gunun ortasi mi? Ogretici suruyorsa (1. gun) kaydedilmez.
-func gunici_kaydedilebilir() -> bool:
-	if game.j_G == null or not str(game.j_G.scene) in ["play", "pause"]: return false
-	if J.truth(game.gameplay_input.f_tutBusy()): return false
-	return game.j_G.get("cfg") is Dictionary and game.j_G.get("boards") is Array
-
-func gunici_kaydet() -> bool:
-	if not gunici_kaydedilebilir(): return false
-	var G: Dictionary = game.j_G
-	var ctx := {"say": 0, "etiketli": [], "hata": false}
-	var kopya: Dictionary = {}
-	for k in G:
-		if k in GUNICI_ATLA: continue
-		kopya[str(k)] = _gunici_enc(G[k], ctx)
-	for d in ctx.etiketli: d.erase(_ETIKET)
-	if ctx.hata: return false
-	var veri := {"surum": GUNICI_SURUM, "uygulama": uygulama_surumu(), "gun": J.n(G.day), "G": kopya}
-	game.storage.setItem(gunici_anahtar(), JSON.stringify(veri, "", false, true))   # tam hassasiyet: kesirler aynen donsun
-	return game.storage.last_error == OK
 
 func gunici_sil() -> void:
 	if game.storage.getItem(gunici_anahtar()) != null: game.storage.removeItem(gunici_anahtar())
-
-# Anlik goruntu ayni gunun mu ve tutarli mi? Tutarliysa cozulmus G sozlugunu dondurur.
-func gunici_oku() -> Dictionary:
-	var ham: Variant = game.storage.getItem(gunici_anahtar())
-	if ham == null: return {}
-	var ayrac := JSON.new()
-	if ayrac.parse(str(ham)) != OK or not ayrac.data is Dictionary: return {}
-	var veri: Dictionary = ayrac.data
-	if int(J.n(veri.get("surum", -1))) != GUNICI_SURUM or str(veri.get("uygulama", "")) != uygulama_surumu(): return {}
-	if not is_equal_approx(J.n(veri.get("gun", -1)), J.n(game.j_G.day)): return {}
-	if not veri.get("G") is Dictionary: return {}
-	var ctx := {"nesne": {}}
-	var g: Variant = _gunici_dec(veri.G, ctx)
-	if not g is Dictionary: return {}
-	var boards: Variant = g.get("boards")
-	for anahtar in ["cfg", "stat", "stock", "grill", "fryer", "cut", "spit", "phone"]:
-		if not g.get(anahtar) is Dictionary: return {}
-	if not (boards is Array) or not (g.get("customers") is Array) or not (g.grill.get("slots") is Array): return {}
-	if boards.size() < 1: return {}
-	# 18. tur: sure 0 olan anlik goruntu gecersiz (gun artik tam o karede biter, kaydi silinir); eski surumun kapanis asamasinda
-	# alinmis bir goruntu yuklenseydi gun hic bitmezdi (saat yalniz sure > 0 iken islenir)
-	if not (g.get("timeLeft") is float) or J.n(g.timeLeft) <= 0.0: return {}
-	# eski surumun anlik goruntusu: kapidaki sira (iceri hic girmemis musteriler) ve kapanis durumu artik yok
-	var iceridekiler: Array = []
-	for c in g.customers:
-		if c is Dictionary and str(c.get("state", "")) in ["sira", "sira_gir", "sira_git"]: continue
-		iceridekiler.append(c)
-	g["customers"] = iceridekiler
-	g.erase("kapanis")
-	return g
-
-# Devam Et: varsa gunu kalinan yerden, molada surdurur. true = gun geri yuklendi.
-func gunici_yukle() -> bool:
-	var g: Dictionary = gunici_oku()
-	if g.is_empty():
-		gunici_sil()
-		return false
-	game.f_startDay()   # yerlesim / yapilandirma her zamanki gibi kurulur, sonra durum bindirilir
-	var G: Dictionary = game.j_G
-	if g.boards.size() != G.boards.size():   # tahta sayisi (gelistirme) uymuyorsa guvenle vazgec
-		gunici_sil()
-		return false
-	for k in g:
-		if k in GUNICI_ATLA: continue
-		G[k] = g[k]
-	G.scene = "pause"; G.sceneT = 0.0
-	G.hint = ""; G.hintT = 0.0; G.drag = null; G.shutT = 0.0
-	G.crate.open = false
-	game.game_loop.f_invalidateLayers()
-	if game.stations != null: game.stations.reset()
-	if game.controls != null: game.controls.cancel_gesture()
-	gunici_sil()
-	return true
 
 func f_saveGame(value: Variant = null) -> Variant:
 	value.sema = game.j_SAVE_SEMA
@@ -261,7 +143,7 @@ const KAYIT_SAYI := {"day": [1.0, 9999.0], "best": [0.0, 9999.0], "money": [-1.0
 	"luck": [-1.0e6, 1.0e6], "fpara": [0.0, 1.0e13], "fgun": [0.0, 9999.0], "fbatik": [0.0, 1.0e13], "ev": [0.0, 1.0e13],
 	"ozelHedef": [0.0, 1.0e6], "rakipHedef": [0.0, 1.0e6], "rakipSeri": [0.0, 1.0e6], "macHedef": [0.0, 1.0e6]}
 const KAYIT_TAMSAYI := {"branch": [0.0, 20.0], "city": [-1.0, 20.0]}
-const KAYIT_MANTIK := ["prologueSeen", "dersGorulmus", "rakipKapandi", "serbest"]
+const KAYIT_MANTIK := ["prologueSeen", "dersGorulmus", "rakipKapandi", "serbest", "gunBitti"]
 const KAYIT_SOZLUK := ["stats", "custom", "moto", "ozelGecmis"]
 var kayit_onarilan := 0   # son yuklemede atilan / sinirlanan alan sayisi (test ve tanilama icin)
 

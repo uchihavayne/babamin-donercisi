@@ -116,6 +116,7 @@ func f_startDay() -> Variant:
 	if not J.eq(J.kind(game.j_TUTFX), "undefined"):
 		J.setv(game.j_TUTFX, "ilk", true)
 		J.setv(game.j_TUTFX, "karart", 0.0)
+	J.setv(game.j_G, "gunBitti", false)   # gun basladi (kayit gunun basindan: Devam Et giris kartindan baslatir)
 	J.setv(game.j_G, "scene", "play")
 	J.setv(game.j_G, "sceneT", 0.0)
 	return null
@@ -200,13 +201,37 @@ func f_modSec(serbest: bool) -> bool:
 	game.storage.setItem(MOD_ANAHTAR, "serbest" if serbest else "normal")
 	# Bellekteki ilerleme diger modun oyunundan kalmis olabilir (serbest oyundan ana menu -> NORMAL -> BASLA, borcsuz / serbest yukseltmeli bir "ana oyun" baslatirdi;
 	# DEVAM ET'te de kayda girmeyen alanlar sizardi). Mod degisince bellek taze kurulur: soguk acilistaki gibi. Kayitlara ve gun ici anlik goruntulere DOKUNULMAZ.
+	f_bellegiKayittanKur()
+	return true
+
+# bellegi SOGUK ACILIS gibi kurar: taze ilerleme + secili yuvanin kaydindan yalniz acilista okunan alanlar (rekor, prolog, sans, motor).
+# Mod degisince ve gunun ortasindan cikilinca (f_gunuAt) kullanilir; kayitlara dokunmaz.
+func f_bellegiKayittanKur() -> void:
 	f_ilerlemeSifirla()
 	var v: Variant = game.f_loadGame()
-	J.setv(game.j_G, "best", (J.getv(v, "best") if (J.truth(v) and J.truth(J.getv(v, "best"))) else (1.0 if J.truth(v) else 0.0)))
-	J.setv(game.j_G, "prologueSeen", true if serbest else (J.truth(v) and J.truth(J.getv(v, "prologueSeen"))))
-	J.setv(game.j_G, "luck", (J.getv(v, "luck") if (J.truth(v) and J.truth(J.getv(v, "luck"))) else 0.0))
-	J.setv(game.j_G, "serbest", serbest)
-	return true
+	var kayit: bool = J.truth(v)
+	J.setv(game.j_G, "best", (J.getv(v, "best") if (kayit and J.truth(J.getv(v, "best"))) else (1.0 if kayit else 0.0)))
+	J.setv(game.j_G, "prologueSeen", true if game.mod_serbest else (kayit and J.truth(J.getv(v, "prologueSeen"))))
+	J.setv(game.j_G, "luck", (J.getv(v, "luck") if (kayit and J.truth(J.getv(v, "luck"))) else 0.0))
+	if kayit and J.truth(J.getv(v, "moto")): J.setv(game.j_G, "moto", J.getv(v, "moto"))
+	J.setv(game.j_G, "serbest", game.mod_serbest)
+
+# gunun ortasi mi (oyun / mola sahnesi)? Bu sirada ilerleme KAYDEDILMEZ (24. tur: yarim gun sayilmaz; save_system.f_saveAll)
+func f_gunIcinde() -> bool:
+	return str(J.getv(game.j_G, "scene")) in ["play", "pause"]
+
+# gunun ortasindan cikis (Mola > ANA MENU): o gun sayilmaz. Bellek son kayit noktasindan (gunun basi) kurulur: yarim gunun parasi / istatistigi /
+# sansi / musterisi hic kalmaz. Kayitlara dokunulmaz (zaten gunun basindaki hali duruyor).
+func f_gunuAt() -> void:
+	f_bellegiKayittanKur()
+	J.setv(game.j_G, "customers", [])   # yarim gunun musterileri de gider (gunluk durumun geri kalani f_startDay'de zaten bastan kurulur)
+
+# gun bitmisken (gunBitti) kayittan devam: gun sonu ekraninin ardindaki dukkana donulur (gelistirme alinir, "yeni gun" ile sonraki gune gecilir)
+func f_dukkaninaDon() -> void:
+	J.setv(game.j_G, "gunBitti", true)   # yeni gun baslayana kadar (f_gunBaslat) bu durum korunur: dukkanda yapilan kayitlar da "gun bitti" der
+	J.setv(game.j_G, "scene", "shop")
+	J.setv(game.j_G, "sceneT", 0.0)
+	J.setv(game.j_SHOP, "bake", null)
 
 # BASLA (kayit yok): serbest modda taze oyun kurulur (borc yok, prolog yok); ana oyunda eskisi gibi dogrudan giris
 func f_modBaslat() -> Variant:
@@ -228,7 +253,6 @@ func f_endDay() -> Variant:
 	game.rival_system.f_bahisCoz()
 	game.rival_system.f_bahisGunuKaydet()   # sonraki bahis hedefleri son 3 gunun ortalamasindan
 	game.tarif_system.f_sayfaBul()   # Baba'nin Defteri: gelen gune kadar bulunacak sayfalar
-	game.save_system.gunici_sil()   # gun bitti: gun ici anlik goruntu artik gecersiz
 	v_served = J.add(J.add((J.getv(J.getv(game.j_G, "stat"), "wraps") if J.truth(J.getv(J.getv(game.j_G, "stat"), "wraps")) else 0.0), (J.getv(J.getv(game.j_G, "stat"), "boxes") if J.truth(J.getv(J.getv(game.j_G, "stat"), "boxes")) else 0.0)), (J.getv(J.getv(game.j_G, "stat"), "isk") if J.truth(J.getv(J.getv(game.j_G, "stat"), "isk")) else 0.0))
 	J.setv(J.getv(game.j_G, "stat"), "brPerf", game.progression_system.f_branchPerf(v_served, (J.getv(J.getv(game.j_G, "stat"), "lost") if J.truth(J.getv(J.getv(game.j_G, "stat"), "lost")) else 0.0), J.getv(game.j_G, "day"), game.j_G))
 	# BIRLESIK (12. tur): sube geliri NET'tir (brut - zincir gideri: kira + maas + malzeme; progression_system.f_branchGider)
@@ -300,6 +324,7 @@ func f_endDay() -> Variant:
 	game.hikaye_system.f_tara()   # yeni saglanan hikaye kartlari (data/hikaye.gd): gun sonu ekraninda TAMAM'a kadar dukkana gecilmez
 	J.setv(game.j_G, "scene", "dayend")
 	J.setv(game.j_G, "sceneT", 0.0)
+	J.setv(game.j_G, "gunBitti", true)   # 24. tur: bu andan "yeni gun" baslayana kadar kayit "gun bitti" der (Devam Et dukkandan devam eder)
 	J.method(game.j_SFX, "shutter", [])
 	J.method(game.j_SFX, "levelup", [])
 	if J.eq(J.kind(J.ref(game.achievement_system.f_basarimTara, 1)), "function"):
@@ -343,6 +368,7 @@ func f_ilerlemeSifirla() -> Variant:
 	J.setv(game.j_G, "icra", game.icra_system.f_yeni())
 	J.setv(game.j_G, "hikaye", {"gorulen": [], "sira": []})
 	J.setv(game.j_G, "debtCleared", false)
+	J.setv(game.j_G, "gunBitti", false)
 	J.setv(game.j_G, "celeb", null)
 	J.setv(game.j_G, "luck", 0.0)
 	J.setv(game.j_G, "moto", {"broken": false, "cost": 0.0})

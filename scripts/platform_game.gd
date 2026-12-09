@@ -136,6 +136,22 @@ func f_drawPause(time: Variant = null) -> Variant:
 	modal_fx.f_dim(0.62, "#140a06")   # karartma yumusak acilir / kapanir (rendering/ui/modal_fx.gd)
 	modal_fx.f_basla("mola")
 	interface_draw.f_panel(170,46,140,166,"MOLA")
+	if ana_menu_onay:
+		# 24. tur: ANA MENU gunun ortasindan cikis = o gun SAYILMAZ (kayit gunun basinda): kazara basmaya karsi onay
+		var cx: float = 240.0
+		text_draw.f_txt("DİKKAT!", cx, 68.0, j_P.red1, {"align": "c", "sc": 2.0})
+		text_draw.f_txt("Çıkarsan bu gün", cx, 96.0, j_P.ink, {"align": "c"})
+		text_draw.f_txt("sayılmaz; devam edince", cx, 108.0, j_P.ink, {"align": "c"})
+		text_draw.f_txt("gün baştan başlar.", cx, 120.0, j_P.ink, {"align": "c"})
+		if f_button(177,160,62,24,"VAZGEÇ","#3f8a4a",true):
+			J.method(j_SFX, "uiBack", [])
+			ana_menu_onay = false
+		if f_button(241,160,62,24,"ÇIK","#8a4a4a"):
+			ana_menu_onay = false
+			session_system.f_gunuAt()   # yarim gun atilir: bellek son kayit noktasindan kurulur
+			j_G.scene = "title"
+		modal_fx.f_bitir()
+		return null
 	if f_button(190,66,100,20,"DEVAM ET","#3f8a4a",true): j_G.scene = "play"
 	if f_button(190,90,100,20,"SES AYARLARI","#3f6fbd"): j_SESP.open = true
 	if f_button(190,114,100,20,localization.cift("KONTROLLER","CONTROLS"),"#86633e"):
@@ -145,8 +161,7 @@ func f_drawPause(time: Variant = null) -> Variant:
 	if f_button(190,162,48,20,"REKOR","#3f6fbd"): j_STATS.open = true
 	if f_button(242,162,48,20,"BAŞARIM","#b0862a"): j_BSP.open = true
 	if f_button(190,186,100,20,"ANA MENÜ","#8a4a4a"):
-		save_system.gunici_kaydet()   # Ana Menu'den Devam Et: gun kalinan yerden surer
-		j_G.scene = "title"
+		ana_menu_onay = true   # gunun ortasi: onay iste (yarim gun sayilmaz)
 	modal_fx.f_bitir()
 	return null
 
@@ -724,7 +739,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if controls != null and not suspended: controls.handle(event)
 
-var gunici_t := 0.0
+# Mola > ANA MENU onay ekrani acik mi (24. tur); mola sahnesine her girisinde kapali baslar
+var ana_menu_onay := false
+var _onceki_sahne := ""
 
 func advance(delta: float) -> void:
 	haptics.tick(delta)   # cok darbeli titresim desenleri (core/haptics.gd)
@@ -737,12 +754,12 @@ func advance(delta: float) -> void:
 		if not overlay_open: controls.tick(delta)
 		controls.begin_targets()
 	super.advance(delta)
-	# oynarken belirli aralikla gun ici kayit (test kipinde kapali: testler kendi kaydini yonetir)
-	if not test_mode and j_G != null and j_G.scene == "play":
-		gunici_t += delta
-		if gunici_t >= save_system.GUNICI_ARALIK:
-			gunici_t = 0.0
-			save_system.gunici_kaydet()
+	# mola sahnesine her giriste ANA MENU onayi kapali baslar (onay acikken geri tusu / DEVAM ET ile cikilsa da takili kalmasin)
+	if j_G != null:
+		var sahne := str(j_G.scene)
+		if sahne != _onceki_sahne:
+			if sahne == "pause": ana_menu_onay = false
+			_onceki_sahne = sahne
 	if stations != null and stations.available() and controls.mode == "mouse":
 		var selected_target: Dictionary = stations.target()
 		if selected_target.get("group", "") == "board" and selected_target.index != int(j_G.act): stations.select("board:"+str(int(j_G.act)),false)
@@ -781,10 +798,8 @@ func _notification(what: int) -> void:
 func f_appPause() -> Variant:
 	haptics.sustur()   # arka plana giderken bekleyen titresimler iptal
 	if controls != null: controls.release_all()
-	# Preserve the original progression save schema; a suspended in-memory day
-	# stays paused. A terminated app reloads the last progression checkpoint.
-	if j_G != null and j_G.scene in ["play", "pause", "shop", "dayend", "night"]: save_system.f_saveAll()
-	# BIRLESIK (11. tur): devam eden gunun anlik goruntusu de saklanir (Devam Et'te
-	# gun kalinan yerden surer); uygulama sistemce kapatilirsa gun kaybolmaz
-	if j_G != null: save_system.gunici_kaydet()
+	# Dukkanda / gun sonu ekraninda ilerleme kaydedilir; GUNUN ORTASINDA (play / pause) hicbir sey yazilmaz (24. tur: kullanici karari, yarim gun
+	# sayilmaz). Arka plandaki gun bellekte duraklatilir ve geri gelince surer; uygulama sistemce kapatilirsa / pencere kapanirsa gun kaybolur,
+	# Devam Et son kayit noktasindan (gunun basi) kurar.
+	if j_G != null and j_G.scene in ["shop", "dayend", "night"]: save_system.f_saveAll()
 	return super.f_appPause()

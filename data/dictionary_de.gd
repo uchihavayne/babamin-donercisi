@@ -1366,4 +1366,10 @@ const VALUE = {
 	"Serbest mod: hikâyeyi bitirince açılır": "Freispiel-Modus: schaltet sich nach der Story frei",
 	"SERBEST MOD AÇILDI": "FREISPIEL-MODUS FREIGESCHALTET",
 	"Başlık ekranından seçebilirsin.": "Wähle ihn im Titelbildschirm.",
+	# Mola > ANA MENU onayi (24. tur): gunun ortasindan cikis = o gun sayilmaz
+	"DİKKAT!": "ACHTUNG!",
+	"Çıkarsan bu gün": "Verlässt du das Spiel,",
+	"sayılmaz; devam edince": "zählt dieser Tag nicht;",
+	"gün baştan başlar.": "Weiter startet neu.",
+	"ÇIK": "VERLASSEN",
 }

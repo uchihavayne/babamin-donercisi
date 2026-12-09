@@ -1262,4 +1262,10 @@ const VALUE = {
 	"Serbest mod: hikâyeyi bitirince açılır": "Free play mode: unlocks when you finish the story",
 	"SERBEST MOD AÇILDI": "FREE PLAY MODE UNLOCKED",
 	"Başlık ekranından seçebilirsin.": "Pick it on the title screen.",
+	# Mola > ANA MENU onayi (24. tur): gunun ortasindan cikis = o gun sayilmaz
+	"DİKKAT!": "WARNING!",
+	"Çıkarsan bu gün": "If you leave, today",
+	"sayılmaz; devam edince": "won't count; Continue",
+	"gün baştan başlar.": "restarts the day.",
+	"ÇIK": "LEAVE",
 }

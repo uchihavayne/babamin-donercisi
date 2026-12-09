@@ -296,6 +296,7 @@ func f_gunBaslat() -> void:
 	J.setv(game.j_G, "scene", ("night" if J.truth(J.getv(game.j_G, "night")) else "intro"))
 	J.setv(game.j_G, "sceneT", 0.0)
 	J.setv(game.j_G, "best", max(J.getv(game.j_G, "best"), J.getv(game.j_G, "day")))
+	J.setv(game.j_G, "gunBitti", false)   # yeni gun basliyor: kayit bu andan "gun bitmedi" der (yarim kalirsa Devam Et bu gunun giris kartindan baslatir)
 	game.save_system.f_saveAll()
 
 # ui.js:1637

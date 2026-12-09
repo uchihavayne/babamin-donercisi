@@ -157,6 +157,8 @@ func kanon(v: Variant) -> Variant:
 	return v
 
 func kayit_donus() -> void:
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	var onceki := {
 		"day": G.day, "money": G.money, "debt": G.debt, "branch": G.branch, "city": G.city,

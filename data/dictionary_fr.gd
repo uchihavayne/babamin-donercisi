@@ -1366,4 +1366,10 @@ const VALUE = {
 	"Serbest mod: hikâyeyi bitirince açılır": "Mode libre : s'ouvre à la fin de l'histoire",
 	"SERBEST MOD AÇILDI": "MODE LIBRE DÉBLOQUÉ",
 	"Başlık ekranından seçebilirsin.": "Choisis-le sur l'écran titre.",
+	# Mola > ANA MENU onayi (24. tur): gunun ortasindan cikis = o gun sayilmaz
+	"DİKKAT!": "ATTENTION !",
+	"Çıkarsan bu gün": "Si tu quittes, ce jour",
+	"sayılmaz; devam edince": "ne compte pas; Continuer",
+	"gün baştan başlar.": "le relance du début.",
+	"ÇIK": "QUITTER",
 }

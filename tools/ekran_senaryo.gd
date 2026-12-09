@@ -284,11 +284,15 @@ func calis() -> void:
 			await adim(60)
 			await kaydet()
 		"mola":
+			# mola menusu (--onay 1: Mola > ANA MENU onay ekrani, 24. tur: "cikarsan bu gun sayilmaz")
 			kur(12.0, true)
 			doldur()
 			await adim(30)
 			G.scene = "pause"
 			await adim(30)
+			if arg("--onay", "0") == "1":
+				g.ana_menu_onay = true
+				await adim(30)
 			await kaydet()
 		"giris":
 			kur(7.0, false, -1, 1)

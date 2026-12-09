@@ -348,6 +348,8 @@ func run() -> void:
 	# ---- 7) kayit gidis-donus + yeni oyun
 	fresh(6.0)
 	game.j_G.stats.itibar = 3.7; game.j_G.stats.itibarEn = 4.4
+	# 24. tur: gun ORTASINDA (oyun / mola sahnesi) kayit yazilmaz; bu test bir KAYIT NOKTASINDAN (dukkan) kaydeder
+	game.j_G.scene = "shop"
 	game.save_system.f_saveAll()
 	var disk: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://artifacts/itibar-save.json"))
 	var g2: Node = load("res://scripts/platform_game.gd").new()

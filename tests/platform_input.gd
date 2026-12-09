@@ -185,9 +185,15 @@ func run() -> void:
 	key(KEY_SPACE, true); step()
 	game.f_appPause()
 	check(game.suspended and not game.j_IN.down and game.controls.held.is_empty(), "backgrounding clears held keys and suspends")
-	check(game.f_loadGame() is Dictionary, "backgrounding flushes progression checkpoint")
+	# 24. tur: GUNUN ORTASINDA arka plana gitmek ilerleme yazmaz (yarim gun sayilmaz); dukkan / gun sonu guvenli noktadir.
+	check(not (game.f_loadGame() is Dictionary), "backgrounding mid-day writes no progression checkpoint")
 	game.f_appResume()
 	check(not game.suspended and game.j_G.scene == "pause", "foreground return waits in pause menu")
+	game.j_G.scene = "shop"
+	game.f_appPause()
+	check(game.f_loadGame() is Dictionary, "backgrounding at a safe point (shop) flushes progression checkpoint")
+	game.f_appResume()
+	game.j_G.scene = "pause"
 	# Aspect ratios, safe areas and coordinate round trips.
 	for screen in [Vector2(640,360), Vector2(1920,1080), Vector2(3840,2160), Vector2(3440,1440), Vector2(2732,2048), Vector2(2532,1170), Vector2(1280,800), Vector2(390,844)]:
 		for whole in [false, true]:

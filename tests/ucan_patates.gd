@@ -5,7 +5,7 @@
 #  2) ucus 0.38 sn surer; inince tahtada patates var, ilerleme 0, "land" (inis ezilmesi) 1'den 0.2 sn'de sonar
 #  3) inis tozu cikar ve rastgele sayi akisi bozulmaz (yalniz inis aninda)
 #  4) CPU tuvalinde (HD yok) eski cizim yedegi calisir: ucus boyunca patates cizilir, konum yayi izler
-#  5) kayit / gun ici goruntu ucus ortasinda da tutarli (flyP serilestirilebilir)
+#  5) yeni gun ucan patatesi temizler
 #   godot --headless --path . --script tests/ucan_patates.gd --quit-after 3000 -- --test
 extends SceneTree
 var game: Node
@@ -92,16 +92,14 @@ func run() -> void:
 				if img.get_pixel(px, py) != bos.get_pixel(px, py): fark += 1
 		if fark >= 14: cizildi += 1
 	check(cizildi >= 16, "eski cizim: ucan patates her karede yayin uzerinde cizilir (%d / 20 kare)" % cizildi)
-	# 5) ucus ortasinda gun ici kayit tutarli
+	# 5) yeni gun ucan patatesi temizler (24. tur: gun ici anlik goruntu kalktigi icin yalniz bu kaldi)
 	kur(); G = game.j_G
 	G.cut.potato = false
 	game.potato_system.f_potatoTake()
 	step(6)
-	G.scene = "play"
-	check(game.save_system.gunici_kaydet(), "ucus ortasinda gun ici kayit yazilir")
-	var anlik: Dictionary = game.save_system.gunici_oku()
-	check(anlik.get("flyP") is Dictionary and float(anlik.flyP.t) > 0.0 and float(anlik.flyP.t) < 1.0, "anlik goruntu ucan patatesi tasir (%s)" % str(anlik.get("flyP")))
-	game.save_system.gunici_sil()
+	check(G.flyP is Dictionary and float(G.flyP.t) > 0.0 and float(G.flyP.t) < 1.0, "ucus ortasinda flyP canli (%s)" % str(G.get("flyP")))
+	game.f_startDay()
+	check(game.j_G.flyP == null, "yeni gun ucan patatesi temizler")
 	game.localization.f_setLang("tr")
 	for f in failures: push_error(f)
 	print("UCAN PATATES ", JSON.stringify({"failures": failures}))
