@@ -41,7 +41,7 @@ rm -f artifacts/platform-settings.cfg
 if sh tests/kontrol.sh > "$LOG/kontrol.log" 2>&1; then echo "ok     kontrol"; else kalan="$kalan kontrol"; echo "KALDI  kontrol"; fi
 for t in order_flow cutting module_services stations counter_input ingredient_input bread_preparation \
          economy mouse_slicing platform_input runtime_state module_snapshot regression mouse_knife \
-         bahis_input akilli_hedef kapanis dil_cift toplu_siparis eksik_teslim dev_panel tek_tik fare_akisi sure_sonu cila ceviri_tarama cop_kutusu gun_ortasi_cikis bahis_hedef fritoz_katman ice_aktarma tarif ucan_patates fritoze_koy haptik web_ortam tezgah_yerlesim kesme_efekt modal_fx ret_fx icra sube_ekonomi sehir_kural hikaye dokunma_yakala ilk_dil kayit_yedek soak bildirim_kart seri acele tanisma elestirmen itibar elde_malzeme depo_tikla doner_alan sarimsak_kilit doner_kesme_fx dev_konsol ses_kanallari serbest_mod et_patates_doku \
+         bahis_input akilli_hedef kapanis dil_cift toplu_siparis eksik_teslim dev_panel tek_tik fare_akisi sure_sonu cila ceviri_tarama cop_kutusu dayi_kol gun_ortasi_cikis bahis_hedef fritoz_katman ice_aktarma tarif ucan_patates fritoze_koy haptik web_ortam tezgah_yerlesim kesme_efekt modal_fx ret_fx icra sube_ekonomi sehir_kural hikaye dokunma_yakala ilk_dil kayit_yedek soak bildirim_kart seri acele tanisma elestirmen itibar elde_malzeme depo_tikla doner_alan sarimsak_kilit doner_kesme_fx dev_konsol ses_kanallari serbest_mod et_patates_doku \
          geri_tusu ceza_yazisi kayit_tur kayit_tasi yuzer_yazi denetim_duzeltme smoke platform_smoke sprite_equivalence; do
 	kos "$t" --headless --path . --script tests/$t.gd --quit-after 3000 -- --test
 done

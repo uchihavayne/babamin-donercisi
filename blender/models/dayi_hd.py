@@ -14,7 +14,9 @@ benziyordu. Bu model:
   govde  : egimli omuz + gobekli gomlek (patlet + dugmeler), onu acik bordo
            yelek (altin sirma kenar + kivrimli isleme), cizgili kusak + dugum
   bacak  : kivrimli lacivert salvar, bilek buzgusu, yemeni
-  kollar : kabarik gomlek yeni, manset, parmakli el
+  kollar : kabarik gomlek yeni, manset, rahat el. 24. tur (kullanici: "omuz, kol ve el kotu"): omuz eklemi yelegin omuz egimine TEGET
+           (eskiden kol topu yelegin disinda kalip basamak yapiyordu), dirsek yana KIRILIR (dumduz boru degil), yen omuzda dolgun - bilekte
+           dar, el = avuc + bitisik hafif kivrik parmaklar + ayri basparmak (eskiden dort ince boru: tarak gibi)
 Katman adlari, tuval ve capa noktalari ilk modelle AYNI: oyun kodu degismez.
 
 Oyundaki karsiligi: js/chars.js drawChef(x, y, st, t) -> remake_gorsel f_dayiHD.
@@ -377,14 +379,17 @@ def govde():
 
 
 # ---------------------------------------------------------------- kollar
-def kol(ad, omuz, el, derin=-2.0, yen_r=4.3, mat_yen=None, mat_ten=None, manset=True, omuz_kapak=False):
+def kol(ad, omuz, el, derin=-2.0, yen_r=4.3, mat_yen=None, mat_ten=None, manset=True, omuz_kapak=False, bend=2.4):
     """Omuzdan ele kabarik gomlek yeni (omuzda dar, dirsekte bol, bilekte
-    buzgulu) + manset + el."""
+    buzgulu) + manset + el. 24. tur: dirsek yana dogru KIRILIR (bend: orta noktanin yan sapmasi, px; eskiden sabit 0.9 = dumduz boru),
+    omuz yumusak bir kas yuvarligi olarak yelege oturur, yen dirsekten bilege daha yumusak daralir."""
     MG = mat_yen or cel("Yen", GOMLEK)
     MS = mat_ten or cel("Ten", SKIN)
     ox, oy = omuz
     ex, ey = el
     uz = math.hypot(ex - ox, ey - oy)
+    bend = bend * min(1.0, uz / 28.0)
+    ydx, ydy = ex - ox, ey - oy   # elin bakis yonu (varsayilan: omuzdan ele; dirsek kirilinca on kol yonune guncellenir)
     if uz > 0.5:
         k = max(0.0, (uz - 3.6) / uz)
         mx, my = ox + (ex - ox) * k, oy + (ey - oy) * k
@@ -393,18 +398,20 @@ def kol(ad, omuz, el, derin=-2.0, yen_r=4.3, mat_yen=None, mat_ten=None, manset=
         yan = 1.0 if ox >= 23.5 else -1.0
         if nx_ * yan + ny_ * 0.3 < 0:
             nx_, ny_ = -nx_, -ny_
-        orta = (ox + (mx - ox) * 0.55 + nx_ * 0.9, oy + (my - oy) * 0.55 + ny_ * 0.9)
-        r_o = yen_r * 1.2
-        tup(ad + "_yen", (ox, oy), orta, yen_r * 0.95, derin, MG, r_b=r_o)
-        tup(ad + "_yen2", orta, (mx, my), r_o, derin, MG, r_b=yen_r * 0.78)
-        elipsoid(ad + "_dirsek", orta[0], orta[1], r_o, r_o, r_o, derin, MG, seg=18, ring=12)
-        elipsoid(ad + "_omuz", ox, oy, yen_r + 0.5, yen_r, yen_r, derin, MG, seg=16, ring=10)
-        # kabarik yenin kivrimi: dirsek ile bilek arasinda iki yumusak katlanma
+        orta = (ox + (mx - ox) * 0.52 + nx_ * bend, oy + (my - oy) * 0.52 + ny_ * bend)
+        ydx, ydy = ex - orta[0], ey - orta[1]
+        r_o = yen_r * 1.08
+        # ust kol: omuzda dolgun (deltoid), dirsege dogru hafif daralir; on kol: dirsekten bilege yumusak daralir
+        tup(ad + "_yen", (ox, oy), orta, yen_r * 1.0, derin, MG, r_b=r_o * 0.94)
+        tup(ad + "_yen2", orta, (mx, my), r_o * 0.94, derin, MG, r_b=yen_r * 0.74)
+        elipsoid(ad + "_dirsek", orta[0], orta[1], r_o * 0.96, r_o * 0.96, r_o * 0.96, derin, MG, seg=18, ring=12)
+        elipsoid(ad + "_omuz", ox, oy + 0.4, yen_r + 0.7, yen_r + 0.5, yen_r + 0.3, derin, MG, seg=20, ring=12)
+        # yenin kivrimi: dirsek ile bilek arasinda iki yumusak katlanma
         MKr = px.flat("YenKat", GOMLEK[1])
-        for q, t in enumerate((0.35, 0.7)):
+        for q, t in enumerate((0.38, 0.72)):
             cx = orta[0] + (mx - orta[0]) * t
             cy = orta[1] + (my - orta[1]) * t
-            rr = r_o + (yen_r * 0.78 - r_o) * t
+            rr = r_o * 0.94 + (yen_r * 0.74 - r_o * 0.94) * t
             egri_tup(ad + "_kat%d" % q, [(cx - nx_ * rr * 0.9 + dx_ * 0.3, cy - ny_ * rr * 0.9 + dy_ * 0.3, derin - rr * 0.5),
                                          (cx - dx_ * 0.4, cy - dy_ * 0.4, derin - rr - 0.05),
                                          (cx + nx_ * rr * 0.8 + dx_ * 0.5, cy + ny_ * rr * 0.8 + dy_ * 0.5, derin - rr * 0.5)],
@@ -414,8 +421,8 @@ def kol(ad, omuz, el, derin=-2.0, yen_r=4.3, mat_yen=None, mat_ten=None, manset=
         if manset:
             MM = cel("Manset", ["#8a7e66", "#c9c1ac", "#ddd6c4", "#efe9da"])
             m2 = min(1.0, k + 1.8 / max(uz, .1))
-            tup(ad + "_manset", (mx, my), (ox + (ex - ox) * m2, oy + (ey - oy) * m2), yen_r * 0.78 + 0.3, derin, MM)
-    el_ciz(ad + "_el", (ex, ey), (ex - ox, ey - oy), derin - 0.5, MS)
+            tup(ad + "_manset", (mx, my), (ox + (ex - ox) * m2, oy + (ey - oy) * m2), yen_r * 0.74 + 0.3, derin, MM)
+    el_ciz(ad + "_el", (ex, ey), (ydx, ydy), derin - 0.5, MS)
     if omuz_kapak:
         yelek_omuz(ox, oy, derin)
 
@@ -437,28 +444,35 @@ def yelek_omuz(ox, oy, derin):
 
 
 def el_ciz(ad, bilek, yon, derin, MS, sol=None):
-    """Avuc + dort parmak + basparmak. bilek (gx, gy); yon: koldan ele."""
+    """Rahat el (24. tur): avuc + BITISIK, hafif kivrik dort parmak (boylari farkli, tabanlari ust uste) + ayri duran basparmak.
+    Eskiden dort ince boru tarak gibi acikti. bilek (gx, gy); yon: koldan ele."""
     bx, by = bilek
     L_ = math.hypot(yon[0], yon[1]) or 1.0
     dx, dy = yon[0] / L_, yon[1] / L_
     nx, ny = -dy, dx
     aci = math.atan2(dx, -dy)
-    px_, py_ = bx + dx * 1.8, by + dy * 1.8
-    ob = elipsoid(ad + "_avuc", px_, py_, 3.9, 3.6, 2.5, derin, MS, seg=20, ring=12)
+    # avuc: bilekten biraz dar, hafif yassi; elin ustu (parmak kokleri) hafif yukselir
+    px_, py_ = bx + dx * 2.0, by + dy * 2.0
+    ob = elipsoid(ad + "_avuc", px_, py_, 3.6, 3.5, 2.5, derin, MS, seg=20, ring=12)
     ob.rotation_euler = (0, aci, 0)
-    tup(ad + "_bilek", (bx - dx * 0.8, by - dy * 0.8), (px_, py_), 2.6, derin, MS)
-    ux, uy = bx + dx * 4.6, by + dy * 4.6
-    for i, (off, boy) in enumerate(((-2.2, 2.9), (-0.75, 3.5), (0.75, 3.4), (2.2, 2.7))):
+    tup(ad + "_bilek", (bx - dx * 0.8, by - dy * 0.8), (px_, py_), 2.7, derin, MS)
+    # parmaklar: koklerden uclara kivrik (ucu avuca dogru hafif doner), yan yana oturur, boylar farkli
+    ux, uy = bx + dx * 4.4, by + dy * 4.4
+    for i, (off, boy, kiv) in enumerate(((-2.1, 3.1, 0.7), (-0.7, 3.9, 0.9), (0.7, 3.7, 0.9), (2.0, 2.8, 0.7))):
         kx, ky = ux + nx * off, uy + ny * off
-        tx, ty = kx + dx * boy - nx * off * 0.08, ky + dy * boy - ny * off * 0.08
-        tup(ad + "_p%d" % i, (kx, ky), (tx, ty), 0.9, derin - 0.4, MS, r_b=0.72)
-        elipsoid(ad + "_p%d_uc" % i, tx, ty, 0.74, 0.74, 0.74, derin - 0.45, MS, seg=10, ring=6)
+        mx_, my_ = kx + dx * boy * 0.55 - nx * off * 0.05, ky + dy * boy * 0.55 - ny * off * 0.05
+        tx, ty = kx + dx * boy - nx * off * 0.1, ky + dy * boy - ny * off * 0.1
+        egri_tup(ad + "_p%d" % i, [(kx, ky, derin - 0.2), (mx_, my_, derin - 0.5 - kiv * 0.5), (tx, ty, derin - 0.1 + kiv * 0.4)],
+                 [0.98, 0.92, 0.74], MS)
+        elipsoid(ad + "_p%d_uc" % i, tx, ty, 0.74, 0.74, 0.7, derin - 0.1 + kiv * 0.4, MS, seg=10, ring=6)
+    # basparmak: avucun yaninda, hafif disa acik, kisa ve kalin
     yan = (1.0 if (23.0 - bx) * nx >= 0 else -1.0) if sol is None else (1.0 if sol else -1.0)
-    tbx, tby = bx + dx * 1.2 + nx * 2.6 * yan, by + dy * 1.2 + ny * 2.6 * yan
-    tex, tey = tbx + dx * 2.6 - nx * 0.8 * yan, tby + dy * 2.6 - ny * 0.8 * yan
-    tup(ad + "_bas", (tbx, tby), (tex, tey), 0.9, derin - 1.6, MS, r_b=0.75)
-    elipsoid(ad + "_bas_uc", tex, tey, 0.75, 0.75, 0.75, derin - 1.6, MS, seg=10, ring=6)
-    elipsoid(ad + "_bas_kok", tbx, tby, 1.2, 1.2, 1.0, derin - 1.2, MS, seg=10, ring=6)
+    tbx, tby = bx + dx * 1.6 + nx * 2.5 * yan, by + dy * 1.6 + ny * 2.5 * yan
+    tex, tey = tbx + dx * 3.0 + nx * 0.5 * yan, tby + dy * 3.0 + ny * 0.5 * yan
+    egri_tup(ad + "_bas", [(tbx, tby, derin - 1.0), ((tbx + tex) / 2 + nx * 0.5 * yan, (tby + tey) / 2 + ny * 0.5 * yan, derin - 1.5), (tex, tey, derin - 1.2)],
+             [1.25, 1.1, 0.85], MS)
+    elipsoid(ad + "_bas_uc", tex, tey, 0.85, 0.85, 0.8, derin - 1.2, MS, seg=10, ring=6)
+    elipsoid(ad + "_bas_kok", tbx, tby, 1.5, 1.5, 1.2, derin - 1.0, MS, seg=10, ring=6)
 
 
 KESIM_KARE = 11
@@ -485,38 +499,46 @@ def cay_bardagi(ad, bx, by, derin, egim):
                             (p2[0] - nx * 1.3, p2[1] - ny * 1.3, derin - 1.7)], [0.22, 0.18, 0.22], px.flat("CayIsik", "#ffffff"))
 
 
+# 24. tur: omuz eklemi yelegin omuz egimine TEGET oturur (eskiden kol topu yelegin disinda kalip basamak yapiyordu); tum pozlarda ayni nokta
+# kullanilir ki poz degisince omuz oynamasin. EL_* = bosta durusun el merkezi (jest / cay hareketlerinin baslangici).
+OMUZ_SOL = (6.6, 58.5)
+OMUZ_SAG = (40.4, 58.5)
+EL_SOL = (5.9, 89.0)
+EL_SAG = (41.1, 89.5)
+
+
 def kol_katmani(ad):
     """Katman adindan poz: kol_sol_bosta, kol_sag_jest_fes_3 ..."""
     by, hx, hy = 50, 23, 30
     if ad == "kol_sol_bosta":
-        kol(ad, (4.5, by + 9), (3.5, by + 40))
+        kol(ad, OMUZ_SOL, EL_SOL)
     elif ad == "kol_sag_bosta":
-        kol(ad, (42.5, by + 9), (43.5, by + 41))
+        kol(ad, OMUZ_SAG, EL_SAG)
     elif ad.startswith("kol_sag_jest_"):
         _, _, _, tip, n = ad.split("_")
         k = int(n) / float(JEST_KARE)
         hedef_y = hy - 7 if tip == "fes" else hy + 9
         hedef_x = hx + 11 if tip == "fes" else hx + 13
-        elx = 43.5 + (hedef_x - 43.5) * k
-        ely = (by + 41) + (hedef_y - (by + 41)) * k
-        kol(ad, (42.5, by + 9), (elx, ely), derin=-6.0 * k - 2.0)
+        elx = EL_SAG[0] + (hedef_x - EL_SAG[0]) * k
+        ely = EL_SAG[1] + (hedef_y - EL_SAG[1]) * k
+        kol(ad, OMUZ_SAG, (elx, ely), derin=-6.0 * k - 2.0)
     elif ad.startswith("kol_sag_kesim_"):
         sw = -5.0 + 10.0 * int(ad.split("_")[-1]) / float(KESIM_KARE - 1)
-        kol(ad, (42.5, by + 9), (46, by + 34 + sw))
+        kol(ad, OMUZ_SAG, (46, by + 34 + sw))
     elif ad == "kol_sol_kesim":
-        kol(ad, (4.5, by + 12), (4, by + 36.5))
+        kol(ad, OMUZ_SOL, (4.5, by + 36.5))
     elif ad.startswith("kol_sol_cay_"):
         # yudum: el kalcadan cenenin soluna kalkar, bardak agiza dogru egilir
         k = int(ad.split("_")[-1]) / float(JEST_KARE)
-        elx = 3.5 + (14.5 - 3.5) * k
-        ely = (by + 40) + (49.0 - (by + 40)) * k
+        elx = EL_SOL[0] + (14.5 - EL_SOL[0]) * k
+        ely = EL_SOL[1] + (49.0 - EL_SOL[1]) * k
         d = -6.0 * k - 2.0
-        kol(ad, (4.5, by + 9), (elx, ely), derin=d)
+        kol(ad, OMUZ_SOL, (elx, ely), derin=d)
         cay_bardagi(ad + "_bardak", elx + 1.2, ely - 2.4, d - 2.5, math.radians(38.0) * k * k)
     elif ad == "kol_sol_mutlu":
-        kol(ad, (3.5, by + 11), (2, by - 14), manset=False)
+        kol(ad, (OMUZ_SOL[0] - 0.8, by + 10.0), (2, by - 14), manset=False)
     elif ad == "kol_sag_mutlu":
-        kol(ad, (43.5, by + 11), (45, by - 14), manset=False)
+        kol(ad, (OMUZ_SAG[0] + 0.8, by + 10.0), (45, by - 14), manset=False)
 
 
 # ---------------------------------------------------------------- kafa
