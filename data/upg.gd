@@ -35,8 +35,7 @@ const VALUE = [
 	{
 		"id": "tongs",
 		"name": "Servis Maşası",
-		"desc": "Tek tıkla 2-3 ürüne birden",
-		"gerek": "board",
+		"desc": "Tek tıkta daha çok malzeme",
 		"st": "meat",
 		"tag": [
 			128,

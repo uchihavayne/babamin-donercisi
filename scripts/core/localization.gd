@@ -35,17 +35,13 @@ func cift(tr_text: String, en_text: String) -> String:
 # Dokunmatikte "dokun", kol ve klavyede aygit adi gecmeyen yalin soz. Dogrudan
 # kullanimda (fare disi) patates tahtasi basili tutularak dogranir.
 const GIRDI_SOZ := {
-	"Et tepsisine tıkla — tek tık bir porsiyon": ["Et tepsisine dokun — her dokunuş bir porsiyon", "Et ekle — her seferinde bir porsiyon"],
-	"Turşuya tıkla": ["Turşuya dokun", "Turşu ekle"],
-	"Yoğurda tıkla": ["Yoğurda dokun", "Yoğurt ekle"],
+	"Et tepsisine tıkla — 4 porsiyon gerek": ["Et tepsisine dokun — her dokunuş bir porsiyon", "Et ekle — her seferinde bir porsiyon"],
 	"Tahtaya tıklayarak doğra": ["Tahtayı basılı tutarak doğra", "Tahtayı basılı tutarak doğra"],
-	"Patatese tıkla, dürüme gitsin": ["Patatese dokun, dürüme gitsin", "Patatesi dürüme ekle"],
 	"Kutu açık — tıklayarak doldur": ["Kutu açık — dokunarak doldur", "Kutu açık — malzemeyi seçip doldur"],
 	"Pideyi doğra — tahtaya tıkla": ["Pideyi doğra — tahtaya dokun", "Pideyi tahtada doğra"],
 	" (tekrar tıkla)": [" (tekrar dokun)", " (tekrar bas)"],
 	"tıkla: +": ["dokun: +", "seç: +"],
-	"Tek tıkla 2-3 ürüne birden": ["Tek dokunuşla 2-3 ürüne birden", "Tek seferde 2-3 ürüne birden"],
-	"3 MALZEME TEK TIK": ["3 MALZEME TEK DOKUNUŞ", "3 MALZEME TEK SEFERDE"],
+	"Tek tıkta daha çok malzeme": ["Tek dokunuşta daha çok malzeme", "Tek seferde daha çok malzeme"],
 	"Ürünü atmak için çöp kutusuna sürükle": ["Ürünü atmak için parmağınla çöp kutusuna sürükle", "Ürünü atmak için ürüne gel, al tuşunu basılı tut (□ / X / E)"],
 }
 

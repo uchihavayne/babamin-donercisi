@@ -84,21 +84,18 @@ func test_payments() -> void:
 
 func test_upgrades() -> void:
 	fresh(); game.j_G.scene = "shop"
-	game.j_G.money = 100000
-	check(not game.upgrade_system.buy("tongs") and game.j_G.money == 100000,
-		"tongs need the wide counter (a second board) first")
-	game.j_G.up = {"board": 1}
 	var tongs_price := 0
 	for u in game.j_UPG:
 		if u.id == "tongs": tongs_price = int(u.lv[0].p)
 	game.j_G.money = tongs_price - 1
-	check(not game.upgrade_system.buy("tongs") and game.j_G.money == tongs_price - 1 and not game.j_G.up.has("tongs"),
+	check(not game.upgrade_system.buy("tongs") and game.j_G.money == tongs_price - 1 and game.j_G.up.is_empty(),
 		"insufficient funds never buy a level or deduct money")
 	game.j_G.money = tongs_price
 	check(game.upgrade_system.buy("tongs") and game.j_G.money == 0 and game.j_G.up.tongs == 1,
 		"first tongs upgrade costs exactly its listed price")
-	check(game.J.method(game.j_TUN,"meatPerClick",[game.j_G]) >= game.j_MEAT_NEED and game.J.method(game.j_TUN,"tongsTargets",[game.j_G]) == 2,
-		"one click is a full portion; buying tongs serves a second item per click")
+	# BIRLESIK (26. tur): kademeli doldurma geri geldi: temelde tik basina 1 birim, maşa seviyesiyle 2 / 3 / 4
+	check(game.J.method(game.j_TUN,"meatPerClick",[game.j_G]) == 2,
+		"buying tongs actually doubles the units added per click (and needs no other upgrade first)")
 	check(game.f_loadGame().up.tongs == 1 and game.f_loadGame().money == 0,
 		"purchased equipment and spent cash persist in the save")
 	game.save_system.f_loadAndGo()

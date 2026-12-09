@@ -1,6 +1,6 @@
 # FARE AKISI + KLAVYE (birlesik surum, 9. tur): ogreticideki yolu yalniz
 # gercek fare olaylariyla bastan sona oynar: patates cuvali -> dograma ->
-# fritoz -> lavas -> malzemeler (tek tik) -> YUKARI surukleyerek sarma ->
+# fritoz -> lavas -> malzemeler (kademeli: 4 tik) -> YUKARI surukleyerek sarma ->
 # kagidi surukleyip birakma -> durumu alip musteriye verme -> parayi toplama.
 # Ardindan klavye kisayollari: R hizli kesim, P/Esc duraklat, M ses, Tab/Q
 # istasyon, Bosluk eylem.
@@ -74,8 +74,12 @@ func run() -> void:
 	tap(center("bread")); step(5)
 	var w: Variant = game.j_G.boards[0]
 	check(w is Dictionary and w.kind == "wrap", "lavasa tiklamak tahtaya lavas acar")
+	# 26. tur: kademeli doldurma: tik basina 1 birim, tam porsiyon 4 tik
 	for k in ["meat", "pickle", "yogurt", "friesT"]: tap(center(k)); step(8)
-	check(w.meat == 4 and w.pickleN == 4 and w.yogurtN == 4 and w.friesN == 4, "dort tik dort tam malzeme: %s" % [[w.meat, w.pickleN, w.yogurtN, w.friesN]])
+	check(w.meat == 1 and w.pickleN == 1 and w.yogurtN == 1 and w.friesN == 1, "her tik yalniz 1 birim koyar: %s" % [[w.meat, w.pickleN, w.yogurtN, w.friesN]])
+	for i in 3:
+		for k in ["meat", "pickle", "yogurt", "friesT"]: tap(center(k)); step(8)
+	check(w.meat == 4 and w.pickleN == 4 and w.yogurtN == 4 and w.friesN == 4, "dort tikta dort tam malzeme: %s" % [[w.meat, w.pickleN, w.yogurtN, w.friesN]])
 	# sarma: tahtadaki durumu tutup YUKARI surukle
 	var bc := Vector2(float(game.wrap_system.f_boardCX(0)), float(game.wrap_system.f_boardCY()))
 	drag(bc, bc - Vector2(0, 34)); step(10)

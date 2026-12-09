@@ -1,17 +1,12 @@
 # Equipment tuning. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
-# BIRLESIK (8. tur, oyuncu elestirisi: "ayni seye defalarca bastiriyorsun"):
-# tek tik = tam porsiyon (cagiranlar ihtiyac ve stokla sinirlar). Masa artik
-# ayni tikla 2-3 urune birden koyar; son seviyesi yan malzeme seti.
+# BIRLESIK (26. tur, kullanici: "eski sisteme donelim; malzemeyi uc dort tikta kademe kademe dolduruyorduk; masa vb. yukseltmeden
+# sonra tek tika insin; tek tikla tum malzemeyi koyma simdilik kalksin"): tik basina porsiyon birimi Servis Masasi seviyesine bagli
+# (1 / 2 / 3 / 4). Tam porsiyon 4 birimdir: temelde dort tik, son seviyede tek tik. (8. turdaki "tek tik = tam porsiyon" + "masa 2-3 urune
+# birden / 3 yan malzeme tek tik" kalkti: o set, tiklanandan baska malzemeyi de kendiliginden koyuyordu.)
 func meat_per_click(_args: Array, _captures: Dictionary = {}) -> Variant:
-	return 99.0
-
-func tongs_targets(_args: Array, _captures: Dictionary = {}) -> Variant:
-	return game.equipment_system.f_LV([1.0, 2.0, 3.0, 3.0], game.equipment_system.f_UV(J.arg(_args, 0), "tongs"))
-
-func tongs_set(_args: Array, _captures: Dictionary = {}) -> Variant:
-	return J.n(game.equipment_system.f_UV(J.arg(_args, 0), "tongs")) >= 3.0
+	return game.equipment_system.f_LV([1.0, 2.0, 3.0, 4.0], game.equipment_system.f_UV(J.arg(_args, 0), "tongs"))
 
 func shave_dist(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null

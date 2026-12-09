@@ -159,11 +159,11 @@ func run() -> void:
 	# 11) soz girdi aygitina gore: farede "tıkla", telefonda "dokun", kolda yalin
 	var L: RefCounted = game.localization
 	game.controls.set_mode("mouse")
-	check(L.f_T("Turşuya tıkla") == "Turşuya tıkla", "farede: tıkla")
+	check(L.f_T("Et tepsisine tıkla — 4 porsiyon gerek") == "Et tepsisine tıkla — 4 porsiyon gerek", "farede: tıkla")
 	game.controls.set_mode("touch")
-	check(L.f_T("Turşuya tıkla") == "Turşuya dokun" and L.cift("3 MALZEME TEK TIK", "3 SIDES, ONE CLICK") == "3 MALZEME TEK DOKUNUŞ", "telefonda: dokun")
+	check(L.f_T("Et tepsisine tıkla — 4 porsiyon gerek") == "Et tepsisine dokun — her dokunuş bir porsiyon" and L.f_T("Tek tıkta daha çok malzeme") == "Tek dokunuşta daha çok malzeme", "telefonda: dokun")
 	game.controls.set_mode("controller")
-	check(L.f_T("Turşuya tıkla") == "Turşu ekle" and L.f_T("Tahtaya tıklayarak doğra") == "Tahtayı basılı tutarak doğra", "kolda: yalin soz, tahta basili tutulur")
+	check(L.f_T("Et tepsisine tıkla — 4 porsiyon gerek") == "Et ekle — her seferinde bir porsiyon" and L.f_T("Tahtaya tıklayarak doğra") == "Tahtayı basılı tutarak doğra", "kolda: yalin soz, tahta basili tutulur")
 	for dil in ["en", "de", "fr", "es", "pt"]:
 		var d: Dictionary = game.j_SOZLUK[dil]
 		for anahtar in L.GIRDI_SOZ:
@@ -180,10 +180,8 @@ func run() -> void:
 			for adim in game.j_TUT:
 				var yazi: String = str(L.f_T(adim.s))
 				check(fare_sozu.search(yazi) == null, "%s / %s ogretici adimi fareden soz etmez: %s" % [kip, dil, yazi])
-			for ipucu in ["Kutu açık — tıklayarak doldur", "Pideyi doğra — tahtaya tıkla", " (tekrar tıkla)", "tıkla: +", "Tek tıkla 2-3 ürüne birden"]:
+			for ipucu in ["Kutu açık — tıklayarak doldur", "Pideyi doğra — tahtaya tıkla", " (tekrar tıkla)", "tıkla: +", "Tek tıkta daha çok malzeme"]:
 				check(fare_sozu.search(str(L.f_T(ipucu))) == null, "%s / %s ipucu fareden soz etmez: %s" % [kip, dil, L.f_T(ipucu)])
-			var etiket: String = L.cift("3 MALZEME TEK TIK", "3 SIDES, ONE CLICK")
-			check(fare_sozu.search(etiket) == null and not etiket.contains("TIK"), "%s / %s gelistirme etiketi fareden soz etmez: %s" % [kip, dil, etiket])
 	game.localization.f_setLang("tr")
 	game.controls.set_mode("mouse")
 	# 12) cikis ayarlari proje surumuyle ayni: Windows/Android/iOS paketleri eski
