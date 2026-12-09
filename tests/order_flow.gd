@@ -44,7 +44,7 @@ func run() -> void:
 	check(is_same(game.chosen_order,c),"empty-hand controller action selects the customer's recipe")
 	game.f_newWrap()
 	var w: Dictionary=game.j_G.boards[0]
-	check(w._order_recipe.yok==["pickle"] and w._order_mark=="1","new bread carries the selected recipe and customer number")
+	check(w._order_recipe.yok==["pickle"] and w._order_mark==str(int(c.slot)+1),"new bread carries the selected recipe and customer number")
 	hold("meat"); hold("yogurt"); hold("friesT")
 	check(w.meat==4 and w.yogurtN==4 and w.friesN==4 and w.pickleN==0,"holding adds complete portions without unwanted pickles")
 	check(game.j_G.meat==36 and game.j_G.stock.yogurt==36 and game.j_G.friesTray==36,"hold consumes exactly the actual ingredient amounts")

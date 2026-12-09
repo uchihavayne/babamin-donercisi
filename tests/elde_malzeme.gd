@@ -66,7 +66,8 @@ func run() -> void:
 		var w: Variant = game.j_G.boards[0]
 		check(game.j_G.hand == null, "%s: tapping pickles with a finished wrap in hand puts it back first" % mod)
 		check(game.j_G.boards[1] is Dictionary and game.j_G.boards[1].state == "ready", "%s: the held wrap came back to the free board" % mod)
-		check(w is Dictionary and w.pickleN == 4 and game.j_G.stock.pickle == 12, "%s: and the pickles still went onto the open wrap (stock 16 -> 12)" % mod)
+		# 26. tur: kademeli doldurma: bir dokunus 1 birim koyar (maşa yok)
+		check(w is Dictionary and w.pickleN == 1 and game.j_G.stock.pickle == 15, "%s: and the pickle still went onto the open wrap (one unit: stock 16 -> 15)" % mod)
 		# 2) tek tahta bos, tek durum elde: geri birakilir; turşu alacak acik urun yok -> nedeni soylenir, stok harcanmaz
 		fresh(); game.controls.set_mode(mod)
 		game.j_G.hand = hazir_durum()
@@ -102,7 +103,7 @@ func run() -> void:
 		fresh(); game.controls.set_mode(mod)
 		game.f_newWrap(0)
 		dokun(mod, "pickle")
-		check(game.j_G.boards[0].pickleN == 4 and game.j_G.stock.pickle == 12, "%s: with an empty hand pickles go on as before" % mod)
+		check(game.j_G.boards[0].pickleN == 1 and game.j_G.stock.pickle == 15, "%s: with an empty hand pickles go on as before (one unit per tap)" % mod)
 	game.localization.f_setLang("tr")
 	print("ELDE MALZEME ", JSON.stringify({"checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)

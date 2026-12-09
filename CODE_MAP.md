@@ -15,7 +15,7 @@ Aşağıdaki yollar `scripts/` klasörüne göredir.
 | Tarif miktarları, temel fiyatlar ve kalite | `systems/recipe_system.gd`: baştaki sabitler; `f_makeOrder`, `f_wrapQuality`, `f_plateQuality` |
 | Turşusuz/sossuz sipariş eşleşmesi | `systems/order_system.gd`: `order_matches`, `order_problem`, `order_bind` |
 | Lavaş açma, tahta seçimi ve sarma | `systems/orders/wrap_system.gd`: `f_newWrap`, `f_activeWrap`, `f_finishRoll`, `f_applyPaper` |
-| Et/malzeme ekleme, pide ve sos | `systems/orders/assembly_system.gd`: `f_addMeat`, `f_addIng`, `f_sauceClick` |
+| Et/malzeme ekleme, pide ve sos (26. tur: KADEMELİ doldurma: tık başına 1 / 2 / 3 / 4 birim = Servis Maşası seviyesi; bir tık YALNIZ tıklanan malzemeyi koyar) | `systems/orders/assembly_system.gd`: `f_addMeat`, `f_addIng`, `f_sauceClick`; birim `systems/equipment_tuning.gd` `meat_per_click`; değişmez kural `tests/kademe_doldurma.gd` |
 | Sarımsaklı sosun kilidi (Sos Standı yalnız ACI sosu verir; sarımsak = stand + Baba'nın Defteri'ndeki "Annenin Sarımsaklısı" sayfası) | kural `systems/equipment_tuning.gd` (`garlic_on`; `core/game_setup.gd` `j_TUN.garlicOn`), sayfa `events/tarif_system.gd` (`SARIMSAK_SAYFA`; kilitliyken tarif yapılamaz), tıklama `orders/assembly_system.gd` (`f_sauceOpen`, `f_sauceClick`), sipariş `recipe_system.gd` (`f_orderWrap`: kilitliyken yalnız acı), kumanda / dokunma `station_actions.gd` (`tun("garlicOn")`, `action_feedback`), çizim `rendering/preparation_draw.gd` (`f_kilitliSarimsak`: orta şişede kilit) |
 | Sürükleme ve eldeki ürünü geri bırakma | `systems/orders/drag_system.gd` |
 | Döner kesme ve tepsiye et düşmesi | `systems/equipment/cutting_system.gd`: `MEAT_PER_CUT`, `f_updateShave`, `f_doSlice` |
@@ -35,6 +35,8 @@ Aşağıdaki yollar `scripts/` klasörüne göredir.
 | Kağıtla paketleme | `systems/equipment/paper_system.gd` |
 | Patates kutusu doldurma | `systems/equipment/fries_box_system.gd` |
 | Depo, kasa ve malzeme ikmali | `systems/equipment/stock_system.gd` |
+| Yardımcı El (26. tur; depo açılınca eksik malzemeyi sırayla kendisi doldurur, 0,30 / 0,14 sn, para harcamaz, bitince depo kapanır; dolan satır altın çerçeveli + küçük el) | `systems/equipment/stock_system.gd` (`f_elDoldur`, `f_elCalisiyor`, `EL_BEKLE`, `EL_KAPAT`), ayar `systems/equipment_tuning.gd` (`hand_on`, `hand_step`), veri `data/upg.gd` (`hand`), çizim `rendering/preparation_draw.gd` (`f_yardimciEl`); test `tests/yardimci_el.gd`, ekran senaryosu `depo_el` |
+| Müşteri geliş ritmi (26. tur; gün açılışı betikli 4-6 sn / +3-4,5 / +3,5-5,5, sonra normal / nefes / ikili, gün başı seyreltme, yer yoksa ritim ilerlemez) | `systems/customers/gelis_system.gd` (`f_gunBasla`, `f_aralik`, `f_isinma`; sabitler başta), çağrı `core/game_loop.gd` (spawn bloku) + `systems/session_system.gd` (`f_startDay`); test `tests/gelis_ritmi.gd` |
 | Açık DEPO paneli tıklaması (altındaki kâğıt makinesi / tahtadaki açık dürüm sürükleme başlatıp tıklamayı yutmasın) ve elde ürünle depo | `systems/gameplay_input.gd` (`f_panelUstunde`), `systems/orders/drag_system.gd` (`f_updateDrag`: panel üstündeki basış sürüklemeye başlamaz); kumanda / dokunma: `station_actions.gd` (`el_geri_birakmali`, `GERI_BIRAKAN_EYLEM`, `geri_birak`) |
 | Makine otomasyonu sırası | `systems/equipment_system.gd`: `f_checkAuto` |
 | Ekipman seviyeleri, süreler ve kapasiteler | `systems/equipment_tuning.gd`: `shave_cd`, `meat_cap`, `fry_time`, `paper_time` |
