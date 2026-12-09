@@ -1098,7 +1098,7 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 
 **Geri alma:** kademeli doldurma `1d1a957`, Yardımcı El + ritim `3377bfd`; `git revert` ile kalkar (kayıt veri kaybı olmaz). Eski tek tık davranışı için yalnız `equipment_tuning.meat_per_click`'i `99.0` döndürmek yetmez (öğretici / çeviri / testler de değişti): tam geri alma için commit'leri geri al.
 
-## Yirmi yedinci tur (2026-12-09): yükseltme kartı rozetin YANINDA, turşu + DEPO simgeleri, depo raporunun kanıtlı incelemesi, ses perde çeşitlemesi
+## Yirmi yedinci tur (2026-12-09): yükseltme kartı rozetin YANINDA, turşu + DEPO simgeleri, depo raporunun kanıtlı incelemesi, ses perde çeşitlemesi, öğretici karartması + ilk oyun taraması
 
 **Kullanıcı isteği (özet):** (1) "Upgradelerde hepsi altta aynı yerde çıkıyor, böyle olmasın. Hangi upgrade'e tıkladıysak o upgrade'in artısının yanında pencere açılsın, açıklama olsun… alttaki deponun artısına basamıyorum… diğer artıları kapatmayacak şekilde yap." (2) "Şu görsel hiç turşuya benzemiyor, storagedaki şeylerde daha düzgün görseller kullan." (3) "Sana repo araştır, işine yarayacak ne varsa kullan demiştim ama her boku red ettin, kendinden düzgün araştırma yapmadın; bunları da analiz et" (+ başka bir yapay zekânın yazdığı uzun bir depo raporu).
 
@@ -1137,8 +1137,20 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 
 **Senin kararın / not:** HUD artık öğretici sırasında **karartılıyor** (sayaç / borç / para da soluk). HUD parlak kalsın istersen tek satır (`tutorial_draw.gd` `v_HUDH`).
 
+**Doğrulama (27. tur, tamamı):**
+
+- **Tam test seti 107 / 107** (kapının sıralı koşusu `HEPSI GECTI`; paralel koşuda `module_snapshot` yeni referansla yeniden koşuldu, geçti). Yeni / büyüyen testler: `yukseltme_karti_yeri` 35, `depo_ikon` 11, `depo_ikon_visual` 13, `ses_cesit` 14, `ogretici_karartma_visual` 152, `prolog_kagit` 50, `bildirim_kart` 20; `yazi_tasma` 6 dilde temiz (K6 + dükkân dersi + ilk gün kartı dahil).
+- **Bozma denemeleri:** kart / rozet 32 / 32 yakalandı; ayrıca öğreticide `HUDH = 24` → `ogretici_karartma_visual` kırmızı; ders paneli sabit 200 px → `yazi_tasma(fr)` 3 taşma; eski prolog atlası → `prolog_kagit` 6 kırmızı; bildirim beklemesi kaldırılınca `bildirim_kart` 2 kırmızı.
+- **Botlar:** ilk dokuz koşu (normal 12 gün × 4, tam yükseltmeli × 2, Demirkent × 2, serbest × 1) 9 / 9 temiz; son değişikliklerden sonra 12 gün taze + 4 gün tam yükseltmeli yeniden koşuldu: 0 ihlal, 0 betik hatası.
+- **Kalite kapısı (`tools/paketle.sh --kapi tam`, commit `d82bdb1`, temiz ağaç):** iç deneme paketi **GEÇTİ**, yayın adayı **GEÇTİ** (ENGEL 0, YÜKSEK 0). Açık: K001 (ORTA) bellek eğilimi +21 MB/dk — Tur 26'daki **aynı** bulgu (yazılımsal GL, 150 sn'lik kısa pencere, testere dişi; sızıntı değil, bu turda belleğe dokunan kod yok); S011 / S012 (DÜŞÜK) bilinçli `print()` tanıları. Kara kutu 14 / 14 kontrol geçti (845 sn).
+- **Gerçek tarayıcı (Chromium / SwiftShader, tek dosyalık `web-DEV`):** öğretici 1. adımda üst şerit parlaklığı **48,5** (TR) / **47,6** (DE) — eski davranışta ~115; prolog 4. sahnede tutar kutunun içinde, kurum adı iki satır; dükkân dersi 3 adım Türkçe ve Almanca: panel dile göre genişliyor, düğmeler panelin içinde ve tıklanınca ilerliyor; Almanca ilk gün kartı sığıyor; konsolda hata yok. Betik: `tools/web_ilk_oyun_dogrula.js URL ONEK [dil]` (yazılımsal GL yavaş olduğu için DEVAM'a iki kez basarak ilerler; `NODE_PATH=$(npm root -g)` gerekir).
+
 **Bilerek yapılmayanlar (dürüst sınırlar):**
 
+- **Öğretici 8. adımında ok fritözün sıcaklık ekranının üstüne biniyor** (hedef tahtanın hemen altında): küçük, bilerek bırakıldı.
+- **Mühür yazısı halkadan geniş** (ÖDENMEDİ / UNBEZAHLT): damga üstü yazı gibi duruyor, bırakıldı.
+- **Gün sonunda "İTİBAR +x" yüzen yazısı** 2,2 sn yaşar; çok hızlı geçişte ders panelinin üstünde kısa süre parlak görünebilir.
+- **Gerçek telefon, kumanda ve kulakla deneme yok** (yalnız ekran görüntüsü, piksel testleri ve gerçek tarayıcı).
 - **Rozet düzeni elle çözüldü:** 26. bir yükseltme eklenirse `j_ROZET_YER`'e satır eklenmeli ve `tests/yukseltme_karti_yeri.gd` (şimdi 25 sabit) güncellenmeli. Yer bulunamazsa kart yine açılır ama bir rozeti örter (üstte yeniden çizilir).
 - **Kart açılış animasyonu yok:** HD parçalar ölçekli / saydam bağlamda güvenle çizilemediği için kart anında belirir (yalnız yer değiştirdi).
 - **Kumandayla elle denenmedi** (gerçek kumanda yok); SATIN AL kart içinde gezinme hedefi olarak testli.
