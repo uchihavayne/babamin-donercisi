@@ -1020,3 +1020,34 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 **Bilerek yapılmayanlar / dürüst sınırlar:** gün sonu → kapat → DEVAM ET → dükkân akışı gerçek tarayıcıda uçtan uca beklenerek denenmedi (tam gün yazılım GL'de dakikalar sürer); mantık testi ve soğuk açılıştan dükkân çizim probu (300 kare, hata 0) ile doğrulandı. Gerçek telefonda "uygulamayı öldür" denenmedi (işletim sistemi davranışı). Dayı'nın kolları ekran görüntüleriyle ve atlas yapı testiyle doğrulandı; "daha güzel" olması zevk meselesi, beğenmezsen tek tek ayarlanabilir (omuz noktası, dirsek kırılması, el biçimi `blender/models/dayi_hd.py` başında sabitler).
 
 **Geri alma:** üç kod commit'i (`17a5af9` gün ortası kayıt, `414ef32` Dayı kolları, `9c466b4` belgeler / test) `git revert` ile kalkar. Gün ortası kayıt geri alınırsa eski `gunici` anahtarı yazılmaz hale geldiği için veri kaybı olmaz; yeni `gunBitti` alanı eski sürümde yok sayılır.
+
+## Yirmi beşinci tur (2026-12-09): pixelfx ödül efektleri
+
+**Kullanıcı isteği (özet):** "pixelfx var ayrıca" + bağlantı <https://github.com/patch-gg/pixelfx>. 24. turda bu adla tek bir resmi depo bulamamıştım (hazır efekt paketleri çıkmıştı); bağlantı geldi, depo okundu ve kullanıldı.
+
+**pixelfx nedir:** [Patch](https://patch.gg)'in MIT lisanslı (Patch + Hugo Duprez) kütüphanesi: **244 kodla üretilen piksel sanat efekti** (ateş, patlama, büyü, hava, arayüz, toplanabilirler…), her biri küçük bir JavaScript dosyası; tohumlu (kare 40 her zaman aynı), palet verilebilir (koyudan açığa renk dizisi), sprite sheet dışa aktarımı var. Depo kodu çalıştırılmadan önce tarandı: ağ / `eval` / ortam değişkeni yok; yalnız mp4 için `ffmpeg` ve yerel galeri sunucusu (ikisi de kullanılmadı).
+
+**Nasıl bağlandı (yeni çizim dosyası yok, Node oyunda ÇALIŞMAZ):** efektler oyunun sıcak paletiyle **önceden pişirilmiş kare dizisi** olarak `assets/remake/pixelfx/atlas.{png,json}`'dadır (136 parça, 2048×1232, 477 KB; `tools/pixelfx_pisir.py` pişirir, iki pişirme aynı bayt; pixelfx commit `5294518`). Oyun yalnız atlası okur: web + mobil derlemeyi etkilemez. `rendering/ui/pixelfx_hd.gd` (ret_fx şablonu) efektleri **oyun karesiyle** ilerletir, **yalnız HD (GPU) tuvalinde** çizer; oyun durumu (`G`), rastgele sayı akışı, girdi, ses ve kayıt değişmez; CPU tuvali (testler, botlar) hiç etkilenmez; en çok 6 efekt, tekrar sınırı, sahne değişince atılır; `HD_KAPALI=pixelfx` kapatır.
+
+**Üç ödül anı (az ve özel; sık olaylara bilerek konmadı, görsel gürültü olmasın):**
+
+| An | Efekt (pixelfx kimliği) | Nerede |
+|---|---|---|
+| Yükseltme alındı | altın toplama patlaması (`pickups/collect-burst`, altın palet) | rozetin üstünde; eski yıldız parçacıkları ve yüzen yazı yerinde kaldı, üstüne halka + kıvılcım eklendi |
+| Başarım bildirimi yerine oturdu | aynı patlama, yarım boy | madalyanın üstünde, bildirim başına **bir kez** |
+| "BORÇ BİTTİ" kartı yerine oturdu | konfeti (`ui/confetti`, iki patlak, 15 fps) | kartın alt kenarında, tek sefer; kartın mevcut düşen kâğıt yağmuru, flaş ve sarsıntı korundu |
+
+**Lisans:** `tools/lisans_yaz.gd` pixelfx MIT bildirimini (Patch, Hugo Duprez; pixelfx'in uyarladığı Sprite Fusion MIT efektleri) kısa (`THIRD_PARTY_NOTICES.txt`) ve tam (paketlerle gelen `LICENSES-FULL.txt`) çıktılara ekler; `assets/remake/pixelfx/NOTICE.md` kaynak ve yeniden pişirme adımlarını tutar.
+
+**Bilerek yapılmayanlar (dürüst sınırlar):** (1) 244 efektin çoğu RPG içindir (kılıç, büyü, canavar); döner dükkânına uyanlar çok az, hepsini eklemek görsel gürültü olurdu. (2) Para toplama (müşteri her ödediğinde) efekti konmadı: her birkaç saniyede tekrar eden olay; istersen `coin-collect`'ten küçük bir kıvılcım eklenir. (3) Geçiş efektleri (`iris`, `blinds`…), hava (`rain`, `god-rays`), fritöz kabarcığı (`water/bubbles`), izgara alevi eklenmedi: mevcut sahnelerle çakışma / okunurluk riski, ayrı karar. (4) pixelfx'in kendi Claude skill'i (yeni efekt üretme) kullanılmadı. (5) Efektler İngilizce yazı içermeyenler seçildi (`ui/combo-counter` gibi yazılı olanlar Türkçe yazıya uymaz).
+
+**Doğrulama**
+
+- **Yeni testler:** `pixelfx_hd` **32 kontrol** (atlas sözleşmesi: efekt tablosu + her karenin parçası; yaşam döngüsü ve kare numarası; tekrar / üst sınır; sahne değişince temizlik; saflık: rastgele sayı + `G` aynı, yepyeni oyunla; **gerçek akışlar**: arayüzden gerçek fare tıklamasıyla yükseltme alımı → altın patlama + ilk yatırım başarımı → madalya kıvılcımı, ikisi de tek sefer; borç bitti kartı → konfeti tek sefer, konum (240, 170); CPU tuvalinde efektli kare efektsizle birebir aynı), `pixelfx_hd_visual` **25 kontrol** (GPU: efekt piksel olarak çizilir ve fark yalnız efekt penceresinde, kareler arası animasyon, `kapali_zorla` / `HD_KAPALI=pixelfx` / eski çizimde görünmez, ömür sonunda iz kalmaz, konfeti çok renkli, aynı yaş aynı görüntü). `hepsi.sh`'a eklendi.
+- **Bozma denemeleri (20 deneme):** **20 / 20 yakalandı** (üst sınır, tekrar sınırı, sahne temizliği, bitmeyen efekt, sınırsız kare numarası, yanlış fps, alım / bildirim / konfeti kancalarının yokluğu ve her karede çalışması, yanlış konum, kart oturmadan başlama, rastgele sayı çekme, `G` kirletme, atlasın tablo vermemesi, yaşlandırma / çizim çağrısının yokluğu, `kapali_zorla` / HD kontrolünün yokluğu). İlk koşuda bir yaşayan mutant çıktı: saflık kontrolü önceki bölümlerin `G`'de bıraktığı izle kör kalmıştı; yepyeni oyunla yeniden yazıldı, mutant yakalandı.
+- **Usta bot (25. tur kodu):** normal mod 10 koşu betik hatası 0, ihlal 0, günlükler **24. turla 10 / 10 birebir aynı** (MD5); serbest mod 3 koşu hata 0, ihlal 0, günlükler 24. turla aynı. Ekonomi etkisi yok.
+- **Ekran görüntüleri (gerçek oyun, GPU):** yükseltme alımı (`yukseltme_alimi` senaryosu: kart açılır, gerçek tıklama, 8 / 20 / 34. karelerde patlama + bildirimde madalya kıvılcımı) ve "BORÇ BİTTİ" kartında konfeti (24 / 48 / 78. kareler).
+
+**Senin kararın / not:** (1) Bu üç an yeter mi, yoksa para toplama, geçiş, hava gibi başka yerlere de eklensin mi? (2) Konfeti "BORÇ BİTTİ" kartında kısa süre yazının üstünden geçer (~2 sn, tek sefer); rahatsız ederse patlakları kartın dışına (alt kenarın biraz altına) indiririm. (3) Efektleri tamamen kapatmak istersen tek satır: `HD_KAPALI=pixelfx` (oyuncu ayarına bağlamadım; istenirse Ekran ayarlarına "EFEKTLER" düğmesi eklenir).
+
+**Geri alma:** iki kod commit'i (`2131155` pişirme aracı + atlas + lisans, `0f0472f` modül + kancalar + testler) `git revert` ile kalkar; kayıtlara dokunulmadığı için veri kaybı olmaz.
