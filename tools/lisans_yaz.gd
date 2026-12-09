@@ -59,6 +59,7 @@ func calis() -> void:
 		s += "must be confirmed by the publisher before release (see YAYIN.md section 4).\n"
 		s += "Çizimler, kod ve metinler oyunun kendisine aittir. assets/audio/ altındaki ses dosyalarının kaynağı ve\n"
 		s += "lisansı yayından önce yayıncı tarafından doğrulanmalıdır (YAYIN.md bölüm 4).\n"
+	s += pixelfx_bildirimi()
 	var f := FileAccess.open(ProjectSettings.globalize_path(cikti) if cikti.begins_with("res://") else cikti, FileAccess.WRITE)
 	if f == null:
 		print("HATA: yazılamadı: ", cikti)
@@ -68,3 +69,33 @@ func calis() -> void:
 	f.close()
 	print("LISANS bildirimi yazildi: ", cikti, " (", s.length(), " karakter, ", "tam" if tam else "kisa", ")")
 	quit(0)
+
+# 25. tur: altin toplama patlamasi ve konfeti efektleri pixelfx'ten (MIT) pisirilmis karelerdir (assets/remake/pixelfx, tools/pixelfx_pisir.py)
+func pixelfx_bildirimi() -> String:
+	var t := ""
+	t += "\n--------------------------------------------------\n"
+	t += "PIXEL ART EFFECTS / PIKSEL SANAT EFEKTLERI (pixelfx)\n"
+	t += "--------------------------------------------------\n\n"
+	t += "The reward effects (gold collect burst, confetti) are frames baked from pixelfx (https://github.com/patch-gg/pixelfx),\n"
+	t += "MIT License, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez. Parts of pixelfx adapt Sprite Fusion's open-source\n"
+	t += "pixel art VFX (https://www.spritefusion.com/pixel-art-vfx), MIT License, Copyright (c) 2026 Hugo Duprez.\n"
+	t += "Odul efektleri (altin toplama patlamasi, konfeti) pixelfx'ten pisirilmis karelerdir; MIT lisansi asagidadir.\n\n"
+	t += "MIT License\n\n"
+	t += "Copyright (c) 2026 Patch\n"
+	t += "Copyright (c) 2026 Hugo Duprez\n\n"
+	t += "Permission is hereby granted, free of charge, to any person obtaining a copy\n"
+	t += "of this software and associated documentation files (the \"Software\"), to deal\n"
+	t += "in the Software without restriction, including without limitation the rights\n"
+	t += "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n"
+	t += "copies of the Software, and to permit persons to whom the Software is\n"
+	t += "furnished to do so, subject to the following conditions:\n\n"
+	t += "The above copyright notice and this permission notice shall be included in all\n"
+	t += "copies or substantial portions of the Software.\n\n"
+	t += "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n"
+	t += "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n"
+	t += "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n"
+	t += "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n"
+	t += "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n"
+	t += "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n"
+	t += "SOFTWARE.\n"
+	return t
