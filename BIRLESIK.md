@@ -1054,3 +1054,35 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 **Senin kararın / not:** (1) Bu üç an yeter mi, yoksa para toplama, geçiş, hava gibi başka yerlere de eklensin mi? (2) Konfeti "BORÇ BİTTİ" kartında kısa süre yazının üstünden geçer (~2 sn, tek sefer); rahatsız ederse patlakları kartın dışına (alt kenarın biraz altına) indiririm. (3) Efektleri tamamen kapatmak istersen tek satır: `HD_KAPALI=pixelfx` (oyuncu ayarına bağlamadım; istenirse Ekran ayarlarına "EFEKTLER" düğmesi eklenir).
 
 **Geri alma:** iki kod commit'i (`2131155` pişirme aracı + atlas + lisans, `0f0472f` modül + kancalar + testler) `git revert` ile kalkar; kayıtlara dokunulmadığı için veri kaybı olmaz.
+
+## Yirmi altıncı tur (2026-12-09): kademeli doldurma, Yardımcı El, müşteri geliş ritmi
+
+**Kullanıcı isteği (özet):** (1) "Eski sisteme dönelim: malzemeye 3-4 kez tıklıyorduk, ekmeğin içi kademe kademe doluyordu; maşa gibi yükseltmeyle tek tıka insin; şimdilik tek tıkla bütün malzemeyi koyma kalksın." (2) "Yardımcı el diye yeni bir yükseltme: malzemeler bitince çekmeceyi (depo) açtığımızda hiçbir şeye tıklamadan eksik malzemeler teker teker dolsun." (3) "Müşteriler arasına ara: önce biri, 3-4 sn sonra bir tanesi, bazen iki birden, rastgele ama başta kalabalık olmasın; amaç yine ne kadar çok müşteri o kadar iyi." (4) "Shawarma Legend'a ve yemek oyunlarına bak, sistemlerinden öğren." (5) "Turşu istemeyen müşteriye, turşuya basmasak bile başka malzemeye basınca turşu da ekleniyor: hata."
+
+**Hatanın kök nedeni (5):** 8. turdaki "tek tık tam porsiyon" değişikliği Servis Maşası'nın son seviyesine "3 yan malzeme tek tık" seti koymuştu: turşu / yoğurt / patates tıklaması **üçünü birden** koyuyordu (`assembly_system.masa_yay` / `sessiz_ekle`). Siparişin `yok` listesi yalnız dürüm bir siparişe **bağlıysa** korurdu; bağsız dürümde (hazırlık, sipariş yokken ya da bağ düşünce) patates tıklamak turşuyu da koyuyordu. Başka otomatik ekleme yolu yok (`f_checkAuto` yalnız iskender tabağını ve sarılmış dürümün kâğıt / ızgarasını yürütür). Set ve ürünlere yayma kodu **tamamen kaldırıldı**.
+
+| Parça | Önce | Şimdi |
+| --- | --- | --- |
+| Doldurma | tek tık = tam porsiyon (4) | **tık başına 1 / 2 / 3 / 4 birim** (Servis Maşası seviye 0..3): temelde 4 tık, son seviyede 1; bir tık YALNIZ tıklanan malzemeyi, YALNIZ seçili ürüne koyar |
+| Servis Maşası | 2-3 ürüne birden + 3 yan malzeme seti, Geniş Tezgâh gerekli | tık başına birim; **başka yükseltme istemez**; fiyat 110 / 690 / 1900; kart "ADET 1 > 2", "Tek tıkta daha çok malzeme" |
+| Öğretici | "tek tık bir porsiyon", "Turşuya tıkla" | "4 porsiyon gerek", "Turşu koy — 4 porsiyon" (6 dil, eski çeviriler geri yüklendi) |
+| **Yardımcı El** (yeni, Depo'da 3. rozet) | yoktu | depo açılınca 0,30 sn bekler, eksik malzemeleri **sırayla** (turşu, yoğurt, ayran, tatlı, domates, biber) her adımda bir tık miktarı (`refillPer`) **0,30 sn** arayla doldurur; seviye 2: **0,14 sn**; para harcamaz; elle tık da çalışır; hepsi dolunca (el çalıştıysa) depo kendiliğinden kapanır; eksik yoksa açık kalır. Fiyat **450 / 1500** |
+| Müşteri geliş ritmi | her aralık U(0,75 r, 1,2 r) | gün açılışı betikli (ilk 4-6 sn, +3-4,5 sn, +3,5-5,5 sn), sonra normal / nefes / **ikili** (%16: iki müşteri neredeyse birlikte, sonrası nefes), ikili dışı en az 2 sn, gün başı 30 sn seyreltme; ortalama hız erken / orta günlerde aynı |
+
+**Çizim (kodla, mevcut tarzda):** dolan depo satırı altın çerçeveyle yanar, çubuğun ucunda beyaz onluklu küçük bir el gider (stok yazısını örtmez), alt ipucu "yardımcı el çalışıyor"; Depo rozet grubu 12 px sağa kaydırıldı (açık yükseltme kartı üçüncü rozeti örtmesin). Kademeli doldurmada ilerleme noktaları (4'lü) her tıkta bir yanar (zaten vardı; ekran görüntüsüyle doğrulandı: et 2/4, turşu 3/4, yoğurt 1/4).
+
+**Ekonomi etkisi (ayrıntı `ECONOMY.md` "26. tur"):** erken günlerde müşteri sayısı aynı, ama bir dürüm ~2 kat uzun sürdüğü için kazanç düşer: usta bot 12 günde taze oyuncu **-%22** ($3.200 → $2.500), yavaş oyuncu **-%41** ($1.330 → $790); maşa ilk alım olursa yavaş oyuncu +%38 toparlar. Yer yokken müşteri gelmediği için kaçan müşteri yok (ceza yok, yalnız daha az kazanç). **Telafi uygulanmadı** (aşağıda karar).
+
+**Shawarma Legend / yemek oyunları araştırması:** `KARSILASTIRMA.md` 7. bölüm. Dürüst not: mağaza / rehber sayfaları bu oturumun ağ izninde yok (okuma ajanı alan adı çözümleme hatası aldı); yalnız **arama özetleri** kullanıldı. Bulgular: hayran rehberi "otomatikleşme gelmeden bazı yükseltmeler tık sayısını artırır" diyor (bizim "önce emek, sonra yükseltmeyle rahatlama"mızla uyumlu); PlateUp müşterileri 1-2 kişilik gruplar ve yoğunluk dalgaları halinde getiriyor (bizim ikili + nefes); genel tasarım yazıları yavaş ve sınırlı bir zorluk eğrisi öneriyor (gün başı seyreltme). Hiçbir kaynakta "şu kadar saniyede bir müşteri" sayısı yok: ritim sabitleri **bizim tasarımımız**.
+
+**Bilerek yapılmayanlar (dürüst sınırlar):**
+
+- **Çırak (helper) yükseltmesi değişmedi:** seviye 2 "stok doldurur" zaten depoyu %60'ın altına düşünce kendiliğinden yavaşça doldurur (depo açılmadan); Yardımcı El ise açılan depoyu hemen ve sırayla doldurur. İkisi birlikte çalışabilir; ayrı kademe.
+- **Yardımcı El'in fiyatı / hızı benim tahminim** (kulakla / elle deneyemedim); `data/upg.gd` (450 / 1500), `equipment_tuning.hand_step` (0,30 / 0,14), `stock_system.EL_BEKLE` / `EL_KAPAT`.
+- **En yoğun günlerde (r ≤ 1,9) ortalama varış %14-26 azaldı** (`ARA_MIN` = 2 sn): "Tabela & Reklam" yükseltmesinin etkisi bu günlerde kısmen sınırlanır.
+- **Erken ekonomi yavaşladı ve telafi edilmedi** (maşa fiyatı, ilk günlerin süresi): kararı sana bıraktım.
+- Kayıtlar etkilenmedi (`up` sözlüğü yeni `hand` anahtarını taşır; eski kayıtlar 0 sayar). `module_snapshot` referansı **bilinçli yenilendi**: başlık / giriş ekranları ve tahtadaki dürüm içeriği AYNI; fark yalnız müşteri görünümü + rastgele sayı durumu (gün açılışı bir sayı çeker) ve yeni `hand` anahtarı.
+
+**Senin kararın / not:** (1) **Erken ekonomi yavaşlaması kabul mü?** Telafi seçenekleri: Servis Maşası 1. seviye $110 → ~$70, ya da ilk 5 gün süre +10 sn. (2) Yardımcı El depoyu dolunca **kendiliğinden kapatıyor**; rahatsız ederse kaldırırım (tek satır). (3) Ritimde **ikili** oranı (%16) ve **en kısa aralık** (2 sn) senin hissine uyuyor mu? (4) Yardımcı El 450 / 1500 doğru fiyat mı?
+
+**Geri alma:** kademeli doldurma `1d1a957`, Yardımcı El + ritim `3377bfd`; `git revert` ile kalkar (kayıt veri kaybı olmaz). Eski tek tık davranışı için yalnız `equipment_tuning.meat_per_click`'i `99.0` döndürmek yetmez (öğretici / çeviri / testler de değişti): tam geri alma için commit'leri geri al.

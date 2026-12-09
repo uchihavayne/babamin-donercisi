@@ -139,6 +139,8 @@ Gece hırsızı dahil (`--hirsiz`, gerçek `f_rollNight`, güvenlik yükseltmesi
 
 ## 8. tur: ilk günlerin temposu ve tekrar (oyuncu eleştirisi)
 
+> **26. tur notu:** aşağıdaki "Tek tık = tam porsiyon" ve "Servis Maşası 2-3 ürüne birden / yan malzeme seti" maddeleri **geri alındı** (kullanıcı: "eski sisteme dönelim"; yan malzeme seti istenmeyen turşuyu da koyuyordu). Güncel kural: bkz. "26. tur" bölümü. İlk seviye fiyatları, taksidin 6. günden başlaması ve erken gün müşteri eğrisi yerinde.
+
 Eleştiri: "En basit şeyi almak için 7-8 tur oynuyorsun; sürekli aynı şeye defalarca bastırarak keyif olmaz." Ölçüm doğruladı: ilk 3 gün 5-6 müşteri geliyordu (gün ~62 sn), günlük net $49-66; oyunu değiştiren ilk alım 7-10. güne kalıyordu. Sade dürüm ~20 tık tutuyordu, 16'sı aynı malzemeye 4'er kez basmaktı (tam porsiyon ancak maşa 3'te, toplam $2.790).
 
 Değişenler:
@@ -434,3 +436,44 @@ Kullanıcı: "serbest mod direkt açık olmasın, hikâye modunu yani normal mod
 **Neden böyle (kararlar, istersen değiştirilebilir):** (1) Hikâye = borcun bitmesi: oyunun kendi bitiş koşulu (kutlama + kapanış hikâyesi) bu; kapanış hikâyesini atlamak ya da yarıda bırakmak kilidi etkilemesin diye koşul "kapanış hikâyesi görüldü" değil "borç 0". (2) Kilit kalıcı: ilerlemeyi silip yeniden başlayan oyuncu ödülünü kaybetmesin. (3) Kilitli düğme gizlenmedi, görünür: oyuncuya "bitirince rahat bir mod açılıyor" hedefi verir ve ana oyunun yarış / icra gerilimini korur.
 
 **Kanıt:** `tests/serbest_mod.gd` kilit bölümleri (varsayılan kilitli, başlık ekranı, açılma koşulları, açılışta kayıt taraması, gerçek akışlar, duyuru), `tests/dev_konsol.gd` kilit düğmesi; usta bot normal mod 10 koşu = 22. turla birebir aynı gün kayıtları (bkz. BIRLESIK.md "Yirmi üçüncü tur").
+
+## 26. tur: kademeli doldurma, Yardımcı El, geliş ritmi (`equipment_tuning.meat_per_click`, `stock_system.f_elDoldur`, `customers/gelis_system.gd`)
+
+Kullanıcı: "eski sisteme dönelim; malzeme 3-4 tıkta kademe kademe dolsun, maşa gibi yükseltmeyle tek tıka insin", "yardımcı el: depo açılınca eksikler kendisi dolsun", "müşteriler arasına ara; önce biri, 3-4 sn sonra diğeri, bazen iki birden; başta kalabalık olmasın". Üç parça ekonomiyi etkiler; hepsi tek yerde ayarlanır:
+
+| Parça | Sabit | Değer | Yer |
+| --- | --- | --- | --- |
+| Tık başına birim (Servis Maşası seviye 0 / 1 / 2 / 3) | `meat_per_click` | **1 / 2 / 3 / 4** (tam porsiyon 4: temelde 4 tık, son seviyede 1; iskender eti 5: 5 / 3 / 2 / 2 tık) | `equipment_tuning.gd` |
+| Servis Maşası fiyatı | `data/upg.gd` | **110 / 690 / 1900** (değişmedi); artık Geniş Tezgâh istemez | `data/upg.gd` |
+| Yardımcı El | `hand` | **450 / 1500**; adım aralığı 0,30 / 0,14 sn; açılış bekleme 0,30 sn; bitince kapanış 0,60 sn; para harcamaz | `data/upg.gd`, `equipment_tuning.hand_step`, `stock_system.gd` |
+| Gün açılışı | `ILK` / `IKINCI` / `UCUNCU` | ilk müşteri **4-6 sn**, +3-4,5 sn, +3,5-5,5 sn (gün 1 öğretici ayrı) | `gelis_system.gd` |
+| Sonraki aralıklar | `NORMAL` / `NEFES` / `P_IKILI` / `P_NEFES` / `ARA_MIN` | 0,8-1,3 × ort; nefes 1,4-2,0 × ort (%20); **ikili** 0,8-1,5 sn (%16, sonrası nefes); ikili dışı en az **2,0 sn** | `gelis_system.gd` |
+| Ortalama denkleme / seyreltme | `OLCEK` / `ISINMA` / `ISINMA_K` | 0,88 (ort = 0,975 × `cfg.rate` × hava × itibar × 0,88) / gün başı **30 sn** boyunca aralık 1,5'e kadar uzar | `gelis_system.gd` |
+
+`cfg.rate` (gün + yükseltme eğrisi, `progression_system.f_dayCfg`) **değişmedi**; ritim yalnız aralıkların dağılımını ve açılışı değiştirir. Yer yokken (kapıda sıra yok, 18. tur) deneme 1 sn sonra tekrarlanır ve ritim durumu ilerlemez.
+
+**Ritim kalibrasyonu (Monte Carlo, 120 sn'lik gün, `tools` dışı betik; `tests/gelis_ritmi.gd` aynı denetimi yapar):**
+
+| r (`cfg.rate`) | eski varış / 120 sn | yeni varış | oran | 5 sn'de ≥3 müşteri: eski → yeni |
+| --- | --- | --- | --- | --- |
+| 4,5 (erken gün) | 25,6 | 25,8 | **1,01** | %0 → %0 |
+| 3,0 | 38,1 | 37,0 | **0,97** | %0,4 → %3,6 |
+| 2,4 | 47,5 | 44,4 | 0,93 | %16 → %13 |
+| 1,9 (yoğun) | 59,9 | 51,2 | **0,86** | %64 → %29 |
+| 1,5 (çok yoğun) | 75,7 | 55,7 | 0,74 | %93 → %44 |
+
+Yani erken / orta günlerde müşteri sayısı aynı kalır (yalnız ritim doğallaşır, ilk 3 müşteri aralıklı gelir); en yoğun günlerde `ARA_MIN` yüzünden %14-26 daha seyrek gelirler (kullanıcı isteği: "patır patır gelmesinler"); **Tabela & Reklam** (`cust_mul`) yükseltmesinin etkisi bu günlerde kısmen sınırlanır.
+
+**Usta bot ölçümü (normal mod, 12 gün; "taze" 0,6 sn / eylem, "yavaş" 1,1 sn; aynı hedefe art arda basış x0,45 = gerçek tık hızı; en ucuz yükseltmeyi alır):**
+
+| Senaryo | Gelen | Servis | Kaçan | Kazanç (12 gün) |
+| --- | --- | --- | --- | --- |
+| 25. tur kodu (tek tık tam porsiyon), taze | 93-96 | 88-91 | 0 | $3.107-3.226 |
+| **26. tur**, taze (tohum 1 / 2) | 87 / 84 | 79 / 78 | 0 | **$2.500 / $2.483** (-%22) |
+| 25. tur kodu, yavaş | 62-65 | 54-55 | 0 | $1.310-1.369 |
+| **26. tur**, yavaş (tohum 1 / 2) | 53 / 53 | 36 / 38 | 0 | **$789 / $858** (-%41) |
+| 26. tur, yavaş, maşa 1. seviye ile başlar | 59 | 47 | 1 | $1.091 |
+
+Yorum (dürüst): kademeli doldurma erken geliri düşürür (hızlı oyuncu -%22, yavaş oyuncu -%41; ilk gün 6 yerine 4-5 müşteri servis, $144 yerine ~$93); bunun nedeni gelen sayısı değil, bir dürümün ~2 kat uzun sürmesidir (ortalama servis süresi 13 -> 17-20 sn). Yer yokken müşteri gelmediği için **kaçan müşteri yok**: yavaş oyuncu ceza yemez, yalnız daha az kazanır. Maşa ilk alım olunca yavaş oyuncu +%38 toparlar. Bot "en ucuz yükseltme" alır (maşa 7. güne kalır); gerçek oyuncu maşayı 2. günde alabilir. Telafi (maşa 1. seviye fiyatı, erken gün süresi) **uygulanmadı**; karar kullanıcıda (BIRLESIK 26. tur "Senin kararın").
+
+`tests/tempo.gd` (soyut model) `beceri` oranını bot ölçümüne göre okuyun: taze ≈ 0,9, yavaş ≈ 0,65-0,7 (ilk 12 gün).

@@ -94,6 +94,7 @@ func run() -> void:
 				onceki = game.j_G.customers.size()
 		if varis.size() < 3: check(false, "16,7 sn'de en az 3 musteri gelmeli (tohum %d): %s" % [tohum, varis]); continue
 		if tohum == 0: ornek_zaman = varis
+		check(int(game.j_G.gelis.n) == varis.size(), "kare dongusu her gelisten sonra ritim durumunu ilerletir (tohum %d: n %s, gelen %d)" % [tohum, game.j_G.gelis.n, varis.size()])
 		if varis[0] < 4.0 - 0.05 or varis[0] > 6.0 + 0.05: ilk_iyi = false
 		if varis[1] - varis[0] < 3.0 - 0.05 or varis[1] - varis[0] > 4.5 + 0.05: ikinci_iyi = false
 		if varis[2] - varis[1] < 3.5 - 0.05 or varis[2] - varis[1] > 5.5 + 0.05: ucuncu_iyi = false
@@ -109,12 +110,13 @@ func run() -> void:
 	gun_kur(6.0)
 	var ikili_sayi := 0; var toplam := 0; var ihlal := 0; var sonrasi_kisa := 0; var uclu := 0
 	var onceki_ikili := false; var onceki_onceki_ikili := false
-	for gun in 120:
+	for gun in 240:
 		game.gelis_system.f_gunBasla()
 		var t := 0.0
 		onceki_ikili = false
+		var ort_gun := 3.0 if gun % 2 == 0 else 1.46   # cift gunler r = 3,0; tek gunler r = 1,5 (ARA_MIN'in baglayici oldugu yogun gun)
 		for i in 60:
-			var a := float(game.gelis_system.f_aralik(3.0, t))
+			var a := float(game.gelis_system.f_aralik(ort_gun, t))
 			t += a
 			if i < 2: continue   # acilis betigi
 			toplam += 1
@@ -163,6 +165,19 @@ func run() -> void:
 	var yeni_gelen := 0
 	for c in game.j_G.customers: if c.state != "leave": yeni_gelen += 1
 	check(yeni_gelen == 2 and int(game.j_G.gelis.n) == 6, "yer acilinca musteri geldi ve ritim bir adim ilerledi (n = %s, canli %d)" % [game.j_G.gelis.n, yeni_gelen])
+
+	# 4b) hava carpani gercek dongude (spawnT atamasi): ayni tohum + ayni kare; yagmur (x1,75) araligi tam 1,75 kat uzatir
+	var spawn_sonra := {}
+	for hava in ["sun", "rain"]:
+		game.random_state = 2718
+		gun_kur(6.0, {"expand": 3})
+		game.j_G.weather = hava
+		game.j_G.gelis = {"n": 6, "ikili": false}
+		game.j_G.timeLeft = float(game.j_G.cfg.len) - 35.0   # gun basi seyreltmesi (30 sn) bitmis
+		game.j_G.spawnT = 0.0
+		step(1)
+		spawn_sonra[hava] = float(game.j_G.spawnT)
+	check(float(spawn_sonra.sun) > 2.0 and absf(float(spawn_sonra.rain) / float(spawn_sonra.sun) - 1.75) < 0.02, "yagmur carpani kare dongusunde de uygulanir: gunes %.3f, yagmur %.3f" % [spawn_sonra.sun, spawn_sonra.rain])
 
 	# 5) gun 1 ogretici, hava, tohum
 	gun_kur(1.0)
