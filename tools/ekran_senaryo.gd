@@ -256,6 +256,15 @@ func calis() -> void:
 			g.pointer(Vector2(float(arg("--x", "60")), float(arg("--y", "110"))))
 			await adim(60)
 			await kaydet()
+		"yukseltme_karti":
+			# dukkanda bir yukseltmenin karti (satin almadan): --id yukseltme (tongs), --seviye mevcut seviye (0), --dil
+			kur(10.0, false, -1, 0)
+			G.money = 900000.0
+			G.up[arg("--id", "tongs")] = float(int(arg("--seviye", "0")))
+			G.scene = "shop"; G.sceneT = 0.0
+			g.j_SHOP.sec = arg("--id", "tongs")
+			await adim(40)
+			await kaydet()
 		"yukseltme_alimi":
 			# yukseltme alinca rozetin uzerinde altin toplama patlamasi (pixelfx, 25. tur): kart acilir, AL dugmesine gercek fare tiklamasi;
 			# --id yukseltme (fryer), --bekle N kare (patlamanin yasi, 20)
@@ -274,6 +283,18 @@ func calis() -> void:
 			g._input(birak)
 			await adim(int(arg("--bekle", "20")))
 			print("PIXELFX baslatilan=", g.pixelfx.f_baslatilan(), " aktif=", g.pixelfx.f_sayi())
+			await kaydet()
+		"doldurma":
+			# kademeli doldurma (26. tur): yarim dolu durum (et 2, turşu 3, yogurt 1, patates 0), iki musteri bekliyor; --masa N (maşa seviyesi)
+			kur(8.0, false, -1, 0)
+			G.up["tongs"] = float(int(arg("--masa", "0")))
+			doldur(2)
+			g.order_system.f_newWrap(0)
+			G.act = 0.0
+			for i in 2: g.assembly_system.f_addMeat()
+			for i in 3: g.assembly_system.f_addIng("pickle")
+			g.assembly_system.f_addIng("yogurt")
+			await adim(int(arg("--bekle", "25")))
 			await kaydet()
 		"depo_el":
 			# Yardimci El (26. tur): depo acilir, el eksik malzemeleri sirayla doldurur; --bekle N kare (depo acildiktan sonra, 40),

@@ -378,7 +378,8 @@ func initialize_game() -> void:
 	game.j_KART_KILIT = "#d9977a"
 	game.j_KART_PAHALI = "#e0a0a0"
 	game.j_DERS_ADIM = [{"hedef": null, "bas": "BURASI DÜKKÂN", "sat": ["Gün bitince buraya gelirsin.", "Kazandığın parayla dükkânı büyütürsün."]}, {"hedef": "tongs", "bas": "GELİŞTİRME ETİKETLERİ", "sat": ["Her etiket bir istasyona ok atar.", "Üstündeki fiyat, altındaki noktalar seviyedir."]}, {"hedef": "store", "bas": "İLK GELİŞTİRME BİZDEN", "sat": ["DEPO: turşu ve yoğurt stokun büyür.", "Hediyemiz olsun — hadi devam."]}]
-	game.j_ROZET_OFSET = {"ayran": [(-J.n(24.0)), 4.0]}
+	# 26. tur: Depo istasyonunda uc rozet var (Cirak, Depo, Yardimci El); acik yukseltme karti (x 120..360) ucuncuyu orterdi: grup 12 px saga
+	game.j_ROZET_OFSET = {"ayran": [(-J.n(24.0)), 4.0], "crate": [12.0, 0.0]}
 	game.j_TESTP = {"x": 8.0, "y": 8.0, "w": 464.0, "h": 256.0, "page": 0.0}
 	game.j_CUSTOM = {"open": false, "edit": false}
 	game.j_STATS = {"open": false}
