@@ -16,7 +16,7 @@ Bu belge, "yemek standı ve yemek hazırlama oyunlarına, özellikle **Shawarma 
 ## 2. Bizim oyun nerede güçlü
 
 - **Borç + icra baskısı**: 5 milyon dolarlık borç, haftalık taksit, ihtar, kepenk mührü — rakiplerin "rahat öğütme"sinden bilinçli olarak farklı, "süreye karşı yarış" tonu.
-- **Derinlik**: 24 yükseltme hattı / 70 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, dükkân itibarı, 69 başarım.
+- **Derinlik**: 25 yükseltme hattı / 72 kademe, 9 şehir (her birinin kuralı), Baba'nın Defteri (kayıp tarifler), hikâye sahneleri, dükkân itibarı, 69 başarım.
 - **Tezgâh işi**: et kesme, ızgara, fritöz, sos, iskender, tatlı, telefon siparişi — hazırlık sırası gerçekten oynanıyor.
 - **Sahiplik**: internet gerekmez, reklam yok, uygulama içi satın alma yok, veri toplanmıyor; 6 dil; dokunmatik / fare / klavye / oyun kolu.
 

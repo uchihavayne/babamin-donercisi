@@ -17,7 +17,7 @@ Hedef: önce mobil, sonra Steam. Kalite çıtası "gold+" — her sistem sorunsu
 | `scripts/systems/` | **Oyun kuralları** (müşteri, sipariş, ekipman, ekonomi, olaylar, kayıt) |
 | `scripts/rendering/` | **Çizim** (ekranlar, pencereler, karakterler, sokak, HUD) |
 | `scripts/core/` | Ortak durum (`game_state.gd`), oyun döngüsü (`game_loop.gd`), dil (`localization.gd`), matematik/biçim (`math_utils.gd`) |
-| `data/` | Veri: `upg.gd` (24 geliştirme), `sehir.gd` (9 şube), `en.gd` + `dictionary_de/fr/es/pt.gd` (çeviriler) |
+| `data/` | Veri: `upg.gd` (25 geliştirme), `sehir.gd` (9 şube), `en.gd` + `dictionary_de/fr/es/pt.gd` (çeviriler) |
 | `assets/` | Görseller/sesler (HD atlaslar `assets/remake/`) |
 | `tests/` | Testler ve botlar (aşağıda) |
 | `tools/` | Yardımcı araçlar: ekran görüntüsü (`ekran_senaryo.gd`), taban güncelleme (`snapshot_tabanini_guncelle.py`) |

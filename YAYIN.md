@@ -58,7 +58,7 @@ Dışa aktarma şablonları: Godot 4.7.2 → **Editor → Manage Export Template
 **Uzun (TR):**
 Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devraldın. Dönerini kes, dürümünü sar, patatesini kızart, müşteriyi süre bitmeden doyur. Kazandığınla dükkânı geliştir: yeni ekipman, yeni menü, daha çok müşteri. Sonra şubeler aç: İstanbul'dan Tokyo'ya, her şehrin kendi kuralı var. Ama icra memuru her hafta kapıda: kasada taksit yoksa ihtar, ikinci seferde kepenk mühürlenir.
 
-- 24 geliştirme hattı, 70 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya
+- 25 geliştirme hattı, 72 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya, depoyu kendi dolduran Yardımcı El'e
 - 9 şube / şehir; her birinin kuralı (kuyruk, iddia, kusursuzluk…)
 - Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 69 başarım
 - Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), sabırsız "acele" müşteriler (yarı süre dolmadan servis et: çift ödeme), kusursuzluk isteyen yemek eleştirmeni (iyi yorum: bonus + bahşiş artışı), her gün sonunda S-A-B-C notu ve o notlarla yükselip düşen dükkân itibarı (5 yıldız = daha çok müşteri ve bahşiş)
@@ -68,7 +68,7 @@ Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devrald
 **Long (EN):**
 You inherited Dad's little kebab shop and a $5 million debt. Carve the doner, roll the wraps, fry the fries and serve every customer before the clock runs out. Spend what you earn on new equipment, new menu items and a bigger crowd. Then open branches, from Istanbul to Tokyo, each city with its own rule. But the bailiff is at the door every week: no cash in the till means a warning, and the second time the shutter gets sealed.
 
-- 24 upgrade lines, 70 levels: from the knife to the grill, sauces to phone orders, an apprentice to Uncle
+- 25 upgrade lines, 72 levels: from the knife to the grill, sauces to phone orders, an apprentice to Uncle, a Helping Hand that restocks the drawer for you
 - 9 branches / cities, each with its own rule (queues, high stakes, flawless service…)
 - Dad's Notebook: find lost recipes, nail them, earn bonuses; 69 achievements
 - Fast arcade rhythm: serve flawlessly back to back to build a streak (flame, bonus, milestones), beat impatient rush customers (serve before half their patience is gone: double pay), win over the food critic (flawless service: a good review, bonus and bigger tips) and get an S-A-B-C grade every day that raises or lowers your shop's reputation (five stars = more customers and tips)
