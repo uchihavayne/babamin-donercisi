@@ -5,8 +5,8 @@
 # Her karede durum tutarliligini denetler (eksi para/stok, porsiyon tasmasi,
 # ayni urun hem elde hem tahtada, takilan sahne...). Gun gun oynanabilirlik
 # olcumu basar: gelen / servis / kacan musteri, kazanc, bekleme nedenleri.
-#   godot --headless --path . --script tests/usta_bot.gd --quit-after 100000000 -- --test [--gun 12] [--gecikme 0.6] [--tohum 1]
-#       [--tam] (butun yukseltmeler) [--sehir N] (0-8; 8 Demirkent) [--ilk G] (baslangic gunu) [--up a,b] [--iz]
+#   godot --headless --path . --script tests/usta_bot.gd --quit-after 100000000 -- --test [--gun 12] [--gecikme 0.6] [--tekrar 0.45] [--tohum 1]
+#       [--tekrar F] (26. tur: ayni hedefe art arda basmanin gecikme carpani, 0,45; 1 = eski olcum) [--tam] (butun yukseltmeler) [--sehir N] (0-8; 8 Demirkent) [--ilk G] (baslangic gunu) [--up a,b] [--iz]
 #       [--itibar X] (dukkan itibarini her gunun basinda X yildiza sabitler: 2,5 = etkisiz taban cizgisi, 5 / 0 = uc deger; verilmezse dogal)
 #       [--serbest] (22. tur: SERBEST MOD - borc / icra yok; bot ayni oynar, ek olarak borc ve icranin HIC olusmadigi her karede denetlenir)
 extends SceneTree
@@ -15,6 +15,7 @@ var game: Node
 var G: Dictionary
 var ihlaller: Dictionary = {}
 var gecikme := 0.6
+var tekrar_carpan := 0.45   # 26. tur: AYNI hedefe / eyleme art arda basmak (kademeli doldurma: 4 tik) daha hizli: gecikme x bu
 var bekle := 0.0
 var tutma: Dictionary = {}
 var gun_say: Dictionary = {}
@@ -144,6 +145,7 @@ func dene(target: String, action: String) -> bool:
 	for a in st().actions():
 		if a.id == action and a.enabled:
 			st().press(action, "bot")
+			var tekrar: bool = son_eylem == target + "/" + action
 			son_eylem = target + "/" + action
 			say("eylem")
 			var tur := "siparis"
@@ -153,7 +155,7 @@ func dene(target: String, action: String) -> bool:
 			if not st().holding.is_empty():
 				if st().holding.get("repeat", false): st().release("bot")
 				else: tutma = {"id": action, "t": 0.0}
-			bekle = gecikme
+			bekle = gecikme * (tekrar_carpan if tekrar else 1.0)
 			return true
 	return false
 
@@ -416,6 +418,7 @@ func run() -> void:
 	root.add_child(game); game.set_process(false); game.j_MUTED = true
 	game.localization.f_setLang("tr")
 	gecikme = float(arg("--gecikme", "0.6"))
+	tekrar_carpan = float(arg("--tekrar", "0.45"))
 	var tohum := int(arg("--tohum", "1"))
 	seed(tohum)
 	# oyunun kendi rastgele ureteci test kipinde sabit baslar (123456); --tohum
@@ -443,7 +446,7 @@ func run() -> void:
 		ihlal(int(G.city) == sehir, "sehre gidilemedi: %s" % G.city)
 	iz = "--iz" in OS.get_cmdline_user_args()
 	itibar_sabit = float(arg("--itibar", "-1"))
-	print("USTA BOT gecikme %.2f sn, %d gun" % [gecikme, gunler])
+	print("USTA BOT gecikme %.2f sn, tekrar x%.2f, %d gun" % [gecikme, tekrar_carpan, gunler])
 	for d in gunler:
 		G = game.j_G
 		if itibar_sabit >= 0.0: G.stats.itibar = itibar_sabit
