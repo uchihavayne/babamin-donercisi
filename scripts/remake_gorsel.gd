@@ -4114,6 +4114,24 @@ func f_hdMalzeme(m: String, x: float, y: float) -> bool:
 	hd_ciz(A, ad, x, y)
 	return true
 
+# DEPO (cekmece) paneli satir simgesi (27. tur): hazirlama seridindeki ile AYNI atlas sprite'i; satirin sol-ust kosesine gore 20x20'lik hucrenin ortasina hizalanir.
+# Kullanici: "storagedaki seyler hic turşuya benzemiyor" -- eskiden elle cizilmis oval lekelerdi. ayran / tatli icin liste (lst_) boyu.
+const DEPO_IKON := {"pickle": "ikon_mal_pickle", "yogurt": "ikon_mal_yogurt", "ayran": "ikon_lst_ayran", "sweet": "ikon_lst_sweet", "tomato": "ikon_mal_tomato", "pepper": "ikon_mal_pepper"}
+const DEPO_HUCRE := Vector2(10.0, 10.0)   # simgenin ortasi: satirin sol-ust kosesinden (metin x+20'de baslar)
+
+# parca dizisi p = [x, y, w, h, ofsx, ofsy] (atlas.json), olcek = atlas olcegi (hd): capa noktasi, sprite ortasi hucre ortasina gelecek sekilde
+static func depo_ikon_capa(p: Array, olcek: float, satir: Vector2) -> Vector2:
+	return Vector2(satir.x + DEPO_HUCRE.x - float(p[4]) - float(p[2]) / olcek / 2.0, satir.y + DEPO_HUCRE.y - float(p[5]) - float(p[3]) / olcek / 2.0)
+
+func f_hdDepoIkon(m: String, x: float, y: float) -> bool:
+	if not hd("cip"): return false
+	var A := atlas("ikon")
+	var ad: String = DEPO_IKON.get(m, "")
+	if ad == "" or A.is_empty() or not A.parca.has(ad): return false
+	var c: Vector2 = depo_ikon_capa(A.parca[ad], float(A.hd), Vector2(x, y))
+	hd_ciz(A, ad, c.x, c.y)
+	return true
+
 # yeni balonun malzeme cipi (ikon_hd.py cip): istenen krem, istemiyor pembe + capraz
 func f_hdCip(m: String, x: float, y: float, yasak: bool) -> bool:
 	if not hd("cip"): return false

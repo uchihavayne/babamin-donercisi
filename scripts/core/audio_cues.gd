@@ -1,6 +1,30 @@
 # Audio cues. See CODE_MAP.md.
 extends "res://scripts/core/game_module.gd"
 
+# 27. tur (Godot Game Feel Lab, MIT, "ayni ses ayni perdede kirk kez ust uste calinca makineli tufege doner"): tekrar eden KISA, perdesiz sesler her
+# calinda hafifce farkli perdede calar. Yayilim: perdenin yarisi / yuzdesi (0,06 = +-%6). Muzikal / uyari sesleri (para, zil, fanfar, uyari, telefon, korna ...)
+# listede YOK: onlar hep ayni notada kalir. Ayri bir rastgele sayi ureteci kullanilir: oyunun kendi rastgelesine (musteri gelisi, siparis) dokunmaz.
+const SES_CESIT := {"pop": 0.06, "pick": 0.06, "drop": 0.06, "chop": 0.08, "slice": 0.08, "knife": 0.08, "scoop": 0.08, "tick": 0.05, "ui": 0.04, "uiBack": 0.04,
+	"potato": 0.08, "sack": 0.08, "basket": 0.07, "crinkle": 0.10, "squirt": 0.08, "wrap": 0.08, "roll": 0.08, "drawer": 0.06, "plate": 0.07, "footstep": 0.10}
+var _cesit_rng := RandomNumberGenerator.new()
+
+# j_SFX kurulduktan sonra bir kez cagrilir: listedeki sesleri perde cesitleyicisiyle sarar (tekrar cagrilirsa yeniden sarar, katmanlamaz: orijinal saklanir)
+func f_cesitlendir() -> void:
+	_cesit_rng.randomize()
+	for k in SES_CESIT:
+		var f: Variant = game.j_SFX.get(k)
+		if f is Callable:
+			var orijinal: Callable = f
+			if orijinal.get_object() == self and orijinal.get_method() == &"_cesitli": orijinal = orijinal.get_bound_arguments()[0]   # zaten sarili: icindeki orijinali al
+			game.j_SFX[k] = _cesitli.bind(orijinal, float(SES_CESIT[k]))
+
+func _cesitli(args: Array, orijinal: Callable, yayilim: float) -> Variant:
+	var onceki: float = game.sfx_pitch
+	game.sfx_pitch = onceki * _cesit_rng.randf_range(1.0 - yayilim, 1.0 + yayilim)
+	var sonuc: Variant = orijinal.call(args)
+	game.sfx_pitch = onceki
+	return sonuc
+
 func _closure_3(_args: Array, _captures: Dictionary = {}) -> Variant:
 	game.f_noise(0.09, 0.3, 2600.0, 700.0, 1.6)
 	game.f_beep(340.0, 0.05, "triangle", 0.06, 180.0)

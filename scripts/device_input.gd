@@ -24,6 +24,9 @@ var press_sources: Dictionary = {}
 var latched := false
 var targets: Array[Dictionary] = []
 var next_targets: Array[Dictionary] = []
+# 27. tur: ustte duran alanlar (acik yukseltme karti): dokunus bunlarin icine duserse yakindaki hedefe YAPISMAZ; kumanda / klavye odagina girmezler
+var blockers: Array[Rect2] = []
+var next_blockers: Array[Rect2] = []
 var target_index := -1
 var context := ""
 var repeat_direction := Vector2.ZERO
@@ -85,6 +88,8 @@ func set_press(source: String, down: bool) -> void:
 
 func snap_touch(p: Vector2) -> Vector2:
 	if game.j_G == null or str(game.j_G.get("scene", "")) in ["play", "prologue", "intro"] or game.j_TEXTIN.active: return p
+	for b in blockers:
+		if b.has_point(p): return p   # acik kartin icinde: altindaki / yanindaki hedefe yapismaz
 	var best := TOUCH_SNAP + 0.001
 	var out := p
 	for t in targets:
@@ -424,6 +429,10 @@ func pause() -> bool:
 
 func begin_targets() -> void:
 	next_targets.clear()
+	next_blockers.clear()
+
+func add_blocker(rect: Rect2) -> void:
+	if rect.size.x > 0 and rect.size.y > 0: next_blockers.append(rect)
 
 func add_target(rect: Rect2, label: String) -> void:
 	if rect.size.x <= 0 or rect.size.y <= 0: return
@@ -438,6 +447,7 @@ func end_targets() -> void:
 	if new_context == "play" and not game.j_G.crate.open:
 		add_stations()
 	targets = next_targets.duplicate()
+	blockers = next_blockers.duplicate()
 	if context != new_context:
 		context = new_context
 		target_index = -1

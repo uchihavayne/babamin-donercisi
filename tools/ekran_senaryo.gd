@@ -265,6 +265,22 @@ func calis() -> void:
 			g.j_SHOP.sec = arg("--id", "tongs")
 			await adim(40)
 			await kaydet()
+		"yukseltme_kartlari":
+			# 27. tur: HER yukseltmenin karti kendi rozetinin yaninda (hangi rozet ortuldu mu?): --idler a,b,c (varsayilan hepsi), --seviye mevcut seviye (0),
+			# --dil; her yukseltme icin yukseltme_kartlari_<id>.png
+			kur(10.0, false, -1, 0)
+			G.money = 900000.0
+			G.scene = "shop"; G.sceneT = 0.0
+			var idler: Array = []
+			if arg("--idler", "") != "": idler = arg("--idler").split(",")
+			else:
+				for u in g.j_UPG: idler.append(str(u.id))
+			var sv := float(int(arg("--seviye", "0")))
+			for id in idler:
+				for u in g.j_UPG: G.up[u.id] = minf(sv, float(u.lv.size()))
+				g.j_SHOP.sec = id
+				await adim(30)
+				await kaydet("_" + str(id))
 		"yukseltme_alimi":
 			# yukseltme alinca rozetin uzerinde altin toplama patlamasi (pixelfx, 25. tur): kart acilir, AL dugmesine gercek fare tiklamasi;
 			# --id yukseltme (fryer), --bekle N kare (patlamanin yasi, 20)
@@ -308,6 +324,27 @@ func calis() -> void:
 			g.stock_system.f_crateClick(0.0, 0.0)
 			await adim(int(arg("--bekle", "40")))
 			print("DEPO EL durum=", G.crate.get("elDurum"), " k=", G.crate.get("elK"), " turşu=", G.stock.pickle, " yogurt=", G.stock.yogurt)
+			await kaydet()
+		"depo_simgeler":
+			# DEPO simgeleri + turşu sprite'i (27. tur): her sey acik (6 malzeme), depo acik, stoklar farkli doluluk; siparis balonlari + hazirlama seridi gorunur
+			# --gun N (25), --bekle N kare (60)
+			kur(float(arg("--gun", "25")), true)
+			doldur()
+			var yok_sayac := 0
+			for c in G.customers:   # ilk iki musteri "turşusuz" / "yogurtsuz" ister: "istemiyor" cipleri gorunsun
+				for it in c.items:
+					if it is Dictionary and str(it.get("kind", "")) == "wrap":
+						it["yok"] = ["pickle"] if yok_sayac == 0 else ["yogurt"]; yok_sayac += 1; break
+				if yok_sayac >= 2: break
+			g.f_newWrap(0)
+			G.boards[0].meat = 3.0; G.boards[0].pickleN = 2.0
+			var oranlar := [1.0, 0.7, 0.45, 0.2, 0.9, 0.05]
+			var sira := 0
+			for k in ["pickle", "yogurt", "ayran", "sweet", "tomato", "pepper"]:
+				G.stock[k] = floorf(float(g.stock_system.f_crateMax(k)) * float(oranlar[sira])); G.stockAnim[k] = G.stock[k]
+				sira += 1
+			G.crate.open = true; G.crate.a = 1.0
+			await adim(int(arg("--bekle", "60")))
 			await kaydet()
 		"subeler", "kisisel", "rekor", "borc", "ses_dukkan":
 			kur(30.0, true)

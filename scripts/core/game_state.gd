@@ -271,6 +271,7 @@ var j_KART_KILIT: Variant = null
 var j_KART_PAHALI: Variant = null
 var j_DERS_ADIM: Variant = null
 var j_ROZET_OFSET: Variant = null
+var j_ROZET_YER: Variant = null
 var j_TESTP: Variant = null
 var j_CUSTOM: Variant = null
 var j_STATS: Variant = null

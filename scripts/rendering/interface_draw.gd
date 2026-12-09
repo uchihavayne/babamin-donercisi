@@ -242,6 +242,11 @@ func f_upgRozetYeri(p_u: Variant = null) -> Variant:
 	if J.truth(v_ofs):
 		v_rx = J.add(v_rx, J.getv(v_ofs, 0.0))
 		v_ry = J.add(v_ry, J.getv(v_ofs, 1.0))
+	# 27. tur: acik kart baska rozeti ortmesin diye rozet konumlari tek tek verilir (game_setup.gd j_ROZET_YER); yukaridaki kural yalniz yedek
+	var v_yer: Variant = game.j_ROZET_YER.get(str(J.getv(v_u, "id"))) if game.j_ROZET_YER is Dictionary else null
+	if v_yer is Array and v_yer.size() >= 2:
+		v_rx = float(v_yer[0])
+		v_ry = float(v_yer[1])
 	return [floor(game.math_utils.f_clamp(v_rx, 9.0, ((game.j_W - J.getv(game.j_VIEW, "right")) - 9.0)) + 0.5), floor(game.math_utils.f_clamp(v_ry, v_ustS, v_altS) + 0.5)]
 	return null
 

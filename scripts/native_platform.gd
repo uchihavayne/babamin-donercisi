@@ -19,6 +19,7 @@ var timer_serial: int = 0
 var audio_streams: Dictionary = {}
 var audio_loops: Dictionary = {}
 var synth_cache: Dictionary = {}
+var sfx_pitch: float = 1.0   # 27. tur: o an calan ses etkisinin perde carpani (core/audio_cues.gd f_cesitlendir ayarlar); 1,0 = degismez
 var pour_player: AudioStreamPlayer
 var suspended: bool = false
 var frame_count: int = 0
@@ -334,9 +335,14 @@ func synth(kind: String, freq: float, duration: float, wave: String, gain: float
 	synth_cache[key] = stream
 	return stream
 
+# 27. tur: o an calan ses etkisinin perde carpanini oynaticiya uygular (yalniz "sfx" kategorisi; muzik / dongu sesleri etkilenmez)
+func sfx_perde_uygula(player: AudioStreamPlayer, category: String) -> void:
+	player.pitch_scale = sfx_pitch if category == "sfx" else 1.0
+
 func play_synth(stream: AudioStream, delay: float = 0, category: String = "sfx", gain: float = 1) -> void:
 	if test_mode: return
 	var player := new_player(stream, gain, category)
+	sfx_perde_uygula(player, category)
 	player.finished.connect(player.queue_free)
 	if delay > 0: get_tree().create_timer(delay).timeout.connect(player.play)
 	else: player.play()

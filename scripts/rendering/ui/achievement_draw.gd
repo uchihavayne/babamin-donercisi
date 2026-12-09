@@ -317,7 +317,15 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 	# ilk yatirimda (Ilk Yatirim basarimi) siradaki kademenin fiyatini / etkisini 3,4 sn gizliyordu
 	# 21. tur (B-03): oyun sirasinda da ust ortada (HUD bandinin altinda) durur; eskiden altta DEPO panelinin alt satirlarini, "DOGRA"
 	# etiketini ve hazirlik tezgahini 3,4 sn ortuyordu
-	if (str(J.getv(game.j_G, "scene")) == "shop" and J.truth(game.j_SHOP.get("kartAcik"))) or str(J.getv(game.j_G, "scene")) == "play":
+	var v_sahneT: String = str(J.getv(game.j_G, "scene"))
+	var v_ustte: bool = v_sahneT == "play"
+	if v_sahneT == "shop" and J.truth(game.j_SHOP.get("kartAcik")) and game.j_SHOP.get("kartKutu") is Rect2:
+		# 27. tur: yukseltme karti artik tiklanan rozetin YANINDA (ekranin her yerinde) acilir: bildirim varsayilan yerinde (altta) kalir, yalniz kartla
+		# kesisirse uste cikar (eskiden kart hep altta oldugu icin bildirim kosulsuz uste cikiyordu)
+		var v_altSon := Rect2(v_bx, floor((((J.n(game.j_H) - J.n(J.getv(game.j_VIEW, "bot"))) - BILDIRIM_ALT) - v_h) + 0.5), v_w, v_h)
+		var v_kartK: Rect2 = game.j_SHOP.get("kartKutu")
+		v_ustte = v_kartK.grow(2.0).intersects(v_altSon)
+	if v_ustte:
 		var v_ustY: float = (J.n(J.getv(game.j_VIEW, "top")) + 6.0) if J.gt(J.getv(game.j_VIEW, "top"), 0.0) else (J.n(J.getv(game.j_VIEW, "top")) + 31.0)
 		v_by = floor(v_ustY + 0.5)
 	game.j_BSQ["kutu"] = Rect2(v_bx, v_by, v_w, v_h)

@@ -140,8 +140,40 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 		v_yer = game.interface_draw.f_upgRozetYeri(J.getv(game.j_UPG, v_i))
 		J.method(v_rozetler, "push", [{"u": J.getv(game.j_UPG, v_i), "x": J.getv(v_yer, 0.0), "y": J.getv(v_yer, 1.0)}])
 		v_i = J.add(v_i, 1.0)
-	v_hoverU = null
+	# 27. tur: yukseltme karti secili / uzerine gelinen rozetin YANINDA acilir ve baska rozeti ortmez (rendering/shop_card.gd). Hangi yukseltmenin karti
+	# acik oldugu rozetler cizilmeden ONCE bulunur: istasyon vurgusu rozetlerin altinda, kart rozetlerin ustunde cizilir.
+	var v_oncekiKart: Rect2 = Rect2()
+	if J.truth(game.j_SHOP.get("kartAcik")) and game.j_SHOP.get("kartKutu") is Rect2: v_oncekiKart = game.j_SHOP.get("kartKutu")
+	var v_oncekiId: Variant = game.j_SHOP.get("kartId")
+	var v_kartIcinde: bool = v_oncekiKart.size.x > 0.0 and v_oncekiKart.grow(3.0).has_point(Vector2(float(J.n(J.getv(game.j_IN, "x"))), float(J.n(J.getv(game.j_IN, "y")))))
+	var v_gercekHover: Variant = null   # imlec bu karede gercekten bir rozetin tikla alaninda (acik kartin icindeyken altindaki rozetler tiklanamaz: kart ustte)
+	if not v_kartIcinde:
+		for v_rz in v_rozetler:
+			if J.truth(game.math_utils.f_inRect(J.getv(game.j_IN, "x"), J.getv(game.j_IN, "y"), (J.n(v_rz.x) - 9.0), (J.n(v_rz.y) - 9.0), 18.0, 18.0)):
+				v_gercekHover = v_rz.u
+	v_hoverU = v_gercekHover
+	var v_tutus: float = float(J.n(game.j_SHOP.get("hoverT", 0.0)))
+	# yapiskanlik (kart / bosluk) yalniz secim degismediyse gecerli: baska bir yukseltme secildiyse eski hover karti birakilir
+	var v_secAyni: bool = game.j_SHOP.get("hoverSec") == game.j_SHOP.get("sec")
+	if v_gercekHover != null:
+		game.j_SHOP["hoverId"] = v_gercekHover.id
+		game.j_SHOP["hoverT"] = 0.0
+		game.j_SHOP["hoverSec"] = game.j_SHOP.get("sec")
+	elif v_kartIcinde and v_oncekiId != null and v_secAyni and not J.truth(game.j_TOUCH):
+		# fare rozetten karta gecerken kart kapanmasin: kartin icindeyken ayni yukseltmenin karti acik kalir (BUY'a dokunmadan once secmek gerekmez)
+		v_hoverU = game.equipment_system.f_upgById(v_oncekiId)
+		game.j_SHOP["hoverId"] = v_oncekiId
+		game.j_SHOP["hoverT"] = 0.0
+	elif game.j_SHOP.get("hoverId") != null and v_secAyni and not J.truth(game.j_TOUCH) and v_tutus < 0.25:
+		# rozetten ayrildiktan sonra 0,25 sn kart kalir: rozet ile kart arasindaki boslugu fare rahatca gecsin
+		v_hoverU = game.equipment_system.f_upgById(game.j_SHOP.get("hoverId"))
+		game.j_SHOP["hoverT"] = v_tutus + (1.0 / 60.0)
+	else:
+		game.j_SHOP["hoverId"] = null
 	J.setv(game.j_SHOP, "kartAcik", false)   # bu karede yukseltme karti gorunuyor mu (basarim bildirimi karti ortmesin: achievement_draw.f_drawBasarimToast)
+	v_kartU = (v_hoverU if J.truth(v_hoverU) else (game.equipment_system.f_upgById(J.getv(game.j_SHOP, "sec")) if J.truth(J.getv(game.j_SHOP, "sec")) else null))
+	if J.truth(v_dersAcik): v_kartU = null
+	if v_kartU != null: game.shop_card.f_istasyonVurgu(v_kartU, v_t)
 	v_hazir = 0.0
 	v_r = 0.0
 	while J.lt(v_r, J.getv(v_rozetler, "length")):
@@ -154,31 +186,59 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 		v_alinir = (J.ge(J.getv(game.j_G, "money"), v_fiyat) if ((not J.truth(v_tam)) and (not J.truth(v_kilit))) else ((not J.truth(v_kilit)) if (not J.truth(v_tam)) else (not J.truth(v_tam))))
 		if J.truth(v_alinir):
 			v_hazir = J.add(v_hazir, 1.0)
-		v_ust0 = game.math_utils.f_inRect(J.getv(game.j_IN, "x"), J.getv(game.j_IN, "y"), (J.getv(v_R, "x") - 9.0), (J.getv(v_R, "y") - 9.0), 18.0, 18.0)
-		if J.truth(v_ust0):
-			v_hoverU = v_uu
+		v_ust0 = (v_gercekHover != null and J.eq(J.getv(v_gercekHover, "id"), J.getv(v_uu, "id")))
 		v_secili = J.eq(J.getv(game.j_SHOP, "sec"), J.getv(v_uu, "id"))
-		game.interface_draw.f_rozetCiz(J.getv(v_R, "x"), J.getv(v_R, "y"), {"tam": v_tam, "kilit": v_kilit, "alinir": v_alinir, "vurgu": (v_ust0 if J.truth(v_ust0) else v_secili), "t": v_t})
+		var v_kartRozeti: bool = v_kartU != null and J.eq(J.getv(v_kartU, "id"), J.getv(v_uu, "id"))
+		var v_bayrak: Dictionary = {"tam": v_tam, "kilit": v_kilit, "alinir": v_alinir, "vurgu": (v_ust0 or v_secili or v_kartRozeti), "t": v_t}
+		v_R["bayrak"] = v_bayrak
+		game.interface_draw.f_rozetCiz(J.getv(v_R, "x"), J.getv(v_R, "y"), v_bayrak)
 		if ((J.truth(v_ust0) and J.truth(J.getv(game.j_IN, "pressed"))) and (not J.truth(v_dersAcik))):
 			J.setv(game.j_SHOP, "sec", (null if J.eq(J.getv(game.j_SHOP, "sec"), J.getv(v_uu, "id")) else J.getv(v_uu, "id")))
 			J.method(game.j_SFX, "ui", [])
 			J.setv(game.j_IN, "pressed", false)
 		v_r = J.add(v_r, 1.0)
-	v_kartU = (v_hoverU if J.truth(v_hoverU) else (game.equipment_system.f_upgById(J.getv(game.j_SHOP, "sec")) if J.truth(J.getv(game.j_SHOP, "sec")) else null))
 	v_kart = null
+	game.j_SHOP["kartId"] = null
 	if (J.truth(v_kartU) and (not J.truth(v_dersAcik))):
 		v_kl = game.shop_draw.f_upgLevel(J.getv(v_kartU, "id"))
 		v_kf = game.shop_draw.f_upgPrice(v_kartU)
 		v_kTam = J.eq(v_kf, null)
 		v_kKilit = (not (not (J.truth(J.getv(v_kartU, "gerek")) and J.eq((J.getv(J.getv(game.j_G, "up"), J.getv(v_kartU, "gerek")) if J.truth(J.getv(J.getv(game.j_G, "up"), J.getv(v_kartU, "gerek"))) else 0.0), 0.0))))
 		v_kAlinir = (J.ge(J.getv(game.j_G, "money"), v_kf) if ((not J.truth(v_kTam)) and (not J.truth(v_kKilit))) else ((not J.truth(v_kKilit)) if (not J.truth(v_kTam)) else (not J.truth(v_kTam))))
-		v_kw = 240.0
-		v_kh = 54.0
-		v_kx = floor(((float(game.j_W) / float(2.0)) - (float(v_kw) / float(2.0))) + 0.5)
-		v_ky = (((v_ubR - v_kh) - 6.0) if J.truth(v_barAltR) else (((game.j_H - J.getv(game.j_VIEW, "bot")) - v_kh) - 8.0))
+		# kart metinleri (genislik ICERIGE gore: en uzun satir; 6 dilde en uzun metin 207 px, ust sinir 240)
+		var v_kOnizleme: String = game.upgrade_system.preview(v_kartU)
+		var v_kSeviyeMetni: String = ""
+		if (((not J.truth(v_kTam)) and J.truth(J.getv(v_kartU, "lvName"))) and J.truth(J.getv(J.getv(v_kartU, "lvName"), v_kl))):
+			v_kSeviyeMetni = game.localization.f_T(J.getv(J.getv(v_kartU, "lvName"), v_kl))
+		elif J.truth(v_kTam):
+			v_kSeviyeMetni = game.localization.f_T("En üst seviye")
+		var v_kKilitMetni: String = ""
+		if J.truth(v_kKilit):
+			v_kKilitMetni = J.add(game.localization.f_T(J.getv(game.equipment_system.f_upgById(J.getv(v_kartU, "gerek")), "name")), game.localization.f_T(" gerekli"))
+		var v_kFiyatMetni: String = "" if J.truth(v_kTam) else J.add("$", game.math_utils.f_fmtMoney(v_kf))
+		v_pn = J.getv(J.getv(v_kartU, "lv"), "length")
+		v_kw = game.shop_card.f_genislik(float(J.n(game.f_textW(game.localization.f_T(J.getv(v_kartU, "name"))))), float(J.n(game.f_textW(v_kOnizleme))), float(J.n(game.f_textW(v_kSeviyeMetni))), float(J.n(game.f_textW(v_kKilitMetni))), float(J.n(game.f_textW(v_kFiyatMetni))), int(J.n(v_pn)))
+		v_kh = game.shop_card.KH
+		# rozetin yani: baska hicbir rozeti ortmeyen en yakin yer (rozet duzeni sayesinde her rozet icin vardir; yoksa en az rozet ortan yer)
+		var v_kRozet: Vector2 = Vector2.ZERO
+		var v_digerleri: Array = []
+		var v_digR: Array = []
+		for v_rz2 in v_rozetler:
+			if J.eq(J.getv(v_rz2.u, "id"), J.getv(v_kartU, "id")): v_kRozet = Vector2(float(J.n(v_rz2.x)), float(J.n(v_rz2.y)))
+			else:
+				v_digerleri.append(Vector2(float(J.n(v_rz2.x)), float(J.n(v_rz2.y))))
+				v_digR.append(v_rz2)
+		var v_yerKart: Dictionary = game.shop_card.f_yer(v_kRozet, v_kw, v_kh, v_digerleri, game.shop_card.f_alan())
+		var v_kr: Rect2 = v_yerKart.rect
+		v_kx = floor(v_kr.position.x + 0.5)
+		v_ky = floor(v_kr.position.y + 0.5)
 		v_kart = {"x": v_kx, "y": v_ky, "w": v_kw, "h": v_kh, "u": v_kartU, "lvl": v_kl, "fiyat": v_kf, "tam": v_kTam, "kilit": v_kKilit, "alinir": v_kAlinir}
 		J.setv(game.j_SHOP, "kartAcik", true)
 		J.setv(game.j_SHOP, "kartKutu", Rect2(v_kx, v_ky, v_kw, v_kh))
+		J.setv(game.j_SHOP, "kartId", J.getv(v_kartU, "id"))
+		J.setv(game.j_SHOP, "kartYon", int(v_yerKart.yon))
+		var v_ktlB: Variant = game.get("controls")
+		if v_ktlB != null: v_ktlB.add_blocker(Rect2(v_kx, v_ky, v_kw, v_kh))   # kartin icine dokunus yakin rozete yapismasin
 		J.setv(game.j_ctx, "globalAlpha", 0.42)
 		game.f_rrect(J.add(v_kx, 2.0), J.add(v_ky, 3.0), v_kw, v_kh, 4.0, "#000")
 		J.setv(game.j_ctx, "globalAlpha", 1.0)
@@ -187,29 +247,27 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 			game.f_rrect(v_kx, v_ky, v_kw, v_kh, 4.0, "#1d1611")
 			game.f_rrect(v_kx, v_ky, v_kw, (v_kh - 2.0), 4.0, "#2b2119")
 			game.f_hl(J.add(v_kx, 4.0), J.add(v_ky, 1.0), (v_kw - 8.0), "#4a3a2c")
-		game.f_rrectOut(v_kx, v_ky, v_kw, v_kh, 4.0, (J.getv(game.j_P, "au2") if J.truth(v_kAlinir) else "#4a3f36"))
+		var v_kenarRenk: Variant = (J.getv(game.j_P, "au2") if J.truth(v_kAlinir) else "#4a3f36")
+		game.f_rrectOut(v_kx, v_ky, v_kw, v_kh, 4.0, v_kenarRenk)
+		game.shop_card.f_isaret(v_kr, int(v_yerKart.yon), v_kRozet, float(v_yerKart.gap), v_kenarRenk, "#2b2119")
 		game.f_fr(v_kx, J.add(v_ky, 4.0), 3.0, (v_kh - 8.0), ("#3f8a4a" if J.truth(v_kTam) else ("#6a5a4a" if J.truth(v_kKilit) else (J.getv(game.j_P, "au0") if J.truth(v_kAlinir) else "#7a4a4a"))))
-		game.text_draw.f_txt(game.localization.f_T(J.getv(v_kartU, "name")), J.add(v_kx, 10.0), J.add(v_ky, 7.0), J.getv(game.j_P, "au0"))
-		v_pn = J.getv(J.getv(v_kartU, "lv"), "length")
+		game.text_draw.f_txt(game.localization.f_T(J.getv(v_kartU, "name")), J.add(v_kx, 10.0), J.add(v_ky, 6.0), J.getv(game.j_P, "au0"))
 		v_q = 0.0
 		while J.lt(v_q, v_pn):
 			v_px0 = ((J.add(v_kx, v_kw) - 10.0) - (((v_pn - 1.0) - v_q) * 7.0))
 			if J.lt(v_q, v_kl):
-				game.f_rrect((v_px0 - 3.0), J.add(v_ky, 7.0), 5.0, 6.0, 1.0, J.getv(game.j_P, "ok"))
+				game.f_rrect((v_px0 - 3.0), J.add(v_ky, 6.0), 5.0, 6.0, 1.0, J.getv(game.j_P, "ok"))
 			else:
-				game.f_rrect((v_px0 - 3.0), J.add(v_ky, 7.0), 5.0, 6.0, 1.0, "#463a30")
+				game.f_rrect((v_px0 - 3.0), J.add(v_ky, 6.0), 5.0, 6.0, 1.0, "#463a30")
 			v_q = J.add(v_q, 1.0)
-		game.text_draw.f_txt(game.upgrade_system.preview(v_kartU), J.add(v_kx, 10.0), J.add(v_ky, 19.0), game.j_KART_YAZI)
-		if (((not J.truth(v_kTam)) and J.truth(J.getv(v_kartU, "lvName"))) and J.truth(J.getv(J.getv(v_kartU, "lvName"), v_kl))):
-			game.text_draw.f_txt(game.localization.f_T(J.getv(J.getv(v_kartU, "lvName"), v_kl)), J.add(v_kx, 10.0), J.add(v_ky, 31.0), game.j_KART_YAZI)
-		else:
-			if J.truth(v_kTam):
-				game.text_draw.f_txt(game.localization.f_T("En üst seviye"), J.add(v_kx, 10.0), J.add(v_ky, 31.0), game.j_KART_TAM)
+		game.text_draw.f_txt(v_kOnizleme, J.add(v_kx, 10.0), J.add(v_ky, 17.0), game.j_KART_YAZI)
+		if v_kSeviyeMetni != "":
+			game.text_draw.f_txt(v_kSeviyeMetni, J.add(v_kx, 10.0), J.add(v_ky, 28.0), (game.j_KART_TAM if J.truth(v_kTam) else game.j_KART_YAZI))
 		if J.truth(v_kKilit):
-			game.text_draw.f_txt(J.add(game.localization.f_T(J.getv(game.equipment_system.f_upgById(J.getv(v_kartU, "gerek")), "name")), game.localization.f_T(" gerekli")), J.add(v_kx, 10.0), J.add(v_ky, 42.0), game.j_KART_KILIT)
+			game.text_draw.f_txt(v_kKilitMetni, J.add(v_kx, 10.0), J.add(v_ky, 41.0), game.j_KART_KILIT)
 		else:
 			if (not J.truth(v_kTam)):
-				game.text_draw.f_txt(J.add("$", game.math_utils.f_fmtMoney(v_kf)), J.add(v_kx, 10.0), J.add(v_ky, 42.0), (J.getv(game.j_P, "au0") if J.truth(v_kAlinir) else game.j_KART_PAHALI), {"sc": 1.0})
+				game.text_draw.f_txt(v_kFiyatMetni, J.add(v_kx, 10.0), J.add(v_ky, 41.0), (J.getv(game.j_P, "au0") if J.truth(v_kAlinir) else game.j_KART_PAHALI), {"sc": 1.0})
 				if J.truth(game.f_button((J.add(v_kx, v_kw) - 74.0), (J.add(v_ky, v_kh) - 19.0), 66.0, 15.0, game.upgrade_system.action_label(v_kartU), ("#3f8a4a" if J.truth(v_kAlinir) else "#5a4038"), v_kAlinir)):
 					if not game.upgrade_system.buy(str(v_kartU.id)): return null
 					J.method(game.j_SFX, "cash", [])
@@ -228,6 +286,9 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 						game.pixelfx.f_oyna("altin", float(J.getv(v_alinanRozet, "x")), float(J.getv(v_alinanRozet, "y")))   # altin toplama patlamasi (pixelfx, yalniz HD)
 						game.effects.f_ftext(J.add(J.add(game.localization.f_T(J.getv(v_kartU, "name")), " "), J.add(v_kl, 1.0)), J.getv(v_alinanRozet, "x"), (J.getv(v_alinanRozet, "y") - 14.0), J.getv(game.j_P, "au0"), {"life": 1.4})
 					game.effects.f_flash(0.2, "#ffe9a0")
+		# yer bulunamayan (olagandisi) durumda kartin orttugu rozetler kartin USTUNDE yeniden cizilir: hicbir rozet gizlenmez
+		for v_oi in v_yerKart.ortulen:
+			game.interface_draw.f_rozetCiz(v_digR[v_oi].x, v_digR[v_oi].y, v_digR[v_oi].get("bayrak", {"tam": false, "kilit": false, "alinir": false, "vurgu": false, "t": v_t}))
 	v_barAlt = J.gt(J.getv(game.j_VIEW, "top"), 0.0)
 	v_ub = (((game.j_H - J.getv(game.j_VIEW, "bot")) - 25.0) if J.truth(v_barAlt) else J.getv(game.j_VIEW, "top"))
 	v_Wr2 = (game.j_W - J.getv(game.j_VIEW, "right"))

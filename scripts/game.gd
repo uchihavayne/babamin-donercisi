@@ -112,6 +112,7 @@ var elestirmen_draw = preload("res://scripts/rendering/ui/elestirmen_draw.gd").n
 var seri_draw = preload("res://scripts/rendering/ui/seri_draw.gd").new(self)
 var shop_background = preload("res://scripts/rendering/shop_background.gd").new(self)
 var shop_draw = preload("res://scripts/rendering/shop_draw.gd").new(self)
+var shop_card = preload("res://scripts/rendering/shop_card.gd").new(self)
 var signature_draw = preload("res://scripts/rendering/signature_draw.gd").new(self)
 var spit_draw = preload("res://scripts/rendering/food/spit_draw.gd").new(self)
 var sprite_draw = preload("res://scripts/rendering/sprite_draw.gd").new(self)

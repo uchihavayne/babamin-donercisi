@@ -1,5 +1,5 @@
-# BASARIM BILDIRIMI / YUKSELTME KARTI (birlesik surum, 13. tur): dukkanda alttaki yukseltme karti (fiyat, etki) acikken basarim
-# bildirimi karti ORTMEZ (ust ortada durur); kart yokken (dukkan) eskisi gibi altta kalir.
+# BASARIM BILDIRIMI / YUKSELTME KARTI (birlesik surum, 13. tur): dukkandaki yukseltme karti (fiyat, etki) acikken basarim bildirimi karti ORTMEZ;
+# kart yokken (dukkan) eskisi gibi altta kalir. 27. tur: kart rozetin yaninda acildigi icin bildirim yalniz kartla KESISIRSE uste cikar.
 # 21. tur (bagimsiz denetim B-03): OYUN sirasinda da ust ortada durur (altta DEPO panelinin alt satirlarini / DOGRA etiketini ortuyordu);
 # MOLA, gun sonu karti ya da shell penceresi acikken BEKLER (karartmanin ustunde parlak duruyor, suresi akip gidiyordu).
 #   godot --headless --path . --script tests/bildirim_kart.gd --quit-after 3000 -- --test
@@ -57,8 +57,17 @@ func run() -> void:
 	var kart: Rect2 = game.j_SHOP.kartKutu
 	var kutu: Rect2 = game.j_BSQ.kutu
 	check(not kart.intersects(kutu), "the achievement toast does not cover the open upgrade card (card %s, toast %s)" % [str(kart), str(kutu)])
-	check(kutu.position.y < kart.position.y and kutu.position.y >= 25.0, "the toast sits at the top, below the top bar (%s)" % str(kutu))
 	check(Rect2(0, 0, 480, 270).encloses(kutu), "the toast stays on screen")
+	# 27. tur: kart rozetin YANINDA acilir (artik hep altta degil): fritoz karti pencere bandinda, bildirim varsayilan yerinde (altta) kalir
+	check(kutu.position.y > 150.0, "the fryer card sits above its badge, so the toast keeps its normal place at the bottom (%s)" % str(kutu))
+	# kart altta ise (depo rozeti ekranin alt kenarinda) bildirim uste cikar
+	kur("shop")
+	game.j_SHOP.sec = "store"
+	step(2)
+	bildir()
+	kart = game.j_SHOP.kartKutu
+	kutu = game.j_BSQ.kutu
+	check(kart.position.y > 150.0 and not kart.intersects(kutu) and kutu.position.y < kart.position.y and kutu.position.y >= 25.0, "a card at the bottom pushes the toast to the top, below the top bar (card %s, toast %s)" % [str(kart), str(kutu)])
 	# 2) kart acik degilken (dukkan): eskisi gibi altta
 	kur("shop")
 	bildir()

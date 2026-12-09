@@ -214,6 +214,46 @@ func f_drawShaveHint(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt("TEPSİ DOLU", J.getv(J.getv(game.j_LAY, "spit"), "cx"), J.add(J.getv(J.getv(game.j_LAY, "spit"), "bot"), 16.0), J.getv(game.j_P, "warn"), {"align": "c", "outline": true})
 	return null
 
+# DEPO satir simgesinin eski (kodla cizilmis) hali: yalniz HD kapaliyken. v_r: satir kutusu, v_k: malzeme anahtari.
+func f_depoIkonEski(v_k: Variant, v_r: Variant) -> void:
+	if J.eq(v_k, "pickle"):
+		game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 3.0, J.getv(game.j_P, "g3"))
+		game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 3.0, J.getv(game.j_P, "g2"))
+		game.f_px(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 8.0), J.getv(game.j_P, "g0"))
+	else:
+		if J.eq(v_k, "yogurt"):
+			game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 3.0, J.getv(game.j_P, "s3"))
+			game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 3.0, J.getv(game.j_P, "s0"))
+			game.f_px(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 8.0), "#ffffff")
+		else:
+			if J.eq(v_k, "ayran"):
+				game.f_fr(J.add(J.getv(v_r, 0.0), 7.0), J.add(J.getv(v_r, 1.0), 5.0), 7.0, 11.0, "#dfe7ec")
+				game.f_fr(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 7.0), 5.0, 8.0, "#f8f6ee")
+				game.f_fr(J.add(J.getv(v_r, 0.0), 7.0), J.add(J.getv(v_r, 1.0), 4.0), 7.0, 2.0, "#3f79c0")
+			else:
+				if J.eq(v_k, "tomato"):
+					game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 4.0, "#8e1c14")
+					game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 4.0, "#d8352c")
+					game.f_ell(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 9.0), 2.0, 1.0, "#ff8a72")
+					game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 6.0), "#3f7a2a")
+					game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 6.0), "#4f8f33")
+					game.f_px(J.add(J.getv(v_r, 0.0), 11.0), J.add(J.getv(v_r, 1.0), 6.0), "#4f8f33")
+					game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 5.0), "#5aa03a")
+				else:
+					if J.eq(v_k, "pepper"):
+						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 3.0, 5.0, "#2f6a24")
+						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 9.0), 3.0, 5.0, "#4f9330")
+						game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 8.0), "#8ec95a")
+						game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 9.0), "#8ec95a")
+						game.f_px(J.add(J.getv(v_r, 0.0), 11.0), J.add(J.getv(v_r, 1.0), 13.0), "#2f6a24")
+						game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 14.0), "#2f6a24")
+						game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 5.0), "#6b4a1e")
+						game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 4.0), "#8a6428")
+					else:
+						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 4.0, "#8a4f14")
+						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 4.0, "#c9772a")
+						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 2.0, 1.0, "#8a5a1e")
+
 # game.js:3207
 func f_drawCratePanel(p_t: Variant = null) -> Variant:
 	var v_r0: Variant = null
@@ -250,43 +290,9 @@ func f_drawCratePanel(p_t: Variant = null) -> Variant:
 		v_over = game.math_utils.f_inRect(J.getv(game.j_IN, "x"), J.getv(game.j_IN, "y"), J.getv(v_r, 0.0), J.getv(v_r, 1.0), J.getv(v_r, 2.0), J.getv(v_r, 3.0))
 		game.f_rrect(J.getv(v_r, 0.0), J.getv(v_r, 1.0), J.getv(v_r, 2.0), J.getv(v_r, 3.0), 3.0, ("#f2e6c6" if J.truth(v_over) else J.getv(game.j_P, "ui1")))
 		game.f_rrectOut(J.getv(v_r, 0.0), J.getv(v_r, 1.0), J.getv(v_r, 2.0), J.getv(v_r, 3.0), 3.0, J.getv(game.j_P, "ui3"))
-		if J.eq(v_k, "pickle"):
-			game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 3.0, J.getv(game.j_P, "g3"))
-			game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 3.0, J.getv(game.j_P, "g2"))
-			game.f_px(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 8.0), J.getv(game.j_P, "g0"))
-		else:
-			if J.eq(v_k, "yogurt"):
-				game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 3.0, J.getv(game.j_P, "s3"))
-				game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 3.0, J.getv(game.j_P, "s0"))
-				game.f_px(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 8.0), "#ffffff")
-			else:
-				if J.eq(v_k, "ayran"):
-					game.f_fr(J.add(J.getv(v_r, 0.0), 7.0), J.add(J.getv(v_r, 1.0), 5.0), 7.0, 11.0, "#dfe7ec")
-					game.f_fr(J.add(J.getv(v_r, 0.0), 8.0), J.add(J.getv(v_r, 1.0), 7.0), 5.0, 8.0, "#f8f6ee")
-					game.f_fr(J.add(J.getv(v_r, 0.0), 7.0), J.add(J.getv(v_r, 1.0), 4.0), 7.0, 2.0, "#3f79c0")
-				else:
-					if J.eq(v_k, "tomato"):
-						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 4.0, "#8e1c14")
-						game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 4.0, "#d8352c")
-						game.f_ell(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 9.0), 2.0, 1.0, "#ff8a72")
-						game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 6.0), "#3f7a2a")
-						game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 6.0), "#4f8f33")
-						game.f_px(J.add(J.getv(v_r, 0.0), 11.0), J.add(J.getv(v_r, 1.0), 6.0), "#4f8f33")
-						game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 5.0), "#5aa03a")
-					else:
-						if J.eq(v_k, "pepper"):
-							game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 3.0, 5.0, "#2f6a24")
-							game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 9.0), 3.0, 5.0, "#4f9330")
-							game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 8.0), "#8ec95a")
-							game.f_px(J.add(J.getv(v_r, 0.0), 9.0), J.add(J.getv(v_r, 1.0), 9.0), "#8ec95a")
-							game.f_px(J.add(J.getv(v_r, 0.0), 11.0), J.add(J.getv(v_r, 1.0), 13.0), "#2f6a24")
-							game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 14.0), "#2f6a24")
-							game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 5.0), "#6b4a1e")
-							game.f_px(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 4.0), "#8a6428")
-						else:
-							game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 11.0), 5.0, 4.0, "#8a4f14")
-							game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 5.0, 4.0, "#c9772a")
-							game.f_ell(J.add(J.getv(v_r, 0.0), 10.0), J.add(J.getv(v_r, 1.0), 10.0), 2.0, 1.0, "#8a5a1e")
+		# 27. tur: HD'de simge, hazirlama seridindeki ile AYNI atlas sprite'idir (eskiden elle cizilmis oval lekelerdi; kullanici: "storagedaki seyler
+		# hic turşuya benzemiyor"); HD kapaliyken ya da parca yoksa eski cizim
+		if not game.f_hdDepoIkon(str(v_k), float(J.getv(v_r, 0.0)), float(J.getv(v_r, 1.0))): f_depoIkonEski(v_k, v_r)
 		game.text_draw.f_txt(J.getv(J.getv(v_items, v_i), 1.0), J.add(J.getv(v_r, 0.0), 20.0), J.add(J.getv(v_r, 1.0), 3.0), J.getv(game.j_P, "ui5"))
 		v_n = J.getv(J.getv(game.j_G, "stock"), v_k)
 		v_m = game.stock_system.f_crateMax(v_k)
