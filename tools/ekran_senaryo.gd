@@ -256,6 +256,25 @@ func calis() -> void:
 			g.pointer(Vector2(float(arg("--x", "60")), float(arg("--y", "110"))))
 			await adim(60)
 			await kaydet()
+		"yukseltme_alimi":
+			# yukseltme alinca rozetin uzerinde altin toplama patlamasi (pixelfx, 25. tur): kart acilir, AL dugmesine gercek fare tiklamasi;
+			# --id yukseltme (fryer), --bekle N kare (patlamanin yasi, 20)
+			kur(18.0, false, -1, 2)
+			G.money = 900000.0
+			G.scene = "shop"; G.sceneT = 0.0
+			g.j_SHOP.sec = arg("--id", "fryer")
+			await adim(40)
+			var kb: Rect2 = g.j_SHOP.kartKutu
+			var hedef := Vector2(kb.end.x - 74.0 + 33.0, kb.end.y - 19.0 + 7.0)
+			g.pointer(hedef)
+			await adim(2)
+			var bas := InputEventMouseButton.new(); bas.position = hedef; bas.pressed = true; bas.button_index = MOUSE_BUTTON_LEFT
+			g._input(bas); await adim(2)
+			var birak := InputEventMouseButton.new(); birak.position = hedef; birak.pressed = false; birak.button_index = MOUSE_BUTTON_LEFT
+			g._input(birak)
+			await adim(int(arg("--bekle", "20")))
+			print("PIXELFX baslatilan=", g.pixelfx.f_baslatilan(), " aktif=", g.pixelfx.f_sayi())
+			await kaydet()
 		"subeler", "kisisel", "rekor", "borc", "ses_dukkan":
 			kur(30.0, true)
 			G.money = 61000.0; G.branch = 3.0

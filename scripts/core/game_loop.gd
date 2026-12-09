@@ -165,6 +165,7 @@ func f_frame(p_now: Variant = null) -> Variant:
 		v_dt = 0.06
 	game.modal_fx.f_tick(v_dt)   # panel / mola gecisleri (rendering/ui/modal_fx.gd): kare basi
 	game.ret_fx.f_tick(v_dt)   # reddedilen islem geri bildirimi (rendering/ui/ret_fx.gd): kare basi
+	game.pixelfx.f_tick(v_dt)   # odul efektleri (rendering/ui/pixelfx_hd.gd): kare basi
 	J.setv(game.j_G, "t", J.add(J.getv(game.j_G, "t"), v_dt))
 	game.j__frames = J.add(game.j__frames, 1.0)
 	game.j__fpsT = J.add(game.j__fpsT, v_dt)
@@ -232,6 +233,7 @@ func f_frame(p_now: Variant = null) -> Variant:
 		game.title_draw.f_drawTitleBasarim(J.getv(game.j_G, "t"))
 	if J.eq(J.kind(J.ref(game.achievement_draw.f_drawBasarimToast, 2)), "function"):
 		game.achievement_draw.f_drawBasarimToast(J.getv(game.j_G, "t"), v_dt)
+	game.pixelfx.f_ciz()   # odul efektleri (yalniz HD; bildirimin ustunde, imlecin altinda)
 	if (J.truth(J.getv(game.j_G, "test")) and ((J.eq(J.getv(game.j_G, "scene"), "play") or J.eq(J.getv(game.j_G, "scene"), "shop")) or J.eq(J.getv(game.j_G, "scene"), "pause"))):
 		game.debug_draw.f_drawTestPanel(J.getv(game.j_G, "t"))
 	if J.eq(J.kind(J.ref(game.interface_draw.f_drawDevDugme, 1)), "function"):

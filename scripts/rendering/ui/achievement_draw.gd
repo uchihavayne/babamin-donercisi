@@ -331,6 +331,9 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 		game.f_rrect(J.add(v_bx, 1.0), J.add(v_by, 1.0), (v_w - 2.0), (v_h - 2.0), 4.0, "#2b2118")
 		game.f_rrectOut(v_bx, v_by, v_w, v_h, 4.0, J.getv(game.j_P, "au0"))
 	game.achievement_draw.f_bsRozet(J.add(v_bx, 7.0), J.add(v_by, 7.0), J.getv(v_it, "b"), true, false, v_t)
+	if J.ge(v_gir, 1.0) and not v_it.get("fx", false):
+		v_it["fx"] = true   # bildirim yerine oturunca madalyanin uzerinde bir kez altin kivilcim (pixelfx, yalniz HD; kayda girmez)
+		game.pixelfx.f_oyna("altin_k", float(v_bx) + 15.0, float(v_by) + 15.0)
 	game.text_draw.f_txt(game.localization.f_T("BAŞARIM AÇILDI"), J.add(v_bx, 29.0), J.add(v_by, 6.0), J.getv(game.j_P, "au2"))
 	game.text_draw.f_txt(game.achievement_system.f_bsAd(J.getv(v_it, "b")), J.add(v_bx, 29.0), J.add(v_by, 17.0), J.getv(game.j_P, "ui0"))
 	J.setv(game.j_ctx, "globalAlpha", (v_k * J.add(0.25, (0.25 * sin((v_t * 7.0))))))

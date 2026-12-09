@@ -100,6 +100,7 @@ var portrait_draw = preload("res://scripts/rendering/characters/portrait_draw.gd
 var preparation_draw = preload("res://scripts/rendering/preparation_draw.gd").new(self)
 var regulation_draw = preload("res://scripts/rendering/events/regulation_draw.gd").new(self)
 var ret_fx = preload("res://scripts/rendering/ui/ret_fx.gd").new(self)
+var pixelfx = preload("res://scripts/rendering/ui/pixelfx_hd.gd").new(self)   # odul efektleri (pixelfx, 25. tur)
 var rival_building = preload("res://scripts/rendering/street/rival_building.gd").new(self)
 var rival_panel_draw = preload("res://scripts/rendering/ui/rival_panel_draw.gd").new(self)
 var tarif_draw = preload("res://scripts/rendering/ui/tarif_draw.gd").new(self)

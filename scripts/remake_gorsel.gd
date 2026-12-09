@@ -97,7 +97,7 @@ func atlas(ad: String) -> Dictionary:
 	var tex: Texture2D = load(kok + "atlas.png") if ResourceLoader.exists(kok + "atlas.png") else null
 	var A: Dictionary = {}
 	if veri is Dictionary and tex != null:
-		A = {"tex": tex, "parca": veri.parca, "hd": float(veri.hd)}
+		A = {"tex": tex, "parca": veri.parca, "hd": float(veri.hd), "efekt": veri.get("efekt", {})}   # efekt: kare dizisi atlaslari (pixelfx; 25. tur)
 	_atlaslar[ad] = A
 	return A
 

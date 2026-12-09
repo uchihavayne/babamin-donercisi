@@ -225,6 +225,7 @@ func f_drawShop(p_t: Variant = null) -> Variant:
 						v_z = J.add(v_z, 1.0)
 					if J.truth(v_alinanRozet):
 						game.effects.f_burst(J.getv(v_alinanRozet, "x"), J.getv(v_alinanRozet, "y"), 16.0, [J.getv(game.j_P, "au0"), J.getv(game.j_P, "au1"), "#fff"], {"spMax": 80.0, "type": "star", "sz": 2.0})
+						game.pixelfx.f_oyna("altin", float(J.getv(v_alinanRozet, "x")), float(J.getv(v_alinanRozet, "y")))   # altin toplama patlamasi (pixelfx, yalniz HD)
 						game.effects.f_ftext(J.add(J.add(game.localization.f_T(J.getv(v_kartU, "name")), " "), J.add(v_kl, 1.0)), J.getv(v_alinanRozet, "x"), (J.getv(v_alinanRozet, "y") - 14.0), J.getv(game.j_P, "au0"), {"life": 1.4})
 					game.effects.f_flash(0.2, "#ffe9a0")
 	v_barAlt = J.gt(J.getv(game.j_VIEW, "top"), 0.0)

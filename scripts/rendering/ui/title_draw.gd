@@ -415,6 +415,9 @@ func f_drawDebtFree(p_t: Variant = null) -> Variant:
 		game.effects.f_part({"x": game.math_utils.f_rnd(0.0, game.j_W), "y": (-J.n(4.0)), "vx": game.math_utils.f_rnd((-J.n(26.0)), 26.0), "vy": game.math_utils.f_rnd(24.0, 70.0), "life": 3.4, "col": game.math_utils.f_pick([J.getv(game.j_P, "au0"), J.getv(game.j_P, "au1"), "#e2483a", "#3f8a4a", "#3f6fbd", "#ffffff"]), "g": 26.0, "sz": 2.0, "drag": 0.3})
 	v_k = game.math_utils.f_clamp((J.getv(v_C, "t") * 1.6), 0.0, 1.0)
 	v_yy = game.math_utils.f_lerp((-J.n(70.0)), 54.0, game.math_utils.f_easeOutBack(v_k))
+	if J.ge(J.getv(v_C, "t"), 0.62) and not v_C.get("fx", false):
+		v_C["fx"] = true   # kart yerine oturunca iki konfeti patlagi, kartin alt kenarinda (pixelfx, yalniz HD; kayda girmez)
+		game.pixelfx.f_oyna("konfeti", float(game.j_W) / 2.0, 54.0 + 116.0)
 	v_bw = 300.0
 	v_bx = ((float(game.j_W) / float(2.0)) - (float(v_bw) / float(2.0)))
 	J.setv(game.j_ctx, "globalAlpha", 0.4)
