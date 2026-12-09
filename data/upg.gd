@@ -464,6 +464,28 @@ const VALUE = [
 		]
 	},
 	{
+		"id": "hand",
+		"name": "Yardımcı El",
+		"desc": "Depo açılınca eksikleri kendisi doldurur",
+		"st": "crate",
+		"tag": [
+			406,
+			130
+		],
+		"lvName": [
+			"Kendi dolar",
+			"Hızlı el"
+		],
+		"lv": [
+			{
+				"p": 450
+			},
+			{
+				"p": 1500
+			}
+		]
+	},
+	{
 		"id": "security",
 		"name": "Güvenlik",
 		"desc": "Gece hırsızına karşı dükkânı koru",

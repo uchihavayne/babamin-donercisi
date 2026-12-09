@@ -372,6 +372,15 @@ func stock_max(_args: Array, _captures: Dictionary = {}) -> Variant:
 	return game.equipment_system.f_LV([24.0, 40.0, 64.0, 100.0], game.equipment_system.f_UV(v_G, "store"))
 	return null
 
+# BIRLESIK (26. tur, kullanici: "yardimci el diye bir yukseltme: cekmece acilinca eksik malzemeler tiklamadan teker teker dolsun"):
+# Yardimci El (hand). Seviye 1: depo acikken eksik malzemeyi siradan, her adimda bir tik kadar (refill_per) 0,30 sn arayla kendisi doldurur;
+# seviye 2: 0,14 sn. Ucretsiz, yalniz depo acikken calisir; Cirak'in (helper) kendiliginden stok doldurmasindan ayri: bu acilan depoyu doldurur.
+func hand_on(_args: Array, _captures: Dictionary = {}) -> Variant:
+	return J.ge(game.equipment_system.f_UV(J.arg(_args, 0), "hand"), 1.0)
+
+func hand_step(_args: Array, _captures: Dictionary = {}) -> Variant:
+	return game.equipment_system.f_LV([0.0, 0.30, 0.14], game.equipment_system.f_UV(J.arg(_args, 0), "hand"))
+
 func refill_per(_args: Array, _captures: Dictionary = {}) -> Variant:
 	var v_G: Variant = null
 	v_G = J.arg(_args, 0)

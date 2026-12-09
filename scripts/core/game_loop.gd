@@ -55,8 +55,13 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 			if J.truth(game.progression_system.f_fermanDunya("sokak")):
 				v_wm = (v_wm * 1.9)
 			v_wm = (v_wm * game.itibar_system.f_aralik())   # 17. tur: dukkan itibari (systems/itibar_system.gd): +-%7,5 musteri sikligi
-			J.setv(game.j_G, "spawnT", (game.math_utils.f_rnd((J.getv(J.getv(game.j_G, "cfg"), "rate") * 0.75), (J.getv(J.getv(game.j_G, "cfg"), "rate") * 1.2)) * v_wm))
-			if v_geldi == false: J.setv(game.j_G, "spawnT", game.customer_system.YER_BEKLE)   # 18. tur: yer yok -> kisa sure sonra tekrar dene (sira yok)
+			# 26. tur: gelis ritmi (systems/customers/gelis_system.gd): ortalama aralik eski modelle ayni (0,975 x rate x hava / itibar), araliklar
+			# dogal karisim (normal / nefes / ikili), gun acilisi betikli + seyreltmeli. Yer yoksa ritim ilerlemez, 1 sn sonra tekrar dene (sira yok).
+			if v_geldi == false:
+				J.setv(game.j_G, "spawnT", game.customer_system.YER_BEKLE)   # 18. tur: yer yok -> kisa sure sonra tekrar dene (sira yok)
+			else:
+				var v_cfg: Variant = J.getv(game.j_G, "cfg")
+				J.setv(game.j_G, "spawnT", game.gelis_system.f_aralik(0.975 * float(J.getv(v_cfg, "rate")) * float(v_wm), float(J.getv(v_cfg, "len")) - float(J.getv(game.j_G, "timeLeft"))))
 	if J.gt(J.getv(game.j_G, "shutT"), 0.0):
 		J.setv(game.j_G, "shutT", max(0.0, (J.getv(game.j_G, "shutT") - (float(v_dt) / float(1.5)))))
 		J.setv(game.j_G, "shutSnd", (J.getv(game.j_G, "shutSnd") - v_dt))

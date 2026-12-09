@@ -60,7 +60,7 @@ func f_crateClick(p_mx: Variant = null, p_my: Variant = null) -> Variant:
 		J.setv(v_c, "open", true)
 		J.setv(v_c, "t", 0.0)
 		J.method(game.j_SFX, "drawer", [false])
-		game.session_system.f_say("Kutu açık — tıklayarak doldur")
+		game.session_system.f_say("Yardımcı el dolduruyor" if J.truth(J.method(game.j_TUN, "handOn", [game.j_G])) else "Kutu açık — tıklayarak doldur")
 		return null
 	v_items = game.stock_system.f_crateItems()
 	v_i = 0.0
@@ -84,10 +84,57 @@ func f_crateClick(p_mx: Variant = null, p_my: Variant = null) -> Variant:
 	J.method(game.j_SFX, "drawer", [true])
 	return null
 
+# BIRLESIK (26. tur, kullanici: "yardimci el: cekmece acilinca eksik malzemeler tiklamadan teker teker dolsun"): Yardimci El (hand) yukseltmesi.
+# Depo (cekmece) acikken eksik malzemeyi siradan (turşu, yogurt, ayran, tatli, domates, biber) kendisi doldurur: her adimda bir tik kadar
+# (refillPer), adim araligi handStep (0,30 / 0,14 sn). Elle tiklamak da calisir. Hepsi dolunca, el calistiysa, depo kendiliginden kapanir.
+# Durum crate.elDurum: "" (kapali / yetenek yok), "calis" (bekle + doldur), "bitti" (kapanis geri sayimi), "dolu" (eksik yoktu: acik kalir).
+const EL_BEKLE := 0.30   # depo acilinca ilk dolumdan once kisa bekleme (kapak acilirken bosuna dolmasin)
+const EL_KAPAT := 0.60   # her sey dolunca depo bu kadar sonra kapanir
+
+func f_elCalisiyor() -> bool:
+	var c: Dictionary = game.j_G.crate
+	return J.truth(c.get("open")) and str(c.get("elDurum", "")) == "calis"
+
+func f_elDoldur(dt: float) -> void:
+	var c: Dictionary = game.j_G.crate
+	if not J.truth(c.get("open")) or not J.truth(J.method(game.j_TUN, "handOn", [game.j_G])):
+		if str(c.get("elDurum", "")) != "": c["elDurum"] = ""
+		return
+	var durum := str(c.get("elDurum", ""))
+	if durum == "":
+		c["elDurum"] = "calis"; c["elT"] = EL_BEKLE; c["elDoldu"] = false; c["elK"] = ""
+		return
+	if durum == "dolu": return
+	c["elT"] = float(c.get("elT", 0.0)) - dt
+	if float(c["elT"]) > 0.0: return
+	if durum == "calis":
+		for oge in f_crateItems():
+			var k: String = oge[0]
+			var m := float(f_crateMax(k))
+			var var_olan := float(game.j_G.stock[k])
+			if var_olan < m - 0.0001:
+				var ekle := minf(float(J.method(game.j_TUN, "refillPer", [game.j_G])), m - var_olan)
+				game.j_G.stock[k] = var_olan + ekle
+				c["popT"] = 0.2; c["elDoldu"] = true; c["elK"] = k
+				J.method(game.j_SFX, "pick", [])
+				game.drag_system.f_spawnFlyIng(k, maxf(2.0, ekle))
+				c["elT"] = float(J.method(game.j_TUN, "handStep", [game.j_G]))
+				return
+		c["elK"] = ""
+		if J.truth(c.get("elDoldu")):
+			c["elDurum"] = "bitti"; c["elT"] = EL_KAPAT
+		else:
+			c["elDurum"] = "dolu"
+	elif durum == "bitti":
+		c["open"] = false
+		c["elDurum"] = ""
+		J.method(game.j_SFX, "drawer", [true])
+
 # game.js:2063
 func f_updateStock(p_dt: Variant = null) -> Variant:
 	var v_m: Variant = null
 	var v_dt: Variant = p_dt
+	f_elDoldur(float(v_dt))
 	if ((J.truth(J.method(game.j_TUN, "autoTrash", [game.j_G])) and J.gt(J.getv(game.j_G, "trash"), 0.5)) and J.le(J.getv(game.j_G, "emptyT"), 0.0)):
 		J.setv(game.j_G, "emptyT", 0.9)
 		J.setv(game.j_G, "trash", 0.0)

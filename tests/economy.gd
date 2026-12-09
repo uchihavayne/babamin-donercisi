@@ -136,7 +136,7 @@ func test_upgrades() -> void:
 				var preview: String = game.upgrade_system.preview(upgrade)
 				preview_fits = preview_fits and game.f_textW(preview) <= 220
 				preview_is_read_only = preview_is_read_only and before == JSON.stringify(game.j_G.up)
-	check(prices_increase, "all 24 equipment price curves strictly increase per level")
+	check(prices_increase, "all equipment price curves strictly increase per level")
 	check(preview_fits, "upgrade effects fit the existing card in all six languages")
 	check(preview_is_read_only, "previewing a level never changes owned equipment")
 	game.localization.f_setLang("tr")
@@ -146,6 +146,8 @@ func simulate(legacy: bool, orders_per_day: int) -> Array:
 	game.j_UPG = current_upgrades.duplicate(true)
 	if legacy:
 		for upgrade in game.j_UPG:
+			# 26. tur: 0.6.1'de olmayan yukseltmeler (Yardimci El) eski tabloda yok; guncel fiyatla kalir
+			if not old_balance.upgrades.has(upgrade.id): continue
 			for i in upgrade.lv.size(): upgrade.lv[i].p = old_balance.upgrades[upgrade.id][i]
 	game.session_system.f_resetProgress()
 	var schedule: Array = []

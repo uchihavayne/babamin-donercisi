@@ -293,7 +293,29 @@ func f_drawCratePanel(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt(J.add(J.add(v_n, "/"), v_m), J.add(J.getv(v_r, 0.0), 100.0), J.add(J.getv(v_r, 1.0), 3.0), (J.getv(game.j_P, "bad") if J.lt(v_n, (v_m * 0.25)) else J.getv(game.j_P, "ui4")), {"align": "r"})
 		v_bc = (J.getv(game.j_P, "g2") if J.eq(v_k, "pickle") else (J.getv(game.j_P, "s3") if J.eq(v_k, "yogurt") else ("#6b9ad8" if J.eq(v_k, "ayran") else ("#d8352c" if J.eq(v_k, "tomato") else ("#4f9330" if J.eq(v_k, "pepper") else "#c9772a")))))
 		game.counter_draw.f_bar(J.add(J.getv(v_r, 0.0), 20.0), J.add(J.getv(v_r, 1.0), 13.0), 80.0, 5.0, (float(v_n) / float(max(1.0, v_m))), (J.getv(game.j_P, "bad") if J.lt(v_n, (v_m * 0.25)) else v_bc))
+		if J.truth(game.stock_system.f_elCalisiyor()) and str(J.getv(J.getv(game.j_G, "crate"), "elK")) == str(v_k):
+			f_yardimciEl(v_r, float(v_n) / float(max(1.0, v_m)))
 		v_i = J.add(v_i, 1.0)
-	game.text_draw.f_txt(J.add(J.add(game.localization.f_T("tıkla: +"), J.method(game.j_TUN, "refillPer", [game.j_G])), game.localization.f_T("   çekmece: kapat")), J.add(v_px0, (float(v_pw) / float(2.0))), (J.add(v_py0, v_ph) - 9.0), J.getv(game.j_P, "ui3"), {"align": "c"})
+	var v_ipucu: Variant = (game.localization.f_T("yardımcı el çalışıyor") if J.truth(game.stock_system.f_elCalisiyor()) else J.add(J.add(game.localization.f_T("tıkla: +"), J.method(game.j_TUN, "refillPer", [game.j_G])), game.localization.f_T("   çekmece: kapat")))
+	game.text_draw.f_txt(v_ipucu, J.add(v_px0, (float(v_pw) / float(2.0))), (J.add(v_py0, v_ph) - 9.0), J.getv(game.j_P, "ui3"), {"align": "c"})
 	return null
+
+# BIRLESIK (26. tur, Yardimci El): dolmakta olan satir altin cerceveyle yanar, cubugun ucunda kucuk bir el (beyaz onluk + ten rengi avuc) hafifce
+# sallanarak gider; el yazi satirinin altindaki boslukta (cubuk hizasi) kalir, stok yazisini ortmez. Salt gorsel; kodla cizilir.
+# (r: satir kutusu, oran: o malzemenin dolulugu 0..1)
+func f_yardimciEl(p_r: Variant, p_oran: float) -> void:
+	var v_x: float = float(J.getv(p_r, 0.0))
+	var v_y: float = float(J.getv(p_r, 1.0))
+	var v_w: float = float(J.getv(p_r, 2.0))
+	var v_h: float = float(J.getv(p_r, 3.0))
+	var v_vur: float = 0.5 + 0.5 * sin(float(J.getv(game.j_G, "t")) * 14.0)
+	game.f_rrectOut(v_x - 1.0, v_y - 1.0, v_w + 2.0, v_h + 2.0, 3.0, "#ffd75e" if v_vur > 0.5 else "#e0a62c")
+	var v_hx: float = v_x + 22.0 + 74.0 * clampf(p_oran, 0.0, 1.0)
+	var v_hy: float = v_y + 11.0 + floorf(1.2 * v_vur)
+	game.f_fr(v_hx - 4.0, v_hy + 1.0, 3.0, 5.0, "#e9eef2")     # onluk
+	game.f_fr(v_hx - 4.0, v_hy + 1.0, 3.0, 1.0, "#ffffff")
+	game.f_fr(v_hx - 1.0, v_hy, 4.0, 5.0, "#e8b890")           # avuc
+	game.f_fr(v_hx + 3.0, v_hy + 1.0, 2.0, 1.0, "#e8b890")     # basparmak
+	game.f_fr(v_hx + 3.0, v_hy + 3.0, 2.0, 1.0, "#d9a070")     # parmaklar
+	game.f_fr(v_hx - 1.0, v_hy + 4.0, 4.0, 1.0, "#b9805a")
 

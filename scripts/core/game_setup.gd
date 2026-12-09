@@ -279,6 +279,8 @@ func initialize_game() -> void:
 		"uncleUses": game.equipment_tuning.uncle_uses.bind({}),
 		"stockMax": game.equipment_tuning.stock_max.bind({}),
 		"refillPer": game.equipment_tuning.refill_per.bind({}),
+		"handOn": game.equipment_tuning.hand_on.bind({}),
+		"handStep": game.equipment_tuning.hand_step.bind({}),
 		"secLevel": game.equipment_tuning.sec_level.bind({}),
 		"thiefVisit": game.equipment_tuning.thief_visit.bind({}),
 		"thiefSteal": game.equipment_tuning.thief_steal.bind({}),

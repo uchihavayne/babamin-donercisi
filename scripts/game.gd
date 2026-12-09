@@ -32,6 +32,7 @@ var gameplay_input = preload("res://scripts/systems/gameplay_input.gd").new(self
 var grill_system = preload("res://scripts/systems/equipment/grill_system.gd").new(self)
 var acele_system = preload("res://scripts/systems/customers/acele_system.gd").new(self)
 var elestirmen_system = preload("res://scripts/systems/customers/elestirmen_system.gd").new(self)
+var gelis_system = preload("res://scripts/systems/customers/gelis_system.gd").new(self)
 var itibar_system = preload("res://scripts/systems/itibar_system.gd").new(self)
 var helper_system = preload("res://scripts/systems/customers/helper_system.gd").new(self)
 var household_system = preload("res://scripts/systems/events/household_system.gd").new(self)

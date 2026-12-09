@@ -275,6 +275,19 @@ func calis() -> void:
 			await adim(int(arg("--bekle", "20")))
 			print("PIXELFX baslatilan=", g.pixelfx.f_baslatilan(), " aktif=", g.pixelfx.f_sayi())
 			await kaydet()
+		"depo_el":
+			# Yardimci El (26. tur): depo acilir, el eksik malzemeleri sirayla doldurur; --bekle N kare (depo acildiktan sonra, 40),
+			# --seviye (yardimci el seviyesi, 1), --bos 1: stoklar bos baslar
+			kur(12.0, false, -1, 1)
+			G.up["hand"] = float(int(arg("--seviye", "1")))
+			for k in G.stock.keys():
+				G.stock[k] = 0.0; G.stockAnim[k] = 0.0
+			G.stock.pickle = 6.0; G.stockAnim.pickle = 6.0
+			await adim(30)
+			g.stock_system.f_crateClick(0.0, 0.0)
+			await adim(int(arg("--bekle", "40")))
+			print("DEPO EL durum=", G.crate.get("elDurum"), " k=", G.crate.get("elK"), " turşu=", G.stock.pickle, " yogurt=", G.stock.yogurt)
+			await kaydet()
 		"subeler", "kisisel", "rekor", "borc", "ses_dukkan":
 			kur(30.0, true)
 			G.money = 61000.0; G.branch = 3.0

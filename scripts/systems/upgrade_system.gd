@@ -4,7 +4,7 @@ extends "res://scripts/core/game_module.gd"
 const SPEED := {
 	"knife":"shaveCd", "pknife":"cutTime", "fryer":"fryTime",
 	"paper":"paperTime", "grill":"grillTime", "drink":"pourTime",
-	"fbox":"fboxTime", "phone":"courierTime",
+	"fbox":"fboxTime", "phone":"courierTime", "hand":"handStep",
 }
 const CAPACITY := {
 	"tongs":"meatPerClick", "pknife":"cutYield", "fryer":"fryCap",
@@ -58,6 +58,8 @@ func preview(upgrade: Dictionary) -> String:
 	after.up = before.up.duplicate()
 	after.up[id] = int(before.up.get(id, 0)) + 1
 	var parts: Array[String] = []
+	# Yardimci El'in ilk seviyesi bir hiz degil yetenek acar: aciklama gosterilir, ikinci seviyede 0,3sn > 0,14sn
+	if id == "hand" and int(before.up.get(id, 0)) == 0: return game.localization.f_T(upgrade.desc)
 	if SPEED.has(id): parts.append(transition(SPEED[id], before, after, "sn" if game.j_LANG == "tr" else "s"))
 	if CAPACITY.has(id):
 		var label: String = {"tr":"ADET ","en":"QTY ","de":"ANZ. ","fr":"QTÉ ","es":"CANT. ","pt":"QTD. "}.get(game.j_LANG,"QTY ")
