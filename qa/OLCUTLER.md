@@ -24,7 +24,7 @@ Bu belge denetçinin **neye bakacağını**, bir bulgunun **ne kadar ciddi** say
 | C6 | Görsel / animasyon / katman | Z-sırası (nesne yanlış katmanda mı), kırpma, titreme / zıplama, kare atlama, durum ile görselin uyuşmaması, HD / yedek çizim farkı |
 | C7 | Ses | Her ana olayın sesi var mı; ses düzeyi dengesi; tarayıcıda otomatik oynatma kuralı (ilk dokunuşta açılıyor mu); sessize alma kalıcı mı |
 | C8 | Performans | Kare süresi (hedef 60 fps masaüstü / 30 fps mobil), yükleme süresi, paket boyutu, bellek |
-| C9 | Kayıt / yükleme | Bozuk / eksik / eski sürüm kayıt dosyası, yarım kalan yazma, farklı cihazda devam, gün içi kayıt |
+| C9 | Kayıt / yükleme | Bozuk / eksik / eski sürüm kayıt dosyası, yarım kalan yazma, farklı cihazda devam, gün ortası çıkış (24. tur: o gün sayılmaz, Devam Et günün başından) |
 | C10 | Ekonomi / denge | Bot sonuçları makul mü, imkânsız / aşırı kolay aşama, enflasyon, sonsuz para / puan açığı |
 | C11 | Platform uyumu | En-boy oranları (4:3 … 21:9), güvenli alan, dikey / yatay, büyük-küçük harf duyarlı dosya yolları, yol ayırıcıları, kullanıcı klasörü yazma izni, geri tuşu, yaşam döngüsü |
 | C12 | Paketleme / yayın | Sürüm tutarlılığı, simge / açılış ekranı, izinler (en az), imza ayarları, dışa aktarım süzgeçleri (test / kaynak dosya sızması), lisans / atıf, gizlilik beyanı, mağaza gereklilikleri |

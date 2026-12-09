@@ -107,8 +107,10 @@ func run() -> void:
 	check(str(g2.j_G.scene) == "intro" and float(g2.j_G.day) == 5.0, "gun ortasi kapatilinca DEVAM ET gunun GIRIS KARTINA gider (sahne %s, gun %s)" % [g2.j_G.scene, g2.j_G.day])
 	check(float(g2.j_G.money) == 1000.0 and float(g2.j_G.get("luck", 0.0)) == 2.0 and float(g2.j_G.stats.get("fed", 0.0)) == 0.0, "yarim gunun kazanci / sansi / istatistigi gitmis: 5. gun 1000 $ (para %s, sans %s)" % [g2.j_G.money, g2.j_G.get("luck")])
 	check(not bool(g2.j_G.get("gunBitti", false)), "giris kartinda 'gun bitti' isareti yok")
+	g2.j_G.gunBitti = true   # bayrak baska bir yoldan takili kalmis olsa bile (f_gunBaslat disinda baslatilan gun) gun baslayinca kalkar
 	g2.f_startDay()
 	check(g2.j_G.customers.is_empty() and float(g2.j_G.timeLeft) > 30.0 and str(g2.j_G.scene) == "play", "gun BASTAN baslar: musteri yok, sure tam (sure %s)" % g2.j_G.timeLeft)
+	check(not bool(g2.j_G.get("gunBitti", false)), "f_startDay 'gun bitti' isaretini kaldirir (dukkan kaydi yanlis etiketlenmez)")
 	g2.free()
 	# ---- 3) Mola > ANA MENU: onay -> VAZGEC / CIK
 	var m := gun_basi()
@@ -134,8 +136,11 @@ func run() -> void:
 	check(str(m.j_G.scene) == "title" and not bool(m.ana_menu_onay), "CIK: ana menuye doner")
 	check(ham_kayit(m) == depo_once, "CIK kayit dosyasini degistirmez (kayit zaten gunun basi)")
 	check(float(m.j_G.money) == 0.0 and float(m.j_G.get("luck", 0.0)) == 2.0 and m.j_G.customers.is_empty(), "yarim gun ATILDI: bellek SOGUK ACILIS gibi kuruldu (yarim gunun parasi 1666 / sansi 9 / musterisi yok; para %s sans %s: kayit DEVAM ET ile yuklenir)" % [m.j_G.money, m.j_G.get("luck")])
+	# DEVAM ET her zaman kayittan kurar: bellegi baska bir yoldan kirlenmis olsa bile (sans yalniz acilista / kurulumda okunur) kalinti sizmaz
+	m.j_G.luck = 9.0; m.j_G.money = 777.0
 	m.save_system.f_loadAndGo()
 	check(str(m.j_G.scene) == "intro" and float(m.j_G.money) == 1000.0 and float(m.j_G.day) == 5.0, "ANA MENU > CIK > DEVAM ET: gunun giris karti, gun BASTAN (sahne %s)" % m.j_G.scene)
+	check(float(m.j_G.get("luck", 0.0)) == 2.0, "DEVAM ET bellegi kayittan kurar: bellekte kalan sans (9) degil kayittaki (2) (sans %s)" % m.j_G.get("luck", 0.0))
 	m.free()
 	# ---- 4) gun bittikten sonra
 	var d := gun_basi()

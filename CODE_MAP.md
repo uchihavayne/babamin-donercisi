@@ -44,7 +44,7 @@ Aşağıdaki yollar `scripts/` klasörüne göredir.
 | Dokunmatik parmak hatası payı (arayüz düğmelerine yapıştırma) ve yükseltme rozetlerinin gezinme hedefi olması | `device_input.gd` (`TOUCH_SNAP`, `snap_touch`, `route_pointer`); rozet hedefleri `rendering/shop_draw.gd` (sonda `add_target(..., "upgrade")`) |
 | İlk açılış dili (yerel derlemede aygıt dili) | `core/localization.gd` (`f_sistemDili`, `sistem_dili_deneme`, `f_loadLang`) |
 | Başarım bildiriminin yükseltme kartını örtmemesi | `rendering/ui/achievement_draw.gd` (`f_drawBasarimToast`: kart açıkken üst ortada); bayrak `j_SHOP.kartAcik` / `kartKutu` (`shop_draw.gd`) |
-| Gün içi anlık görüntü (mobilde uygulama kapanırsa) | `systems/save_system.gd`: `gunici_kaydet / gunici_yukle / gunici_sil`, `GUNICI_ARALIK`, `GUNICI_ATLA`; tetikleyen: `platform_game.gd` (`advance`, `f_appPause`, ana menü) |
+| Gün ortası çıkış (24. tur; eski 11. tur gün içi anlık görüntüsü KALDIRILDI) | `systems/save_system.gd`: `f_saveAll` (oyun / mola sahnesinde yazmaz), `f_loadAndGo` (bellek kayıttan kurulur → gün girişi ya da `gunBitti` ise dükkân), `gunici_sil` (eski anahtarı temizler); `systems/session_system.gd`: `f_gunIcinde`, `f_gunuAt`, `f_dukkaninaDon`, `f_bellegiKayittanKur`, `G.gunBitti` (`f_endDay` açar, `f_gunBaslat` / `f_startDay` kapatır); `platform_game.gd`: `f_appPause` (yalnız dükkân / gün sonu / gece kaydeder), mola ANA MENÜ onayı (`ana_menu_onay`) |
 | Gün başlangıcı/sonu ve sıfırlama | `systems/session_system.gd` |
 | Gün zorluğu, şube ve ekonomi ayarları | `systems/progression_system.gd` |
 | Para toplama ve para animasyonunun güncellemesi | `systems/payment_system.gd` |

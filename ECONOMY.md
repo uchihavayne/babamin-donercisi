@@ -413,7 +413,7 @@ Oyun kodundaki değişiklikler yazı, yerleşim, doğrulama ve araç düzeyinded
 | Müfettiş / hijyen cezası | ceza **kasadan** düşer (kasa eksiye inmez); ana oyunda borca eklenir (aynen) |
 | Hikâye | borç / icra kartları (icra zarfı, yarı yol, memur) çıkmaz (koşulları zaten `debt > 0` ister); prolog (Baba / borç anlatısı) atlanır, ilk gün kartı "SERBEST MOD" olur |
 | Başarımlar | 3 borç başarımı (Yarı Yolda, Babanın Borcu, Erken Kapanış) açılmaz; `borc_ilk` / `borc_100k` ödeme yapılmadığı için doğal olarak kapalı; rekor panelinde borç satırları yerine mod satırı |
-| Kayıt | AYRI yuva (`doner_efsanesi_v1_serbest`, gün içi anlık görüntü `…_serbest_gunici`); ana oyun kaydına dokunulmaz; seçilen mod `doner_mod` anahtarında hatırlanır |
+| Kayıt | AYRI yuva (`doner_efsanesi_v1_serbest`; 24. turdan beri gün ortası kayıt yok, eski `…_serbest_gunici` anahtarı artık okunmaz); ana oyun kaydına dokunulmaz; seçilen mod `doner_mod` anahtarında hatırlanır |
 
 **Neden böyle (kararlar, istersen değiştirilebilir):** (1) Serbest mod ana oyunu hafifletmez, EK bir mod: ana oyun "yarışa karşı süre / icra" gerilimini aynen korur. (2) Borç 0 olduğu için hijyen cezasının gideceği yer kasadır (aksi hâlde ceza sıfırlanır ve mod ana oyundan "daha kolay" olurdu). (3) Borç başarımları serbest modda açılmaz (borç 0 "borcu bitirdin" sayılmasın). (4) Ayrı kayıt yuvası, iki modun ilerlemesini karıştırmaz; moda göre ayrı rekor.
 

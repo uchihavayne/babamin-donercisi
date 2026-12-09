@@ -596,7 +596,7 @@ async function idbYaz(sayfa, db, anahtar, baytlar) {
       if (js.length) { dbAd = ad; dosyalar = js; break; }
     }
     if (!dbAd) {
-      bulgu('ORTA', 'C9', 'Oynamadan sonra kalıcı kayıt dosyası (IndexedDB) bulunamadı', 'Kayıt yazılmıyor olabilir (gün içi kayıt) ya da dosya adları beklenenden farklı: ' + JSON.stringify(dbler).slice(0, 300));
+      bulgu('ORTA', 'C9', 'Oynamadan sonra kalıcı kayıt dosyası (IndexedDB) bulunamadı', 'Kayıt yazılmıyor olabilir (24. tur: gün ORTASINDA kayıt yazılmaz; prolog sonunda, gün sonunda ve dükkânda yazılır) ya da dosya adları beklenenden farklı: ' + JSON.stringify(dbler).slice(0, 300));
       return;
     }
     olcumler.kayit_dosyalari = dosyalar;
