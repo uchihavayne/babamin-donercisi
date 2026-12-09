@@ -859,14 +859,14 @@ def p4_kagit():
     kutu(-74, -16, 64, 57, -6.2, -6.1, ton("#f8f4e8", f=(0.85, 0.96, 1.0, 1.02), noise=0.05, ns=30))
     kutu(-66, 42, -50, 56, -6.6, -6.2, ton("#8a8474"), bevel=0.3)
     kutu(-63, 45, -53, 53, -6.7, -6.6, duz("#cfc7b2"))
-    kutu(-42, 40, 14, 45, -6.3, -6.2, duz("#6b6558"))
+    # 27. tur: kalin "konu" cubugu (-42..14, 40..45) KALDIRILDI: kurum adi muhurun SAGINDA iki satir yazilir (remake_gorsel.f_hdProDebt)
     kutu(-66, 34, 60, 36, -6.3, -6.2, duz("#8a8474"))
     for i in range(4):
         kutu(-66, 24 - i * 7, 58 - (30 if i == 3 else 0), 26 - i * 7, -6.3, -6.2, duz("#8a8474"))
-    kutu(-54, -10, 50, 12, -6.5, -6.2, ton("#a8a090"), bevel=0.3)
-    kutu(-52, -8, 48, 10, -6.6, -6.5, duz("#f2eede"))
-    for i in range(9):
-        kutu(20 + i * 4, -14 + (i % 3) * 2, 24 + i * 4, -12 + (i % 3) * 2, -6.3, -6.2, duz("#3a3a48"))
+    # 27. tur: "TOPLAM BORC" kutusu 22 -> 28 px (ic 18 -> 24): etiket (7 px) + buyuk tutar (olcek 2 = 14 px) sigsin; imza karalamasi KALDIRILDI
+    # (artik kutunun icine dusuyordu). Bu degisiklik Blender'siz ortamda atlas'a tools/prolog_kagit_yama.py ile uygulandi; yeniden render ayni sonucu verir.
+    kutu(-54, -14, 50, 14, -6.5, -6.2, ton("#a8a090"), bevel=0.3)
+    kutu(-52, -12, 48, 12, -6.6, -6.5, duz("#f2eede"))
 
 
 def p4_eller():

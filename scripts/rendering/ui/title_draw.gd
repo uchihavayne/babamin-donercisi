@@ -271,12 +271,13 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 	if J.eq(J.getv(game.j_G, "day"), 1.0) and J.truth(J.getv(game.j_G, "serbest")):
 		# 22. tur: serbest mod ilk gun karti (borc / baba anlatisi yok)
 		v_sy = game.math_utils.f_lerp((-J.n(120.0)), 40.0, game.math_utils.f_easeOutBack(v_k))
-		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 122.0, "SERBEST MOD")
+		# 27. tur ("her detayina kadar bak"): kart 122 -> 114 px, dugme 104 -> 88: dugme eskiden kartin alt kenarina 2 px kala bitiyor, cercevesiyle birlesiyordu (alt bosluk 10 px)
+		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 114.0, "SERBEST MOD")
 		game.text_draw.f_txt("Dükkân senin; borç ve icra yok.", (float(game.j_W) / float(2.0)), J.add(v_sy, 16.0), J.getv(game.j_P, "ink"), {"align": "c", "maxw": 216.0})
 		game.text_draw.f_txt("Müşterilere servis yap,", (float(game.j_W) / float(2.0)), J.add(v_sy, 40.0), J.getv(game.j_P, "ui4"), {"align": "c"})
 		game.text_draw.f_txt("geliştirmeleri al, şube aç;", (float(game.j_W) / float(2.0)), J.add(v_sy, 52.0), J.getv(game.j_P, "ui4"), {"align": "c"})
 		game.text_draw.f_txt("en iyi dükkân sende olsun!", (float(game.j_W) / float(2.0)), J.add(v_sy, 64.0), J.getv(game.j_P, "ui4"), {"align": "c"})
-		if (J.gt(J.getv(game.j_G, "sceneT"), 0.5) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy, 104.0), 92.0, 16.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
+		if (J.gt(J.getv(game.j_G, "sceneT"), 0.5) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy, 88.0), 92.0, 16.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
 			J.method(game.j_SFX, "bell", [])
 			game.f_startDay()
 		game.effects.f_psDraw()
@@ -284,7 +285,8 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 		return null
 	if J.eq(J.getv(game.j_G, "day"), 1.0):
 		v_sy = game.math_utils.f_lerp((-J.n(120.0)), 40.0, game.math_utils.f_easeOutBack(v_k))
-		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 122.0, "USTA DÖNER")
+		# 27. tur: kart 122 -> 130 px, dugme 104 -> 106: son satirla dugme arasi 5 px, dugmenin altinda 8 px bosluk (eskiden kenara 2 px kala bitiyordu)
+		game.interface_draw.f_panel(((float(game.j_W) / float(2.0)) - 120.0), v_sy, 240.0, 130.0, "USTA DÖNER")
 		game.text_draw.f_txt("Baban vefat etti.", (float(game.j_W) / float(2.0)), J.add(v_sy, 12.0), J.getv(game.j_P, "ink"), {"align": "c"})
 		game.text_draw.f_txt("Dükkân sana kaldı…", (float(game.j_W) / float(2.0)), J.add(v_sy, 24.0), J.getv(game.j_P, "ink"), {"align": "c"})
 		game.text_draw.f_txt("ama üzerinde ağır bir borç var:", (float(game.j_W) / float(2.0)), J.add(v_sy, 40.0), J.getv(game.j_P, "ui4"), {"align": "c"})
@@ -292,7 +294,7 @@ func f_drawIntro(p_t: Variant = null) -> Variant:
 		game.text_draw.f_txt("Tezgâhta kazan, dükkânı büyüt,", (float(game.j_W) / float(2.0)), J.add(v_sy, 74.0), J.getv(game.j_P, "ui4"), {"align": "c"})
 		game.text_draw.f_txt("şehre şube aç. Borcu kapat,", (float(game.j_W) / float(2.0)), J.add(v_sy, 84.0), J.getv(game.j_P, "ui4"), {"align": "c"})
 		game.text_draw.f_txt("babanın dükkânını kurtar!", (float(game.j_W) / float(2.0)), J.add(v_sy, 94.0), J.getv(game.j_P, "ui4"), {"align": "c"})
-		if (J.gt(J.getv(game.j_G, "sceneT"), 0.5) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy, 104.0), 92.0, 16.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
+		if (J.gt(J.getv(game.j_G, "sceneT"), 0.5) and J.truth(game.f_button(((float(game.j_W) / float(2.0)) - 46.0), J.add(v_sy, 106.0), 92.0, 16.0, "DÜKKÂNI AÇ", "#3f8a4a", true))):
 			J.method(game.j_SFX, "bell", [])
 			game.f_startDay()
 		game.effects.f_psDraw()

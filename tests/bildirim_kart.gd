@@ -131,5 +131,29 @@ func run() -> void:
 		kutu = game.j_BSQ.kutu
 		check(not kart.intersects(kutu) and Rect2(0, 0, 480, 270).encloses(kutu), "safe-area top %d: toast on screen and clear of the card (card %s toast %s)" % [int(ust), str(kart), str(kutu)])
 		game.j_VIEW.top = 0.0
+	# 6) 27. tur ("her detayina kadar bak"): ogretici (oyun) ve dukkan dersi acikken bildirim BEKLER. "Ilk Durum" basarimi ogreticinin SON adiminda
+	# ("Paralari topla") acilir; ust ortadaki bildirim o seridin TAMAMINI ortuyordu (tools/ekran_senaryo.gd ogretici_hepsi --basarim 1).
+	kur("shop")
+	game.f_startDay()
+	game.j_G.tut = 0.0; game.j_G.shutT = 0; game.j_G.spawnT = 100000   # 1. adim girdi bekler: kendiliginden ilerlemez
+	step(2)
+	game.j_BSQ.kuyruk = [{"b": game.j_BASARIM[0], "t": 1.0}]
+	game.j_BSQ.erase("kutu")
+	step(30)
+	check(str(game.j_G.scene) == "play" and not game.j_BSQ.has("kutu") and is_equal_approx(float(game.j_BSQ.kuyruk[0].t), 1.0), "the toast waits while the tutorial runs (it used to cover the tutorial banner)")
+	game.j_G.tut = 99.0
+	step(2)
+	check(game.j_BSQ.has("kutu") and float(game.j_BSQ.kuyruk[0].t) > 1.0, "the toast shows once the tutorial is over")
+	# dukkan dersi (ilk dukkan ziyareti): panelin ustune binmesin
+	kur("shop")
+	game.j_G.dersGorulmus = false
+	game.j_G.ders = {"adim": 0.0, "t": 1.0, "verildi": false}
+	game.j_BSQ.kuyruk = [{"b": game.j_BASARIM[0], "t": 1.0}]
+	game.j_BSQ.erase("kutu")
+	step(30)
+	check(not game.j_BSQ.has("kutu") and is_equal_approx(float(game.j_BSQ.kuyruk[0].t), 1.0), "the toast waits while the shop lesson panel is open")
+	game.j_G.ders = null; game.j_G.dersGorulmus = true
+	step(2)
+	check(game.j_BSQ.has("kutu") and float(game.j_BSQ.kuyruk[0].t) > 1.0, "the toast shows once the shop lesson is over")
 	print("BILDIRIM KART ", JSON.stringify({"checks": checks, "failures": failures}))
 	game.free(); quit(0 if failures.is_empty() else 1)

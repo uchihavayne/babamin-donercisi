@@ -5,6 +5,8 @@
 #  K3) pencere icindeki yazi pencerenin kenarlarini asmaz
 #  K4) ayni satirdaki iki yazi birbirinin ustune binmez (etiket / deger)
 #  K5) Turkce'ye ozgu harf Turkce disi dilde gorunmez (cevrilmemis metin)
+#  K6) (27. tur) dugme, icinde durdugu pencerenin ALT kenarina en az 3 px yaklasmaz (gun girisi kartinda dugme kenara 2 px kala bitiyor,
+#      cercevesiyle birlesiyordu)
 # Olcum text_draw.izle kayitlarindan yapilir (cizim koduyla ayni konum ve
 # genislik); goruntu gerekmez, basliksiz calisir.
 #   godot --headless --path . --script tests/yazi_tasma.gd --quit-after 3000 -- --test
@@ -92,6 +94,13 @@ func olc(dil: String, ekran: String, once: int = 1) -> void:
 			continue
 		if k.has("dugme"):
 			olculen += 1
+			# K6: dugme, o anki pencerenin ICINDEYSE (x araligi + ust kenar) alt kenara >= 3 px kala biter
+			if panel != null:
+				var d: Rect2 = k.dugme
+				var p: Rect2 = panel
+				if d.position.x >= p.position.x and d.end.x <= p.end.x and d.position.y >= p.position.y and d.position.y < p.end.y:
+					if d.end.y > p.end.y - 3.0:
+						hata(dil, ekran, "dugme '%s' pencerenin alt kenarina %d px kala bitiyor (dugme y %d..%d, pencere y %d..%d)" % [k.s, int(p.end.y - d.end.y), int(d.position.y), int(d.end.y), int(p.position.y), int(p.end.y)])
 			var gen: float = float(game.f_textW(k.s))
 			tr_harf_kontrol(dil, ekran, k.s)
 			if gen > k.dugme.size.x - 2.0:
@@ -167,6 +176,11 @@ func oyun_ekrani(dil: String) -> void:
 			game.j_G.macGun = mac
 			game.j_G.sceneT = 5.0
 			olc(dil, "gun basi %s%s" % [hava, " mac" if mac else ""])
+	# 27. tur: ILK GUN karti ("Baban vefat etti...", borc + DUKKANI AC): kur() 7. gunu kurar; ilk oyunun ilk ekrani her dilde olculur
+	kur(1.0, 0)
+	game.session_system.f_goIntro()
+	game.j_G.sceneT = 5.0
+	olc(dil, "gun basi 1 (ilk oyun karti)")
 	# ogretici adimlari, uc girdi aygitinda
 	for kip in ["mouse", "touch", "controller"]:
 		game.session_system.f_resetProgress()
@@ -192,6 +206,13 @@ func dukkan_ekrani(dil: String) -> void:
 	G.stats.best = 98765.0; G.stats.debtPaid = 1234567.0; G.stats.fines = 12345.0; G.stats.stolen = 23456.0
 	G.scene = "shop"; G.sceneT = 5.0
 	olc(dil, "dukkan")
+	# dukkan dersi (27. tur, "her detayina kadar test et"): uc adim, her dilde. Panel eskiden sabit 200 px'ti; Almanca / Fransizca / Ispanyolca satirlari
+	# (203-225 px) panelden tasiyordu ve hicbir test dersi cizmiyordu (kur() dersi "gorulmus" sayar). Panel dile gore genisler (shop_draw.f_dersPanelGenisligi).
+	G.dersGorulmus = false; G.day = 1.0
+	for adim in game.j_DERS_ADIM.size():
+		G.ders = {"adim": float(adim), "t": 1.0, "verildi": false}
+		olc(dil, "dukkan dersi adim %d" % (adim + 1))
+	G.ders = null; G.dersGorulmus = true; G.day = 30.0
 	# Baba'nin Defteri: cubuktaki dugme; panel her sekmede, kismi / tam bulunmus, ekipmansiz (uzun "Gerekli")
 	# ve tam ekipmanli ("Hazir"), farkli ustalik seviyeleriyle
 	var tarif_d: Dictionary = game.tarif_system.f_durum()

@@ -373,6 +373,20 @@ func f_dersHedefEtiket(p_id: Variant = null) -> Variant:
 	return null
 	return null
 
+# 27. tur (kullanici: "her detayina kadar test edip bakacaksin"): dukkan dersi paneli dile gore genisler. Eskiden sabit 200 px'ti; Almanca /
+# Fransizca / Ispanyolca satirlar (203-225 px) panelden tasiyor, Turkcede en uzun satir (197 px) kenara degiyordu. Genislik TUM adimlarin en uzun
+# satirindan hesaplanir (adim degisince panel sicramaz); iki yanda 12 px nefes payi kalir. Ekrandan en fazla 16 px kucuk.
+const DERS_PANEL_MIN := 200.0
+const DERS_PANEL_PAY := 24.0
+
+func f_dersPanelGenisligi() -> float:
+	var en := 0.0
+	for a in game.j_DERS_ADIM:
+		en = maxf(en, float(J.n(game.f_textW(game.localization.f_T(a["bas"])))))
+		for s in a["sat"]:
+			en = maxf(en, float(J.n(game.f_textW(game.localization.f_T(s)))))
+	return clampf(en + DERS_PANEL_PAY, DERS_PANEL_MIN, float(J.n(game.j_W)) - 16.0)
+
 # ui.js:1641
 func f_drawDers(p_t: Variant = null) -> Variant:
 	var v_D: Variant = null
@@ -430,8 +444,8 @@ func f_drawDers(p_t: Variant = null) -> Variant:
 		while J.lt(v_l0, J.getv(J.getv(v_hedef, "lv"), "length")):
 			game.f_disc(J.add((v_hx - ((J.getv(J.getv(v_hedef, "lv"), "length") - 1.0) * 2.0)), (v_l0 * 4.0)), J.add(v_hy, 9.0), 1.0, (J.getv(game.j_P, "ok") if J.lt(v_l0, v_lv0) else "rgba(0,0,0,.4)"))
 			v_l0 = J.add(v_l0, 1.0)
-	v_pw = 200.0
-	v_ph = 58.0
+	v_pw = game.shop_draw.f_dersPanelGenisligi()
+	v_ph = 66.0      # 27. tur: 58 -> 66; DEVAM / AL dugmesi eskiden panelin alt kenarina 2 px kala bitiyordu (alt bosluk 6 px, son satirla dugme arasi 6 px)
 	v_pxx = floor(((float(game.j_W) / float(2.0)) - (float(v_pw) / float(2.0))) + 0.5)
 	v_alta = ((not J.truth(v_hedef)) if (not J.truth(v_hedef)) else J.lt(J.getv(game.interface_draw.f_upgRozetYeri(v_hedef), 1.0), (float(game.j_H) / float(2.0))))
 	v_pyy = (((game.j_H - v_ph) - 26.0) if J.truth(v_alta) else 30.0)
@@ -439,6 +453,7 @@ func f_drawDers(p_t: Variant = null) -> Variant:
 	J.setv(game.j_ctx, "globalAlpha", 0.4)
 	game.f_rrect(J.add(v_pxx, 2.0), J.add(v_pyy, 3.0), v_pw, v_ph, 4.0, "#000")
 	J.setv(game.j_ctx, "globalAlpha", 1.0)
+	if game.text_draw.izle != null: game.text_draw.izle.append({"panel": Rect2(v_pxx, v_pyy, v_pw, v_ph)})   # yazi taramasi (tests/yazi_tasma.gd) paneli de olcer
 	game.f_rrect(v_pxx, v_pyy, v_pw, v_ph, 4.0, J.getv(game.j_P, "ui0"))
 	game.f_rrectOut(v_pxx, v_pyy, v_pw, v_ph, 4.0, J.getv(game.j_P, "au2"))
 	game.f_fr(J.add(v_pxx, 4.0), J.add(v_pyy, 4.0), (v_pw - 8.0), 1.0, J.getv(game.j_P, "au2"))
@@ -449,10 +464,10 @@ func f_drawDers(p_t: Variant = null) -> Variant:
 		v_i = J.add(v_i, 1.0)
 	v_s0 = 0.0
 	while J.lt(v_s0, J.getv(game.j_DERS_ADIM, "length")):
-		game.f_disc(J.add((J.add(v_pxx, (float(v_pw) / float(2.0))) - ((J.getv(game.j_DERS_ADIM, "length") - 1.0) * 4.0)), (v_s0 * 8.0)), (J.add(v_pyy, v_ph) - 10.0), 2.0, (J.getv(game.j_P, "au0") if J.eq(v_s0, J.getv(v_D, "adim")) else "rgba(0,0,0,.35)"))
+		game.f_disc(J.add((J.add(v_pxx, (float(v_pw) / float(2.0))) - ((J.getv(game.j_DERS_ADIM, "length") - 1.0) * 4.0)), (v_s0 * 8.0)), (J.add(v_pyy, v_ph) - 14.0), 2.0, (J.getv(game.j_P, "au0") if J.eq(v_s0, J.getv(v_D, "adim")) else "rgba(0,0,0,.35)"))
 		v_s0 = J.add(v_s0, 1.0)
 	v_son = J.eq(J.getv(v_D, "adim"), (J.getv(game.j_DERS_ADIM, "length") - 1.0))
-	if (J.gt(J.getv(v_D, "t"), 0.35) and J.truth(game.f_button((J.add(v_pxx, v_pw) - 62.0), (J.add(v_pyy, v_ph) - 17.0), 56.0, 15.0, (game.localization.f_T("AL") if J.truth(v_son) else game.localization.f_T("DEVAM")), ("#3f8a4a" if J.truth(v_son) else "#3f6fbd"), true))):
+	if (J.gt(J.getv(v_D, "t"), 0.35) and J.truth(game.f_button((J.add(v_pxx, v_pw) - 62.0), (J.add(v_pyy, v_ph) - 21.0), 56.0, 15.0, (game.localization.f_T("AL") if J.truth(v_son) else game.localization.f_T("DEVAM")), ("#3f8a4a" if J.truth(v_son) else "#3f6fbd"), true))):
 		J.method(game.j_SFX, "ui", [])
 		if J.truth(v_son):
 			if J.lt(game.shop_draw.f_upgLevel("store"), 1.0):

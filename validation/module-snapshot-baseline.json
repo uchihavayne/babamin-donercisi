@@ -1,6 +1,6 @@
 {
 	"new-game-intro": {
-		"pixels": "83196791b30658966a4cbdca649501fc9ac3d01259706db0738058552a1f5ec8",
+		"pixels": "3077b281d2c0b4861ab2aa41f7cf9037a2c5da67ffdabfda78734c959569cc07",
 		"state": "{\"boards\":[],\"coins\":[],\"customers\":[],\"day\":1.0,\"meat\":0.0,\"money\":0.0,\"phone\":null,\"random_state\":1077953494,\"scene\":\"intro\",\"stock\":{\"ayran\":0.0,\"pepper\":0.0,\"pickle\":16.0,\"sweet\":0.0,\"tomato\":0.0,\"yogurt\":16.0},\"up\":{}}"
 	},
 	"packed-wrap": {

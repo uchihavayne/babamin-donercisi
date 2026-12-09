@@ -17,6 +17,10 @@
 #   kisisel rekor borc ses_dukkan basarim ses rekor_baslik mola giris ogretici telefon
 #   gece_caldi son_saniye yardim ayarlar defter yeni_sayfa dukkan_defter tarif_balon
 #   ogretici_depo (ogretici 4. adim: DEPO paneli acik, serit ustte)
+#   dukkan_ders (27. tur: dukkan dersinin 3 adimi)
+#   prolog_sahne (27. tur: prologun tek sahnesi: --no 1-5, --t sn, --dil)
+#   ilk_oyun (27. tur: ilk oyun akisi: baslik, prolog 5 sahne, gun girisi, 1. gun sonu, dukkan + ders; --dokunma 1 dokunmatik metinler)
+#   ogretici_hepsi (27. tur: ogreticinin 14 adiminin hepsi + acik depo; karartma ekranin tamamini kaplamali; --dokunma 1)
 #   patates_ucus fritoze_koy (akicilik: ucan patates / fritoze koyma kareleri; --adim N kare araligi, --say N goruntu)
 #   patates_tahta (tezgahtaki patates tahtasi, oyun donuk: --durum bos|patates|kesim|dolu, --seviye N = tum gelistirmeler N. kademe, yoksa hepsi tam)
 #   kesme_efekt (patates kesme animasyonu kare serisi: fare tahtada basili; --seviye N (varsayilan 2), --adim N oyun karesi / goruntu (2), --say N goruntu (110), --bekle N ilk kare)
@@ -404,6 +408,70 @@ func calis() -> void:
 				await adim(45)
 				await kaydet("_%d" % i)
 				if i < 5: G.tut = float(i + 1)
+		"ogretici_hepsi":   # 27. tur ("ogretici icin ekrani karartinca ust taraf acik"): ogreticinin 14 adiminin HEPSI (+ acik depo), her biri ayri goruntu; --dokunma 1: dokunmatik metinleri
+			g.session_system.f_resetProgress()
+			G = g.j_G
+			G.prologueSeen = true
+			g.f_startDay()
+			G = g.j_G
+			G.shutT = 0
+			if arg("--dokunma", "0") == "1": g.j_TOUCH = true
+			for i in 15:
+				var adim_no: int = i if i < 4 else i - 1       # 3. goruntu depo kapali, 4. goruntu depo ACIK (3. adim iki kez)
+				G.tut = float(adim_no)
+				G.crate.open = (i == 4)
+				g.j_TUTFX.ilk = true; g.j_TUTFX.karart = 0.0
+				if adim_no == 12 and G.customers.is_empty(): doldur(1)
+				if adim_no == 13: G.coins = [{"x": 300.0, "y": 150.0, "vy": 0.0, "vx": 0.0, "v": 5.0, "t": 0.0, "landed": 1.0, "life": 0.0, "ph": 0.0}]
+				if arg("--basarim", "0") == "1" and adim_no == 13: g.j_BSQ.kuyruk = [{"b": g.j_BASARIM[0], "t": 0.0}]   # ilk durum aninda "Ilk Durum" basarim bildirimi: serit ile cakismamali
+				await adim(40)
+				await kaydet("_%02d" % i)
+		"prolog_sahne":   # 27. tur: prologun TEK sahnesi (--no 1-5, --t sn); ilk oyunun ilk ekranlari her dilde dogru gorunmeli (--dil)
+			g.session_system.f_resetProgress()
+			G = g.j_G
+			g.story_draw.f_proStart()
+			var no: int = clampi(int(arg("--no", "4")), 1, g.j_PRO_SCENES.size()) - 1
+			g.j_PRO.i = float(no); g.j_PRO.t = float(arg("--t", "6.0")); g.j_PRO.ch = 1000.0
+			await adim(20)
+			await kaydet("_%d" % (no + 1))
+		"ilk_oyun":   # 27. tur ("her detayina kadar test et"): ILK OYUN akisi gercek islevlerle: baslik, prolog (5 sahne), gun girisi, 1. gun sonu, dukkan + ders; --dokunma 1: dokunmatik metinler
+			g.session_system.f_resetProgress()
+			G = g.j_G
+			if arg("--dokunma", "0") == "1": g.j_TOUCH = true
+			G.scene = "title"; G.sceneT = 6.0
+			await adim(40)
+			await kaydet("_00")
+			g.story_draw.f_proStart()
+			for k in g.j_PRO_SCENES.size():
+				g.j_PRO.i = float(k); g.j_PRO.t = float(g.j_PRO_SCENES[k].dur) - 1.5; g.j_PRO.ch = 1000.0
+				await adim(20)
+				await kaydet("_%02d" % (k + 1))
+			g.story_draw.f_proFinish()
+			G = g.j_G
+			await adim(70)
+			await kaydet("_06")
+			g.f_startDay()
+			G = g.j_G
+			G.tut = 99; G.shutT = 0; G.spawnT = 100000
+			G.stat.wraps = 4.0; G.stat.earned = 88.0; G.stat.musteri = 4.0; G.money = 88.0
+			g.session_system.f_endDay()
+			G = g.j_G
+			G.sceneT = 6.0
+			await adim(40)
+			await kaydet("_07")
+			G.scene = "shop"; G.sceneT = 6.0
+			G.dersGorulmus = false; G.ders = null
+			await adim(40)
+			await kaydet("_08")
+		"dukkan_ders":   # 27. tur: DUKKAN dersi (3 adim: dukkan / etiketler (tongs) / ilk gelistirme (store)); karartma ekranin tamamini kaplamali, rozetler yeni konumlarinda
+			kur(2.0, false, -1, 0)
+			G.money = 400.0
+			G.scene = "shop"; G.sceneT = 0.0
+			G.dersGorulmus = false
+			for i in 3:
+				G.ders = {"adim": float(i), "t": 0.0}
+				await adim(30)
+				await kaydet("_%d" % i)
 		"ogretici_depo":   # 21. tur (A-07): ogretici 4. adim, DEPO paneli acik: serit panelin Yogurt satirini ortmemeli
 			g.session_system.f_resetProgress()
 			G = g.j_G

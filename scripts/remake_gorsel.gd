@@ -3615,6 +3615,38 @@ func f_hdProClosed(t: Variant, _k: Variant) -> bool:
 	draw_context.globalAlpha = 1.0
 	return true
 
+# 27. tur ("her detayina kadar bak"): icra kagidindaki kurum adi muhur karesinin SAGINDA yazilir (pb x -47..62 = 109 px; eskiden ortalanip muhurun
+# ustune biniyordu). Sigarsa tek satir (muhurla dikey ortali), sigmazsa bosluktan en dengeli IKI satira bolunur (TR "ICRA VE IFLAS / MUDURLUGU",
+# EN "DEBT ENFORCEMENT / OFFICE"); iki satir muhurun 14 px'lik yuksekligine (pb z 42..56) tam oturur. Kalin "konu" cubugu atlas parcasindan silindi.
+const PRO_KURUM_ADI := "İCRA VE İFLAS MÜDÜRLÜĞÜ"
+const PRO_KURUM_GENIS := 109.0
+
+# kurum adinin satirlari (cevirili): sigarsa [tam], sigmazsa bosluktan en dengeli ikiye bolunmus [satir1, satir2] (tests/prolog_kagit.gd olcer)
+func proKurumSatirlari() -> Array:
+	var tam: String = str(_c("f_T", PRO_KURUM_ADI))
+	if float(f_textW(tam)) <= PRO_KURUM_GENIS: return [tam]
+	var kelime: PackedStringArray = tam.split(" ")
+	var l1 := tam
+	var l2 := ""
+	var en_iyi := INF
+	for i in range(1, kelime.size()):
+		var a := " ".join(kelime.slice(0, i))
+		var b := " ".join(kelime.slice(i))
+		var w := maxf(float(f_textW(a)), float(f_textW(b)))
+		if w < en_iyi:
+			en_iyi = w; l1 = a; l2 = b
+	return [l1, l2]
+
+func _proKurumAdi(sw: float) -> void:
+	var cx := 7.5 + sw
+	var satir: Array = proKurumSatirlari()
+	if satir.size() == 1:
+		_c("f_txt", satir[0], _pbx(cx), _pby(52.5), "#4a4438", {"align": "c"})
+		return
+	# satirlar 8 px arayla (Turkce Ü / Ğ / İ aksanlari alttaki satira degmesin)
+	_c("f_txt", satir[0], _pbx(cx), _pby(57.0), "#4a4438", {"align": "c"})
+	_c("f_txt", satir[1], _pbx(cx), _pby(49.0), "#4a4438", {"align": "c"})
+
 # sahne 4: icra yazisi
 func f_hdProDebt(t: Variant, _k: Variant) -> bool:
 	var A := _prolog("p4_arka")
@@ -3627,13 +3659,14 @@ func f_hdProDebt(t: Variant, _k: Variant) -> bool:
 	var sw := floorf(sin(T * 1.2) + 0.5)
 	_pbA(-70.0 + sw, -22.0, 82.0 + sw, 58.0, "#000000", 0.4)
 	hd_ciz(A, "p4_kagit", 40.0 + sw, 44.0)
-	_c("f_txt", "İCRA VE İFLAS MÜDÜRLÜĞÜ", _pbx(2.0 + sw), _pby(55.0), "#4a4438", {"align": "c"})
+	_proKurumAdi(sw)
 	var PRO: Dictionary = get("j_PRO")
 	# kapanis hikayesi (PRO.epi): kalan borc $0, damga yesil "ODENDI"
 	var epi := J.truth(PRO.get("epi"))
 	var mur := "#2e7a3a" if epi else "#a8201a"
-	_c("f_txt", "KALAN BORÇ" if epi else "TOPLAM BORÇ", _pbx(-2.0 + sw), _pby(9.0), "#7a3428", {"align": "c"})
-	_c("f_txt", "$0" if epi else "$5.000.000", _pbx(-2.0 + sw), _pby(2.0), mur, {"align": "c", "sc": 2.0})
+	# 27. tur: kutu 18 -> 24 px ic yukseklige buyutuldu (tools/prolog_kagit_yama.py); etiket (7 px) + tutar (olcek 2 = 14 px) kutunun ICINDE
+	_c("f_txt", "KALAN BORÇ" if epi else "TOPLAM BORÇ", _pbx(-2.0 + sw), _pby(11.0), "#7a3428", {"align": "c"})
+	_c("f_txt", "$0" if epi else "$5.000.000", _pbx(-2.0 + sw), _pby(3.0), mur, {"align": "c", "sc": 2.0})
 	var stampK := clampf((J.n(PRO.t) - 2.0) * 3.2, 0.0, 1.0)
 	if stampK > 0.0:
 		var drop := floorf((1.0 - stampK) * 30.0 + 0.5)
@@ -3646,8 +3679,6 @@ func f_hdProDebt(t: Variant, _k: Variant) -> bool:
 		f_ring(_pbx(44.0 + sw), _pby(mz), 11.0, mur)
 		_c("f_txt", "ÖDENDİ" if epi else "ÖDENMEDİ", _pbx(44.0 + sw), _pby(mz + 3.0), mur, {"align": "c"})
 		draw_context.globalAlpha = 1.0
-		if stampK >= 1.0:
-			_pbA(52.0 + sw, 6.0, 64.0 + sw, 12.0, mur, 0.35)
 	hd_ciz(A, "p4_eller", 40.0, 44.0)
 	if J.truth(_c("f_chance", 0.1)):
 		_c("f_part", {"x": _pbx(146.0) + J.n(_rnd(-5.0, 5.0)), "y": _pby(18.0), "vx": _rnd(-4.0, 4.0), "vy": _rnd(-16.0, -7.0), "life": 1.0, "col": "rgba(255,225,180,.30)", "g": -10.0, "sz": 1.0})

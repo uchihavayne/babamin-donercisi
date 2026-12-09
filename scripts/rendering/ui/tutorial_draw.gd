@@ -184,7 +184,10 @@ func f_drawTut(p_t: Variant = null) -> Variant:
 		v_hy = (v_hy - v_nefes)
 		v_hw = J.add(v_hw, (v_nefes * 2.0))
 		v_hh = J.add(v_hh, (v_nefes * 2.0))
-		v_HUDH = 24.0
+		# 27. tur (kullanici: "ogretici icin ekrani karartinca ust taraf acik kaliyor, ilk gunden beri boyle"): karartma EKRANIN TAMAMINI kaplar, ust serit
+		# dahil. Eskiden ust 24 px (HUDH) karartilmiyordu: kodun ilk surumunde HUD tek parca koyu bir cubuktu; HD cizimde HUD yuzen parcalardir ve
+		# arkasinda duvar / tavan gorunur, bu yuzden ekranin ustunde sert bir parlak serit kaliyordu.
+		v_HUDH = 0.0
 		v_a = (0.62 * J.getv(game.j_TUTFX, "karart"))
 		v_ust = max(v_HUDH, v_hy)
 		J.setv(game.j_ctx, "globalAlpha", v_a)

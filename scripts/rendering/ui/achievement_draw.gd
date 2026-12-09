@@ -298,6 +298,13 @@ func f_drawBasarimToast(p_t: Variant = null, p_dt: Variant = null) -> Variant:
 	var v_sahne_b: String = str(J.getv(game.j_G, "scene"))
 	if v_sahne_b == "pause" or v_sahne_b == "dayend" or J.truth(game.get("overlay_open")):
 		return null
+	# 27. tur (kullanici: "her detayina kadar test edip bakacaksin"): ogretici (oyun) ya da dukkan dersi acikken BEKLER. "Ilk Durum" basarimi ogreticinin
+	# SON adiminda ("Paralari topla") acilir; ust ortadaki bildirim o seridin TAMAMINI ortuyordu. Dukkan dersinde de panelin (alt) ustune biniyordu.
+	# Bekleyen bildirim kuyrukta kalir (suresi akmaz), ogretici / ders bitince gosterilir.
+	if v_sahne_b == "play" and J.lt(J.getv(game.j_G, "tut"), J.getv(game.j_TUT, "length")):
+		return null
+	if v_sahne_b == "shop" and J.truth(J.getv(game.j_G, "ders")):
+		return null
 	v_it = J.getv(J.getv(game.j_BSQ, "kuyruk"), 0.0)
 	J.setv(v_it, "t", J.add(J.getv(v_it, "t"), v_dt))
 	v_sure = 3.4
