@@ -1,32 +1,28 @@
-# Açılış + ana menü taslağı (yalnız görsel — oyuna BAĞLI DEĞİL)
+# Açılış + ana menü görselleri (oyuna BAĞLI: `scripts/rendering/ui/acilis_draw.gd`)
 
-İstek (28. tur): başlangıç ara sahnesi / ana menü daha etkileyici ve animasyonlu olsun, dükkânın sokaktan görünüşü,
-başlangıçta "AION GAME STUDIO" güzel yazılsın, **piksel sanat** olsun; önce yalnız görsel, onaylanırsa oyuna uygulanır.
-
-Kareler **kodla** çizildi (Python + numpy + Pillow); oyunun gerçek parçaları kullanıldı: logo plakası + dönen döner + ısıtıcı
-(`assets/remake/logo`), Baba'nın kafa / gövde / kol parçaları (`assets/remake/prolog`). Gökyüzü, binalar, dükkân cephesi, sokak,
-insanlar, güvercinler, kedi, ışıklar, menü tahtası ve AION açılışı bu klasörde sıfırdan çizilir. 480×270 mantıksal piksel, 2× büyütülür
-(HD parçalar 960×540'ta üstüne biner). Godot bu klasörü görmez (`art/.gdignore`).
-
-## Dosyalar
-- `arac.py` çizim araçları (tuval, dikdörtgen, çizgi, çokgen, adımlı ışık), `yazi.py` 5×7 piksel yazı tipi (Türkçe dahil) + büyük AION harfleri
-- `sahne.py` gökyüzü, yıldız, ay, bulut, uzak siluet (cami); `sahne2.py` binalar; `sahne3.py` dükkân + sokak + lamba
-- `sahne4.py` hareketli öğeler (döner, ısıtıcı, kedi, insanlar, güvercin, ip ışıklar, buhar)
-- `arayuz.py` menü tahtası + düğmeler + bayraklar + AION açılışı; `kare2.py` kare kompozisyonu; `film.py` zaman çizelgesi + logo
-- `uret.py` kareleri çok işlemle üretir; `ek.py` BAŞLA geçişi + prolog ara sahne örneği
+İstek (28.–29. tur): başlangıçta "AION GAME STUDIO" açılışı + animasyonlu, etkileyici bir ana menü; **piksel sanat**.
+Kodla çizilen ilk taslaklar (yüzsüz insanlar, gürültülü gölgeler) beğenilmedi; bunun yerine kullanıcının verdiği **referans görsel**
+(`kaynak/ana_ekran_referans.webp`, 1672×941, yapay zekâ ile üretilmiş piksel sanat İstanbul gecesi) gerçek arka plan olarak kullanılıyor.
+Canlı efektler, düğmeler, yazılar ve açılış animasyonu oyunun içinde (GDScript) çiziliyor; yazılar oyunun kendi yazı sisteminden geldiği için
+altı dilde de çalışır.
 
 ## Yeniden üretme
 ```
-cd art/acilis_taslak
-python3 uret.py ÇIKTI_KLASÖRÜ 30 18        # 540 kare (30 fps, 18 sn), ~40 sn
-ffmpeg -framerate 30 -i ÇIKTI_KLASÖRÜ/f_%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p acilis.mp4
+python3 art/acilis_taslak/referans_isle.py [ÇIKTI_KLASÖRÜ]     # varsayılan: assets/remake/acilis, ~10 sn, yalnız numpy + Pillow
+godot --headless --path . --import                              # .import / .uid dosyaları (git'e girer)
 ```
 
-## Zaman çizelgesi (18 sn)
-0–4.4 AION açılışı · 4.1–7.2 kamera gökten sokağa iner · 5–8 ışıklar / pencereler / tente / neon yanar · 7–10 müşteriler gelir ·
-9.9 tabela (oyunun logosu) düşer ve sekmeler · 12.4 menü tahtası iner, düğmeler sırayla gelir · sonrası döngü (ana menü).
+## Ne üretir (`assets/remake/acilis/`)
+| dosya | içerik |
+|---|---|
+| `arka.png` | 960×540 başlık sahnesi. Referanstaki sağ taraftaki 3 pişirilmiş düğme **silindi**, su dokusu yeniden kuruldu (karşı kıyı siluetini ve ışık yansımalarını yineleyerek); oyunun gerçek düğmeleri üstüne çizilir |
+| `dugme.png` | referanstaki kırmızı + koyu düğme çerçevelerinin (içi boşaltılmış) atlası: `kirmizi`, `kirmizi_sade`, `koyu`, `koyu_sade`; oyun 9 dilimli çizer, etiketi kendi yazısıyla basar |
+| `aion.png` / `aion_hale.png` / `aion_parilti.png` | açılış ekranı logosu (gökyüzünden anahtarlanmış, 2×), altın hale, parlatılmış kopya (kayan parıltı bandı) |
+| `acilis.json` | atlas koordinatları |
 
 ## Dürüst notlar
-- Ses yok (taslak); oyunda kısa bir sentezlenmiş jingle + dükkân sesi öneriliyor.
-- Oyuna uygulanırsa katmanlar atlas olarak dışa aktarılır, hareket / ışık GDScript'e taşınır; bu klasördeki kod oyunda çalışmaz.
-- Yazı tipi burada 5×7 el yapımı; oyunda oyunun kendi yazı sistemi kullanılır.
+- Arka plan yapay zekâ üretimi bir görseldir: Steam gibi mağazalarda "AI generated content" bildirimi gerekebilir (yayın öncesi karar: sahibi).
+- Kod, bir görüntü modelinin ayrıntı seviyesinde çizemez; bu yüzden sahne resim, hareket / etkileşim koddur.
+- Referansın başka sürümleri (tezgâh / yağmurlu / kalabalık) denenirse aynı hat o görselin koordinatlarıyla yeniden çalıştırılır:
+  `referans_isle.py` içindeki `BOSLUK`, `YILDIZ_GOK`, `LOGO_KUTU` ve düğme kutuları görsele özeldir.
+- Godot bu klasörü görmez (`art/.gdignore`).

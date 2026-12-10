@@ -38,6 +38,13 @@ static func dev_istek(yurutulebilir: String = "") -> bool:   # yurutulebilir: ya
 	var sonuc: Variant = JavaScriptBridge.eval("(function () { try { if (window.DONER_DEV === true) return 1; var p = new URLSearchParams(location.search).get('dev'); if (p === '1') { try { localStorage.setItem('doner_dev', '1'); } catch (e) {} return 1; } if (p === '0') { try { localStorage.removeItem('doner_dev'); } catch (e) {} return 0; } return localStorage.getItem('doner_dev') === '1' ? 1 : 0; } catch (e) { return 0; } })()", true)
 	return int(sonuc if sonuc != null else 0) == 1
 
+# AION acilis ekrani kapali mi? Tarayicida ?acilis=0 (QA / gomulu sayfa), masaustunde --acilissiz ya da ACILIS=0 ortam degiskeni
+# (kalite kapisi / otomatik tarayici betikleri: tiklamalar dogrudan BASLA'ya ulassin). Varsayilan: acik.
+static func acilis_kapali() -> bool:
+	if not web(): return "--acilissiz" in OS.get_cmdline_user_args() or OS.get_environment("ACILIS") == "0"
+	var sonuc: Variant = JavaScriptBridge.eval("(function () { try { return new URLSearchParams(location.search).get('acilis') === '0' ? 1 : 0; } catch (e) { return 0; } })()", true)
+	return int(sonuc if sonuc != null else 0) == 1
+
 # Tarayicida ilk acilis dili: adres cubugundaki ?dil=xx parametresi (gomulu sayfa dili sabitlemek icin), yoksa tarayici dili.
 # Iki harfli kucuk harf kod doner ("tr", "en"...), web degilse "". Gecerli dil mi diye bakmak cagirana aittir.
 static func dil() -> String:

@@ -47,6 +47,9 @@ func f_kilitIpucu(cx: float, y: float) -> void:
 func f_drawTitle(p_t: Variant = null) -> Variant:
 	var v_i: Variant = null
 	var v_t: Variant = p_t
+	# 29. tur: HD cizimde yeni baslik ekrani (AION acilisi + resimli sahne + kaplamali dugmeler; rendering/ui/acilis_draw.gd).
+	# HD olmayan cizimde (headless testler, dokular yok) false doner ve asagidaki eski ekran AYNEN cizilir.
+	if game.acilis_draw.f_baslikCiz(float(v_t)): return null
 	if J.eq(J.kind(J.ref(game.logo_draw.f_logoGiris, 1)), "function"):
 		game.logo_draw.f_logoGiris(v_t)
 	game.interface_draw.f_drawShopStatic(v_t, false)
@@ -243,6 +246,124 @@ func f_drawTitleMenu(p_t: Variant = null) -> Variant:
 	game.f_langButtons(((float(game.j_W) / float(2.0)) - 86.0), ((game.j_H - J.getv(game.j_VIEW, "bot")) - 38.0))
 	game.effects.f_ftDraw()
 	return null
+
+# 29. tur: yeni baslik ekrani menusu (HD resimli sahnenin sag su kolonu; rendering/ui/acilis_draw.gd). MANTIK f_drawTitleMenu ile AYNI:
+# BASLA / DEVAM ET + YENI OYUN (onayli silme) / mod secici (NORMAL | SERBEST; kilitliyse asma kilit + dokununca ipucu) / SES REKOR BASARIM / TAM EKRAN /
+# dil secici / "En iyi: Gun N". Yalniz yerlesim + gorunum degisti. Kumanda sirasi eskisiyle ayni: ana dugme(ler) ILK hedef, sonra mod, simge dugmeleri, dil.
+# Eski menu (f_drawTitleMenu) HD olmayan cizim icin (testler, dokular yok) yerinde kalir.
+func f_drawTitleMenuYeni(p_t: float) -> void:
+	var A: Variant = game.acilis_draw
+	var c: Variant = game.draw_context
+	var v_hasSave: bool = J.truth(game.f_loadGame())
+	if not v_hasSave: yeni_onay = false
+	var v_onay: bool = v_hasSave and yeni_onay
+	var v_cx: float = A.KOL_CX
+	var v_bw: float = A.KOL_W
+	var v_bx: float = v_cx - floorf(v_bw / 2.0)
+	var v_ms: bool = game.mod_serbest
+	var v_acik: bool = game.session_system.f_serbestAcik()
+	# dikey yerlesim (mantik px; kolon sagdaki su alani 112..222): kayitsiz [mod][ipucu][BASLA][simgeler], kayitli [mod][DEVAM ET][YENI OYUN][simgeler]
+	var y_mod: float = 110.0 if v_hasSave else 116.0
+	var y_ana: float = 132.0 if v_hasSave else 148.0
+	var y_yeni: float = y_ana + 36.0
+	var y_sim: float = 198.0 if v_hasSave else 190.0
+	var h_sim: float = 20.0 if v_hasSave else 22.0
+	var g: Array
+	# ---- ana dugme(ler)
+	g = A.f_giris(1)
+	c.globalAlpha = g[1]
+	if v_hasSave:
+		if v_onay:
+			# 21. tur (bagimsiz denetim A-03): YENI OYUN kaydi geri alinamaz silerdi: ikinci onay (uyari + VAZGEC / SIL). Kayit yalniz SIL ile silinir.
+			var v_uyari: Array = A.f_satirla(str(game.localization.f_T("İLERLEME SİLİNECEK!")), v_bw)
+			for i in v_uyari.size():
+				game.text_draw.f_txt(v_uyari[i], v_cx + g[0], 126.0 + float(i) * 10.0, "#ff8a7a", {"align": "c", "outline": "#2a0f0b"})
+			var v_wv: float = maxf(46.0, float(game.f_textW("VAZGEÇ")) + 16.0)
+			var v_ws: float = maxf(46.0, float(game.f_textW("SİL")) + 16.0)
+			var v_x1: float = v_cx - floorf((v_wv + 4.0 + v_ws) / 2.0) + g[0]
+			if A.f_dugme(v_x1, 150.0, v_wv, 24.0, "VAZGEÇ", "koyu_sade", true):
+				J.method(game.j_SFX, "uiBack", [])
+				yeni_onay = false
+			if A.f_dugme(v_x1 + v_wv + 4.0, 150.0, v_ws, 24.0, "SİL", "kirmizi_sade"):
+				J.method(game.j_SFX, "ui", [])
+				yeni_onay = false
+				game.f_clearSave()
+				game.session_system.f_resetProgress()
+				game.session_system.f_goIntro()
+		else:
+			if A.f_dugme(v_bx + g[0], y_ana, v_bw, 32.0, "DEVAM ET", "kirmizi", true):
+				J.method(game.j_SFX, "ui", [])
+				game.save_system.f_loadAndGo()
+			var v_wy: float = minf(v_bw, maxf(104.0, float(game.f_textW("YENİ OYUN")) + 24.0))
+			if A.f_dugme(v_cx - floorf(v_wy / 2.0) + g[0], y_yeni, v_wy, 24.0, "YENİ OYUN", "koyu"):
+				J.method(game.j_SFX, "ui", [])
+				yeni_onay = true
+	else:
+		if A.f_dugme(v_bx + g[0], y_ana, v_bw, 32.0, "BAŞLA", "kirmizi", true):
+			J.method(game.j_SFX, "ui", [])
+			game.session_system.f_modBaslat()
+	# ---- mod secici (22. tur: NORMAL | SERBEST; borc / icra yok, ayri kayit). Silme onayi sirasinda gizlenir. Ana dugmelerden SONRA: kumanda "ilk hedef" = BASLA / DEVAM ET
+	if not v_onay:
+		g = A.f_giris(0)
+		c.globalAlpha = g[1]
+		var v_wn: float = maxf(50.0, float(game.f_textW("NORMAL")) + 18.0)
+		var v_wsb: float = maxf(50.0, float(game.f_textW("SERBEST")) + 18.0 + (0.0 if v_acik else 11.0))
+		var v_top: float = v_wn + 2.0 + v_wsb
+		var v_mx: float = clampf(v_cx - floorf(v_top / 2.0), 338.0, A.KOL_SAG - v_top) + g[0]
+		if A.f_dugme(v_mx, y_mod, v_wn, 20.0, "NORMAL", "kirmizi_sade" if not v_ms else "koyu_sade", false, "", v_ms) and v_ms:
+			J.method(game.j_SFX, "ui", [])
+			game.session_system.f_modSec(false)
+		var v_sx: float = v_mx + v_wn + 2.0
+		if v_acik:
+			if A.f_dugme(v_sx, y_mod, v_wsb, 20.0, "SERBEST", "kirmizi_sade" if v_ms else "koyu_sade", false, "", not v_ms) and not v_ms:
+				J.method(game.j_SFX, "ui", [])
+				game.session_system.f_modSec(true)
+			if v_ms and not v_hasSave:
+				game.text_draw.f_txt("borçsuz • icrasız", v_cx + g[0], y_mod + 23.0, "#9ae6a8", {"align": "c", "outline": "#0f2a14"})
+		else:
+			# 23. tur (kullanici: "serbest mod direkt acik olmasin, hikaye modunu bitince acilsin"): KILITLI. Dugme yerinde durur (yerlesim / kumanda hedefi ayni),
+			# soluk + asma kilit; dokununca "bad" sesi + kisa ipucu baloncugu. Kumanda / test hedefi yine "SERBEST" etiketiyle kayitli (yuz etiketsiz cizilir).
+			var v_ctl: Variant = game.get("controls")   # kumanda yalniz platform_game'de var (taban oyun testlerinde yok)
+			if v_ctl != null: v_ctl.add_target(Rect2(v_sx, y_mod, v_wsb, 20.0), "SERBEST")
+			if A.f_dugme(v_sx, y_mod, v_wsb, 20.0, "", "koyu_sade", false, "", true, true):
+				J.method(game.j_SFX, "bad", [])
+				kilit_ipucu = KILIT_IPUCU_SURE
+			A.f_kilitYuz(v_sx, y_mod, v_wsb, 20.0)
+			if kilit_ipucu > 0.0:
+				f_kilitIpucu(v_sx + floorf(v_wsb / 2.0), y_mod)
+				kilit_ipucu = maxf(0.0, kilit_ipucu - (1.0 / 60.0))
+	# ---- simge dugmeleri: SES / REKOR / BASARIM (+ masaustunde TAM EKRAN <-> PENCERE)
+	g = A.f_giris(3)
+	c.globalAlpha = g[1]
+	var v_fs: bool = J.truth(game.f_fsOn())
+	var v_sim: Array = [["SES", "ses"], ["REKOR", "rekor"], ["BAŞARIM", "basarim"]]
+	if not J.truth(game.j_TOUCH): v_sim.append(["PENCERE" if v_fs else "TAM EKRAN", "pencere" if v_fs else "tam"])
+	var v_cw := 28.0
+	var v_gap := 4.0
+	var v_n: int = v_sim.size()
+	var v_sx0: float = v_cx - floorf((float(v_n) * v_cw + float(v_n - 1) * v_gap) / 2.0) + g[0]
+	var v_ust: String = ""
+	for i in v_n:
+		var v_ix: float = v_sx0 + float(i) * (v_cw + v_gap)
+		if J.truth(game.math_utils.f_inRect(J.getv(game.j_IN, "x"), J.getv(game.j_IN, "y"), v_ix, y_sim, v_cw, h_sim)): v_ust = str(v_sim[i][0])
+		if A.f_dugme(v_ix, y_sim, v_cw, h_sim, str(v_sim[i][0]), "koyu_sade", false, str(v_sim[i][1])):
+			J.method(game.j_SFX, "ui", [])
+			match i:
+				0: J.setv(game.j_SESP, "open", true)
+				1: J.setv(game.j_STATS, "open", true)
+				2: J.setv(game.j_BSP, "open", true)
+				_: game.f_fsToggle()
+	if v_ust != "" and g[1] >= 0.95:
+		game.text_draw.f_txt(v_ust, v_cx, y_sim + h_sim + 3.0, "#fbe9b8", {"align": "c", "outline": "#2a1006"})
+	c.globalAlpha = 1.0
+	# ---- dil secici (sabit 172 x 34; kumanda hedefleri platform_game.f_langButtons'ta) + alt satir
+	game.f_langButtons(((float(game.j_W) / float(2.0)) - 86.0), ((game.j_H - J.getv(game.j_VIEW, "bot")) - 38.0))
+	var v_best: Variant = J.getv(game.j_G, "best") if J.truth(J.getv(game.j_G, "best")) else 1.0
+	game.text_draw.f_txt(J.add(game.localization.f_T("En iyi: Gün "), v_best), 476.0, 250.0, "#f2d98f", {"align": "r", "outline": "#1a0c06"})
+	game.text_draw.f_txt("(c) 2026 AION GAME STUDIO", 5.0, 262.0, "#d8c9a4", {"outline": "#1a0c06"})
+	var v_surum: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	if v_surum != "": game.text_draw.f_txt("v" + v_surum, 476.0, 262.0, "#d8c9a4", {"align": "r", "outline": "#1a0c06"})
+	game.effects.f_ftDraw()
 
 # ui.js:622
 func f_drawTitleBasarim(p_t: Variant = null) -> Variant:

@@ -336,3 +336,15 @@ func _closure_swoosh(_args: Array, _captures: Dictionary = {}) -> Variant:
 	game.f_noise(0.15, 0.2, 3400.0, 700.0, 1.8)
 	return null
 
+# aion: AION GAME STUDIO acilis ekrani jingle'i (29. tur, rendering/ui/acilis_draw.gd): yumusak sine pad + yukselen kisa arpej + parlak sonlu cinlama (~1,7 sn,
+# kisik). Musikal ses: perde cesitlemesine GIRMEZ; titresim yok.
+func _closure_aion(_args: Array, _captures: Dictionary = {}) -> Variant:
+	game.f_beep(220.0, 1.6, "sine", 0.05)
+	game.f_beep(330.0, 1.5, "sine", 0.034, null, 0.06)
+	var notalar := [523.0, 659.0, 784.0, 1046.0, 1318.0]
+	for i in notalar.size():
+		game.f_beep(notalar[i], 0.55, "sine", 0.07, null, 0.16 + 0.11 * i)
+		game.f_beep(notalar[i] * 2.0, 0.2, "triangle", 0.016, null, 0.16 + 0.11 * i)
+	game.f_beep(1568.0, 1.1, "sine", 0.06, null, 0.8)
+	game.f_beep(2093.0, 0.9, "sine", 0.028, null, 0.88)
+	return null

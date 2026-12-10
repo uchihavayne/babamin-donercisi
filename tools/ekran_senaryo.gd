@@ -43,7 +43,8 @@
 #   seri / seri_kirik (oyun ici seri gostergesi, --n zincir (7), --k bozulmadan gecen sn (0.2)); seri_kutla (kilometre tasi kare serisi, --n onceki zincir (4), --say N, --adim N)
 #   hikaye (gun sonu hikaye karti: --yazi KIMLIK), epilog_demirkent (kapanis hikayesinin Demirkent sahnesi: --varyant uyum|sifa|direnis, --eksik 1)
 #   borc_bitti (borc bitti karti + "SERBEST MOD ACILDI" duyurusu, 23. tur: --yeni 0 duyuruyu kapatir, --t sn kartin yasi (3.0))
-#   baslik (23. tur: --acik 1 serbest kilidini acar; varsayilan KILITLI; --ipucu 1 kilitli SERBEST'e dokunur)
+#   baslik (23. tur: --acik 1 serbest kilidini acar; varsayilan KILITLI; --ipucu 1 kilitli SERBEST'e dokunur; 29. tur: --onay 1 YENI OYUN silme onayi, --kayit 1 ile)
+#   acilis (29. tur: AION acilisi + baslik sahnesi girisi kare serisi: --ani 0.8,1.8,... acilisin basindan saniyeler, --kayit 0|1)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
 #   firari (28. tur: firari musteri + duvardaki sopa: --faz duvar|kosu|el|vurus|para, --gun N, --kisi N, --x px, --say N, --adim N)
 #   (defter: --sayfa 1-8, --gun N bulunan sayfalarin gunu; yeni_sayfa: --gun N, --sayfa 1-8, --kare N)
@@ -823,6 +824,9 @@ func calis() -> void:
 				g.storage.setItem(g.j_SAVEKEY, JSON.stringify({"day": 5.0, "money": 120.0, "best": 7.0, "sema": g.j_SAVE_SEMA, "prologueSeen": true, "serbest": g.mod_serbest, "debt": 0.0 if g.mod_serbest else 4000000.0}))
 			g.j_G.scene = "title"; g.j_G.sceneT = 5.0
 			await adim(int(arg("--bekle", "30")))
+			if arg("--onay", "0") == "1":   # 29. tur: kayitli yuvada YENI OYUN silme onayi (--kayit 1 ile)
+				g.title_draw.yeni_onay = true
+				await adim(4)
 			if arg("--ipucu", "0") == "1":   # 23. tur: kilitli SERBEST dugmesine gercek dokunus -> "bad" sesi + ipucu baloncugu
 				for r in g.controls.targets:
 					if str(r.label) == "SERBEST":
@@ -856,6 +860,20 @@ func calis() -> void:
 			for i in int(arg("--say", "1")):
 				await kaydet("_%03d" % i)
 				await adim(int(arg("--adim", "45")))
+		"acilis":
+			# AION acilisi + baslik sahnesinin girisi (29. tur, kare serisi): --ani 0.8,1.8,... acilisin basindan saniyeler (virgullu), --kayit 0|1
+			g.storage.path = "res://artifacts/senaryo-acilis-save.json"; g.storage.values = {}
+			if arg("--kayit", "0") == "1":
+				g.storage.setItem(g.j_SAVEKEY, JSON.stringify({"day": 5.0, "money": 120.0, "best": 7.0, "sema": g.j_SAVE_SEMA, "prologueSeen": true, "serbest": false, "debt": 4000000.0}))
+			g.acilis_draw.zorla = true
+			g.acilis_draw.f_sifirla()
+			g.j_G.scene = "title"; g.j_G.sceneT = 5.0
+			var onceki := 0.0
+			for sn in arg("--ani", "0.8,1.8,2.6,3.4,4.2,5.4,6.4").split(","):
+				var hedef := float(sn)
+				await adim(maxi(1, int(round((hedef - onceki) * 60.0))))
+				onceki = hedef
+				await kaydet("_" + sn.replace(".", "_"))
 		"firari":
 			# firari musteri + duvardaki sopa (28. tur): --faz duvar (bekleyen firari: ter damlasi + sopa duvarda) | kosu (kosuyor, sopa nabiz atar) |
 			# el (sopa elde, hedefe nisan) | vurus (vurus kareleri: --say N goruntu (6), --adim N (3)) | para (vurulan sersem + dokulen / dusen paralar)

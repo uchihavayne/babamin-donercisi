@@ -61,6 +61,7 @@ var upgrade_system = preload("res://scripts/systems/upgrade_system.gd").new(self
 
 # Rendering
 var achievement_draw = preload("res://scripts/rendering/ui/achievement_draw.gd").new(self)
+var acilis_draw = preload("res://scripts/rendering/ui/acilis_draw.gd").new(self)   # 29. tur: AION acilisi + yeni baslik ekrani (HD)
 var branch_draw = preload("res://scripts/rendering/ui/branch_draw.gd").new(self)
 var building_draw = preload("res://scripts/rendering/street/building_draw.gd").new(self)
 var character_draw = preload("res://scripts/rendering/character_draw.gd").new(self)

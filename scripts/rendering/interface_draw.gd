@@ -47,6 +47,9 @@ func f_button(p_x: Variant = null, p_y: Variant = null, p_w: Variant = null, p_h
 	v_c1 = game.character_draw.f_shadeCol(v_c0, (1.22 if J.truth(v_over) else 1.0))
 	v_c2 = game.character_draw.f_shadeCol(v_c0, 0.62)
 	v_off = (1.0 if (J.truth(v_over) and J.truth(J.getv(game.j_IN, "down"))) else 0.0)
+	# 29. tur: baslik ekrani kaplamasi (acilis_draw.f_dugme ayarlar): dugme HD kaplamayla cizilir. Kumanda hedefi / yazi izleme kaydi yukarida yapildi.
+	if game.acilis_draw.kaplama != "" and game.acilis_draw.kaplama_ciz(float(v_x), float(v_y), float(v_w), float(v_h), v_label, J.truth(v_over), float(v_off), J.truth(v_hot)):
+		return (J.getv(game.j_IN, "pressed") if J.truth(v_over) else v_over)
 	# REMAKE kancasi: HD dugme (notr 9 dilim, c1/c2 ile modulate)
 	if not J.truth(game.f_hdDugme(v_x, v_y, v_w, v_h, v_c1, v_c2, v_off)):
 		J.setv(game.j_ctx, "globalAlpha", 0.3)

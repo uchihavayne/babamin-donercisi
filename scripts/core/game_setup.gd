@@ -63,6 +63,7 @@ func initialize_game() -> void:
 	game.j_SFX["firari"] = game.audio_cues._closure_firari.bind({})   # 28. tur: firari musteri alarmi / sopa sesleri
 	game.j_SFX["bonk"] = game.audio_cues._closure_bonk.bind({})
 	game.j_SFX["swoosh"] = game.audio_cues._closure_swoosh.bind({})
+	game.j_SFX["aion"] = game.audio_cues._closure_aion.bind({})   # 29. tur: AION GAME STUDIO acilis jingle'i
 	game.audio_cues.f_cesitlendir()   # 27. tur: tekrar eden kisa seslere hafif perde cesitlemesi (Game Feel Lab onerisi; muzikal sesler sabit)
 	game.haptics.bagla(game.j_SFX)   # ses olaylari titresim desenini de tetikler (core/haptics.gd)
 	game.ret_fx.bagla(game.j_SFX)   # 'bad' (reddedilen islem) X isareti + toast sallamasini da tetikler (rendering/ui/ret_fx.gd)
