@@ -1135,7 +1135,7 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 
 **Referans güncellemesi:** 1. gün kartının yerleşimi bilinçli değiştiği için `validation/module-snapshot-baseline.json` içinde **yalnız `new-game-intro` piksel özeti** yenilendi (durum ve kayıt referansı AYNI; `tools/snapshot_tabanini_guncelle.py --yaz`).
 
-**Senin kararın / not:** HUD artık öğretici sırasında **karartılıyor** (sayaç / borç / para da soluk). HUD parlak kalsın istersen tek satır (`tutorial_draw.gd` `v_HUDH`).
+**Senin kararın (28. turda soruya cevap):** HUD öğretici sırasında **karartılıyor** (sayaç / borç / para da soluk) — *"karartma daha iyi, sadece ilgili bölümü aydınlat"*. Davranış aynen kalır; `tutorial_draw.gd` `v_HUDH = 0` bilinçli karardır (HUD'u parlak bırakmak istenirse tek satır, ama karar karartmadır).
 
 **Doğrulama (27. tur, tamamı):**
 
@@ -1157,3 +1157,10 @@ Kaynaklar: [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai), [Godot var
 - **Turşu tepsisi ve dürüm üstündeki turşu dilimleri hâlâ açık yeşil** (kullanıcı şikâyeti simge ve depoyla ilgiliydi); tutarlılık için ileride zeytin tonuna çekilebilir.
 - **Perde çeşitlemesini kulakla deneyemedim** (yalnız aralık / izolasyon testli); beğenmezsen `SES_CESIT` sayılarını düşür ya da listeyi boşalt.
 - **BitKiln / diğer depolar kullanılmadı** (gerekçeler `KARSILASTIRMA.md` 8. bölüm); BitKiln "yedek üretim aracı" olarak not edildi.
+
+## Yirmi sekizinci tur (2026-12-10): turşu KAVANOZU, kaçak müşteri + duvardaki sopa
+
+Kullanıcı (dikte): *"bu pickle iconu olmamış yine hiç pickle gibi değil; bir de bir mekanik daha ekleyelim: arada müşteriler para vermeden kaçmaya çalışsın, duvarda bir sopa olsun, onu alıp müşteriye vurduğumuzda paralar düşsün, tezgâhta toplayalım; daha kaos, daha hızlı, daha farklı olmalı."* Ayrıca iki soruya cevap: öğreticide HUD **karartılsın** (karartma daha iyi); oyunun geliştirilmesi **Godot projesinde** sürer, HTML yalnız test çıktısıdır.
+
+**Turşu kavanozu (1):** 27. turdaki koyu zeytin kornişon 13×10 mantıksal piksele sığınca **koyu bir leke** gibi okunuyordu (tepsideki yığın da aynı koyu tonda olduğundan sorun renk uyumsuzluğu değildi; **şekildi**). Küçük boyutta en tanınır turşu simgesi **kavanoz**: altın kapak, açık camsı gövde, soluk salamura, içinde **üç dikey tümsekli yeşil turşu**, sol yanda cam parlaması. Aynı çizim DEPO satırında, hazırlama şeridinde, sipariş balonunun çipinde (ve kırmızı çizgili "turşusuz" halinde), `ikon_yok_*` halkasında ve 25×12'lik mini simgede kullanılır; parçalar **aynı dikdörtgenler ve çapalarla** (`atlas.json` DEĞİŞMEDİ) `tools/ikon_tursu.py` ile yeniden çizildi. Hepsi gerçek boyutta oyunda görüldü (DEPO "Turşu 100/100" satırı, sipariş balonu). Testler: `depo_ikon` 12, `depo_ikon_visual` 13 kontrol (eski koyu zeytin paleti artık yok kontrolü dahil). `module_snapshot` referansı DEĞİŞMEDİ (turşu pikselleri o sahnelerde görünmüyor).
+

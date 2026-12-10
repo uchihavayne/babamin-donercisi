@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Turşu simgelerini yeniden çizer (27. tur; kullanıcı: "şu görsel hiç pickle turşuya benzemiyor").
+"""Turşu simgelerini yeniden çizer.
+
+28. TUR (kullanıcı: "bu pickle iconu olmamış yine hiç pickle gibi değil"): koyu zeytin kornişon (27. tur, --stil kornison) 13x10 mantıksal pikselde
+okunmuyordu (koyu bir leke). Yeni varsayılan --stil kavanoz: TURŞU KAVANOZU (altın kapak, açık cam, tuzlu su, içinde dikey tümsekli yeşil turşular).
+Gerçek boyutta (2x) ve komşu simgelerle (domates, biber, yoğurt) yan yana denendi; kavanoz biberle karışmıyor ve "turşu" için en çok bilinen işaret.
+Üç boyut: büyük (mal / DEPO), orta (sipariş çipi), küçük (halka / mini). Çerçeveler yine komşu yoğurt parçalarından alınır.
+
+27. TUR (kullanıcı: "şu görsel hiç pickle turşuya benzemiyor") — eski kornişon stili:
 
 Eski turşu simgesi taze salatalıktı (parlak yeşil, pürüzsüz, koca bir dilim). Yenisi KORNİŞON turşusudur: koyu zeytin yeşili, tümsekli
 kabuk (açık nokta + altında koyu gölge noktası), yuvarlak uçlar, yanında kesilmiş bir dilim (açık sarı-yeşil et, çekirdek halkası).
@@ -13,7 +20,7 @@ simgelerden (yoğurt) alınır, böylece Blender gerekmez ve çerçeve piksel pi
     ikon_yok_pickle       26x26  eski tip "istemiyorum" halkası (kırmızı halka + çapraz, küçük simge)
     ikon_pickle           25x12  küçük liste / telefon simgesi (1 px koyu kontur)
 
-Kullanım (proje kökünden):  python3 tools/ikon_tursu.py [--onizleme DOSYA.png] [--kuru]
+Kullanım (proje kökünden):  python3 tools/ikon_tursu.py [--stil kavanoz|kornison] [--onizleme DOSYA.png] [--kuru]
 Gereken: Pillow. Atlas PNG'sini yerinde günceller; sonra `godot --headless --path . --import` çalıştırın (paketle.sh yapar).
 Tekrarlanabilir: aynı girdi -> aynı çıktı (rastgele sayı yok); komşu çerçeve parçalarına (yoğurt) dokunulmaz, bu yüzden betik
 istediğiniz kadar çalıştırılabilir. Tasarım için görsel referans: PixelFood (CC0, rakkarage) "Pickle" simgesi — koyu zeytin gövde,
@@ -209,6 +216,92 @@ def tursu(W, H, olcek=1.0, kontur_var=True, ofs=(1.0, 1.0), aralik=3.0, mini=Fal
     return kontur(img, (MINI_KONTUR if mini else None)) if kontur_var else img
 
 
+KAV = {
+    "cam": (0xe2, 0xf1, 0xf2), "cam_k": (0xa9, 0xc9, 0xd2), "cam_i": (0xff, 0xff, 0xff),
+    "kap": (0xe2, 0xa9, 0x2f), "kap_k": (0xa0, 0x6c, 0x18), "kap_i": (0xf6, 0xd4, 0x6a), "kap_o": (0xc8, 0x8a, 0x22),
+    "sal": (0xe6, 0xee, 0xa8), "sal_k": (0xcb, 0xd8, 0x80),
+    "t_isik": (0x86, 0xc9, 0x3c), "t_orta": (0x4f, 0x9a, 0x28), "t_koyu": (0x2f, 0x6a, 0x1a), "t_tum": (0xc8, 0xee, 0x7a),
+}
+
+
+def _kapsul_dikey(p, W, H, x0, x1, y0, y1):
+    """dikey kapsül (turşu): sol yarı açık, sağ yarı koyu, ortada tümsek noktaları"""
+    r = (x1 - x0) / 2.0
+    cx = (x0 + x1) / 2.0
+    ya, yb = y0 + r, y1 - r
+    for y in range(max(0, int(y0)), min(H, int(y1) + 1)):
+        for x in range(max(0, int(x0)), min(W, int(x1) + 1)):
+            px, py = x + 0.5, y + 0.5
+            if px < x0 or px > x1 or py < y0 or py > y1:
+                continue
+            t = max(0.0, min(1.0, (py - ya) / (yb - ya))) if yb > ya else 0.0
+            cy = ya + t * (yb - ya)
+            d = math.hypot(px - cx, py - cy)
+            if d > r:
+                continue
+            yan = (px - cx) / r
+            ad = "t_isik" if yan < -0.30 else ("t_koyu" if yan > 0.45 else "t_orta")
+            p[x, y] = KAV[ad] + (255,)
+    for yy in range(int(y0) + 2, int(y1) - 1, 3):
+        xx = int(cx) + (1 if ((yy - int(y0)) // 3) % 2 else 0)
+        if x0 <= xx <= x1 and p[xx, yy][3] > 0:
+            p[xx, yy] = KAV["t_tum"] + (255,)
+
+
+def kavanoz(W, H, gw, gh, ofs=(0, 0), kontur_var=True, kontur_alfa=KONTUR_ALFA, kontur_renk=None):
+    """Turşu kavanozu. gw: cam gövde genişliği, gh: kapak dahil toplam yükseklik (piksel). W x H tuvale ofs ile yerleşir."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    p = img.load()
+    ox, oy = ofs
+    kap_h = 3 if gh >= 13 else 2
+    boyun = 1
+    gov_h = gh - kap_h - boyun
+    # gövde: dikdörtgen (köşeler 1 px kırık), boyun: 2 px içeride, kapak: boyun genişliğinde
+    gx0, gx1 = ox, ox + gw - 1
+    gy0 = oy + kap_h + boyun
+    gy1 = oy + gh - 1
+    for y in range(gy0, gy1 + 1):
+        for x in range(gx0, gx1 + 1):
+            if (y == gy0 or y == gy1) and (x == gx0 or x == gx1):
+                continue
+            p[x, y] = KAV["cam"] + (255,)
+    for y in range(oy + kap_h, gy0):
+        for x in range(gx0 + 1, gx1):
+            p[x, y] = KAV["cam"] + (255,)
+    for y in range(oy, oy + kap_h):
+        for x in range(gx0 + 1, gx1):
+            ad = "kap_i" if y == oy else ("kap_k" if y == oy + kap_h - 1 else "kap")
+            p[x, y] = KAV[ad] + (255,)
+    if kap_h >= 3:
+        p[gx0 + 2, oy + 1] = KAV["kap_i"] + (255,)
+    # tuzlu su (gövdenin içi, üstte 1 px hava)
+    sy0 = gy0 + (2 if gov_h >= 9 else 1)
+    for y in range(sy0, gy1):
+        for x in range(gx0 + 1, gx1):
+            p[x, y] = KAV["sal_k" if y == sy0 else "sal"] + (255,)
+    # turşular: dikey, 3 (geniş) ya da 2 (dar); ortadaki biraz kısa
+    iw = gx1 - gx0 - 1                      # su genişliği
+    n = 3 if gw >= 16 else 2
+    pw = max(2, (iw - 2 - (n - 1)) // n)
+    ust = sy0 + 1
+    alt = gy1 - 1
+    toplam = n * pw + (n - 1)
+    x = gx0 + 1 + (iw - toplam) // 2
+    for i in range(n):
+        y0 = ust + (2 if (n == 3 and i == 1) else 0)
+        _kapsul_dikey(p, W, H, x, x + pw - 0.01, y0, alt + 0.99)
+        x += pw + 1
+    # cam parlaması (sol kenar) ve alt kenar gölgesi
+    for y in range(gy0 + 1, gy1 - 1):
+        if p[gx0 + 1, y][0:3] in (KAV["sal"], KAV["sal_k"]):
+            p[gx0 + 1, y] = KAV["cam_i"] + (255,)
+    for x in range(gx0 + 1, gx1):
+        p[x, gy1] = KAV["cam_k"] + (255,)
+    if kontur_var:
+        return kontur(img, kontur_renk, kontur_alfa)
+    return img
+
+
 def bbox(img):
     px = img.load()
     xs, ys = [], []
@@ -268,8 +361,25 @@ def yapistir(cerc, spr, merkez, dolgu):
     return cerc
 
 
-def uret(atlas, adlar):
+def uret_kavanoz(atlas, adlar):
+    """28. tur: turşu kavanozu (büyük: mal / DEPO, orta: sipariş çipi, küçük: halka / mini)"""
+    out = {}
+    out["ikon_mal_pickle"] = kavanoz(26, 21, 18, 19, ofs=(4, 1))
+    krem = cerceve(atlas, adlar, "ikon_cip_yogurt", KREM_CERCEVE, KREM_DOLGU)
+    orta = kavanoz(26, 21, 16, 17, ofs=(5, 2), kontur_var=False)
+    out["ikon_cip_pickle"] = yapistir(krem, orta, (15.5, 16.0), KREM_DOLGU)
+    pembe = cerceve(atlas, adlar, "ikon_cip_yogurt_yok", PEMBE_CERCEVE, PEMBE_DOLGU)
+    out["ikon_cip_pickle_yok"] = capraz_ekle(yapistir(pembe, orta, (15.5, 16.0), PEMBE_DOLGU))
+    halka = cerceve(atlas, adlar, "ikon_yok_yogurt", HALKA_CERCEVE, HALKA_DOLGU)
+    out["ikon_yok_pickle"] = yapistir(halka, kavanoz(26, 21, 11, 13, ofs=(7, 4), kontur_var=False), (12.5, 14.5), HALKA_DOLGU)
+    out["ikon_pickle"] = kavanoz(25, 12, 9, 10, ofs=(8, 1), kontur_renk=MINI_KONTUR, kontur_alfa=150)
+    return out
+
+
+def uret(atlas, adlar, stil="kavanoz"):
     """{parça adı: Image} — yeni turşu parçaları"""
+    if stil == "kavanoz":
+        return uret_kavanoz(atlas, adlar)
     out = {}
     out["ikon_mal_pickle"] = tursu(26, 21)
     # sipariş çipi: eski simge (5,8)-(25,24) -> merkez (15,16); yeni simge biraz küçük (0.92) ki çerçevede rahat dursun
@@ -288,10 +398,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--onizleme", help="yeni parçaların büyütülmüş önizlemesini bu PNG dosyasına yaz")
     ap.add_argument("--kuru", action="store_true", help="atlası yazma, yalnız üret ve (varsa) önizle")
+    ap.add_argument("--stil", choices=["kavanoz", "kornison"], default="kavanoz", help="kavanoz (28. tur, varsayılan) ya da kornison (27. tur)")
     a = ap.parse_args()
     adlar = json.load(open(ATLAS_JSON, encoding="utf-8"))["parca"]
     atlas = Image.open(ATLAS_PNG).convert("RGBA")
-    yeni = uret(atlas, adlar)
+    yeni = uret(atlas, adlar, a.stil)
     for ad, im in yeni.items():
         w, h = adlar[ad][2], adlar[ad][3]
         if im.size != (w, h):

@@ -3,7 +3,7 @@
 # ve kapali (eski: elle cizilmis ovaller; yalniz o kanca kapanir, gerisi HD kalir):
 #  1) cekmece 6 satir (turşu, yogurt, ayran, tatli, domates, biber); her satirin simge hucresi iki karede FARKLI (yeni sprite cizildi)
 #  2) farklar yalniz simge hucrelerinin icinde: panelin geri kalani (metin, cubuk, cerceve) iki karede BIREBIR ayni
-#  3) turşu satirinda atlas sprite'inin tumsek pikselleri (koyu / acik) tam renkte var; eski cizimde yok
+#  3) turşu satirinda atlas sprite'inin KAVANOZ pikselleri (altin kapak, yesil turşu) tam renkte var; eski cizimde yok (28. tur: kavanoz)
 #  4) her simge hucrenin icinde ve metinden (x+20) once biter; satir arka planindan farkli pikseller yeterince cok (bos hucre yok)
 #   godot --path . --script tests/depo_ikon_visual.gd --quit-after 3000 -- --test --gpu-test
 extends SceneTree
@@ -12,8 +12,8 @@ var g: Node
 var G: Dictionary
 var failures: Array[String] = []
 var checks := 0
-const TUM_K := Color8(0x2a, 0x36, 0x0c)
-const TUM_A := Color8(0xb9, 0xc5, 0x5c)
+const KAPAK := Color8(0xe2, 0xa9, 0x2f)    # tools/ikon_tursu.py KAV: altin kapak
+const TURSU := Color8(0x4f, 0x9a, 0x28)    # kavanozdaki turşunun orta yesili
 
 func _initialize() -> void:
 	create_timer(170.0).timeout.connect(func() -> void: print("BEKCI"); quit(2))
@@ -143,10 +143,10 @@ func run() -> void:
 	check(disinda == 0, "yalniz simge hucreleri degisti: panelin geri kalani iki karede ayni (%d farkli piksel)" % disinda)
 	# turşu satiri: atlas sprite'inin tumsek pikselleri tam renkte
 	var tursu := hucreler[0]
-	var kb := say(yeni, tursu, TUM_K)
-	var ac := say(yeni, tursu, TUM_A)
-	check(kb >= 8 and ac >= 5, "turşu satirinda atlas sprite'inin tumsekleri (koyu %d, acik %d)" % [kb, ac])
-	check(say(eski, tursu, TUM_K) == 0, "eski elle cizilmis turşu ovalinde tumsek pikseli yok (%d)" % say(eski, tursu, TUM_K))
+	var kb := say(yeni, tursu, KAPAK)
+	var ac := say(yeni, tursu, TURSU)
+	check(kb >= 10 and ac >= 30, "turşu satirinda atlas kavanozunun pikselleri (altin kapak %d, yesil turşu %d)" % [kb, ac])
+	check(say(eski, tursu, KAPAK) == 0 and say(eski, tursu, TURSU) == 0, "eski elle cizilmis turşu ovalinde kavanoz pikseli yok (%d / %d)" % [say(eski, tursu, KAPAK), say(eski, tursu, TURSU)])
 	print("DEPO IKON GPU ", JSON.stringify({"checks": checks, "failures": failures}))
 	for f in failures: push_error(f)
 	quit(0 if failures.is_empty() else 1)

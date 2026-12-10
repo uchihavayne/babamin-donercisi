@@ -1,8 +1,10 @@
-# DEPO (cekmece) SIMGELERI + TURSU SPRITE'I (27. tur). Kullanici: "su gorsel hic pickle / tursuya benzemiyor, storagedaki seylerde daha duzgun gorseller kullan".
-# Eskiden: tursu simgesi taze salatalikti (puruzsuz, parlak); DEPO satirlarinda elle cizilmis oval lekeler vardi.
-# Simdi: atlasta (assets/remake/ikon/atlas.png, tools/ikon_tursu.py) tumsekli korniso tursusu + kesik dilim; DEPO satiri hazirlama seridindeki ile AYNI sprite'i kullanir.
+# DEPO (cekmece) SIMGELERI + TURSU SPRITE'I (27. + 28. tur). Kullanici: "su gorsel hic pickle / tursuya benzemiyor" (27), "bu pickle iconu olmamis yine hic pickle
+# gibi degil" (28). Eskiden: taze salatalik (27 oncesi) ve koyu zeytin kornison (27): 13x10 mantiksal pikselde koyu bir leke gibi okunuyordu.
+# Simdi (28): TURSU KAVANOZU (altin kapak, acik cam, tuzlu su, icinde dikey tumsekli yesil tursular); atlas: assets/remake/ikon/atlas.png, tools/ikon_tursu.py.
+# DEPO satiri hazirlama seridindeki ile AYNI sprite'i kullanir.
 #  1) DEPO: cekmecedeki her kalem (6 malzeme) icin atlas parcasi var, sprite 20x20'lik hucrenin icinde ve metinden (x+20) onceki alanda; hepsi satir ortasinda
-#  2) turşu parcalari (mal / cip / cip_yok / yok / liste): boyut ve sabit noktalar degismedi (atlas.json ile ayni), tumsekli doku var (koyu + acik tumsek pikselleri)
+#  2) turşu parcalari (mal / cip / cip_yok / yok / liste): boyut ve sabit noktalar degismedi (atlas.json ile ayni); kavanoz renkleri (kapak, cam, salamura, tursu, tumsek) var,
+#     eski koyu zeytin kornison paleti YOK
 #  3) "istemiyorum" cipinde kirmizi capraz cizgi simgenin USTUNDE ve kesintisiz; "istiyor" cipinde cizgi yok
 #  4) yogurt cipi / halkasi (komsu cerceve) bozulmadi: yogurt hala orada
 #   godot --headless --path . --script tests/depo_ikon.gd --quit-after 3000 -- --test
@@ -17,8 +19,13 @@ func check(ok: bool, label: String) -> void:
 	checks += 1
 	if not ok: failures.append(label); push_error(label)
 
-const TUM_K := Color8(0x2a, 0x36, 0x0c)    # tools/ikon_tursu.py PAL tum_k: tumsegin koyu golge noktasi
-const TUM_A := Color8(0xb9, 0xc5, 0x5c)    # tum_a: tumsegin acik noktasi
+# tools/ikon_tursu.py KAV paleti (28. tur kavanoz)
+const KAPAK := [Color8(0xe2, 0xa9, 0x2f), Color8(0xf6, 0xd4, 0x6a), Color8(0xa0, 0x6c, 0x18)]     # altin kapak: orta, isik, golge
+const CAM := Color8(0xe2, 0xf1, 0xf2)
+const SALAMURA := Color8(0xe6, 0xee, 0xa8)
+const TURSU := [Color8(0x86, 0xc9, 0x3c), Color8(0x4f, 0x9a, 0x28), Color8(0x2f, 0x6a, 0x1a)]     # tursu: isik, orta, koyu
+const TUMSEK := Color8(0xc8, 0xee, 0x7a)
+const ESKI_KORNISON := [Color8(0x68, 0x78, 0x26), Color8(0x2a, 0x36, 0x0c), Color8(0xb9, 0xc5, 0x5c)]   # 27. tur koyu zeytin kornison (artik YOK)
 const CAPRAZ := Color8(216, 72, 58)        # "istemiyor" cipinin capraz cizgisi
 
 func sayi(im: Image, p: Array, renk: Color) -> int:
@@ -65,13 +72,33 @@ func run() -> void:
 	check(boyut == "", "the pickle atlas parts keep their size and anchor (other code positions them by these):%s" % boyut)
 	var im: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/remake/ikon/atlas.png"))
 	check(im != null and im.get_width() == 1024 and im.get_height() == 65, "the icon atlas is still 1024x65")
+	# 28. tur: kavanoz renk sayilari (olculen degerlerin ~%60'i; "yok" cipinde / halkada capraz cizgi bir kismini orter)
+	var asgari := {
+		"ikon_mal_pickle": {"kapak": 30, "tursu": 60, "cam": 40, "salamura": 30, "tumsek": 4},
+		"ikon_cip_pickle": {"kapak": 28, "tursu": 45, "cam": 35, "salamura": 22, "tumsek": 3},
+		"ikon_cip_pickle_yok": {"kapak": 20, "tursu": 30, "cam": 25, "salamura": 15, "tumsek": 2},
+		"ikon_yok_pickle": {"kapak": 12, "tursu": 10, "cam": 12, "salamura": 2, "tumsek": 0},
+		"ikon_pickle": {"kapak": 8, "tursu": 8, "cam": 12, "salamura": 4, "tumsek": 0},
+	}
 	var doku := ""
-	for ad in ["ikon_mal_pickle", "ikon_cip_pickle", "ikon_cip_pickle_yok", "ikon_pickle"]:
-		var kb := sayi(im, parcalar[ad], TUM_K)
-		var ac := sayi(im, parcalar[ad], TUM_A)
-		var en_az := 3 if ad == "ikon_pickle" else 8     # 25x12'lik liste simgesi daha kucuk: daha az tumsek
-		if kb < en_az or ac < en_az - 2: doku += " %s(koyu %d, acik %d)" % [ad, kb, ac]
-	check(doku == "", "the pickle sprites carry the warty gherkin skin (dark + light bump pixels), not a smooth cucumber:%s" % doku)
+	var eski := ""
+	for ad in asgari:
+		var p: Array = parcalar[ad]
+		var kapak := 0
+		for c in KAPAK: kapak += sayi(im, p, c)
+		var tursu := 0
+		for c in TURSU: tursu += sayi(im, p, c)
+		var a: Dictionary = asgari[ad]
+		var cam := sayi(im, p, CAM)
+		var sal := sayi(im, p, SALAMURA)
+		var tum := sayi(im, p, TUMSEK)
+		if kapak < a.kapak or tursu < a.tursu or cam < a.cam or sal < a.salamura or tum < a.tumsek:
+			doku += " %s(kapak %d, tursu %d, cam %d, salamura %d, tumsek %d)" % [ad, kapak, tursu, cam, sal, tum]
+		var eskin := 0
+		for c in ESKI_KORNISON: eskin += sayi(im, p, c)
+		if eskin > 0: eski += " %s(%d)" % [ad, eskin]
+	check(doku == "", "the pickle sprites are the pickle JAR (gold lid, glass, brine, green pickles with bumps):%s" % doku)
+	check(eski == "", "the old dark-olive gherkin palette is gone from every pickle sprite:%s" % eski)
 	# ---- 3) capraz cizgi
 	var p_yok: Array = parcalar["ikon_cip_pickle_yok"]
 	var eksik := 0
