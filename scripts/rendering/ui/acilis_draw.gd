@@ -162,8 +162,82 @@ func f_baslikCiz(t: float) -> bool:
 	return true
 
 # ------------------------------------------------------------------ sahne
-func f_sahne(_t_: float) -> void:
+func f_sahne(t: float) -> void:
 	game.draw_context.texture_hd(_tex["arka"], Rect2(0, 0, 960, 540), 0.0, 0.0)
+	f_canli(t)
+
+# deterministik sozde rastgele sayi [0,1): i. oge, k. ozellik (rastgele durumu kullanmaz: ayni zamanda ayni kare)
+static func _h(i: int, k: int) -> float:
+	return absf(fmod(sin(float(i) * 12.9898 + float(k) * 78.233) * 43758.5453, 1.0))
+
+# canli sahne (hepsi HD, arka planin ustune; konumlar referans_isle.py'nin acilis.json "canli" listesinden): yildizlar parildar, karsi kiyi pencere isiklari
+# nabiz atar / bir kismi sonup yanar, tentenin ip isiklari isil isil, ayin hale nefesi, suda isiltilar, arada bir kayan yildiz. Durumsuz (t'nin fonksiyonu).
+func f_canli(t: float) -> void:
+	var cl: Variant = _meta.get("canli")
+	if not (cl is Dictionary): return
+	var c: Variant = game.draw_context
+	var a0: float = clampf(float(c.globalAlpha), 0.0, 1.0)
+	# --- yildizlar: arada parlayip carpi seklinde isildar
+	var yil: Array = cl.yildiz
+	for i in yil.size():
+		var p: float = pow(maxf(0.0, sin(t * (0.8 + _h(i, 2) * 1.5) + _h(i, 1) * TAU)), 3.0)
+		if p < 0.15: continue
+		var x: float = float(yil[i][0])
+		var y: float = float(yil[i][1])
+		var uz: float = 2.0 + floorf(p * 3.0)
+		c.globalAlpha = a0 * p
+		c.rect_hd(x - uz, y, uz * 2.0 + 1.0, 1.0, Color(1.0, 0.97, 0.85))
+		c.rect_hd(x, y - uz, 1.0, uz * 2.0 + 1.0, Color(1.0, 0.97, 0.85))
+		c.globalAlpha = a0 * p * 0.5
+		c.rect_hd(x - 1.0, y - 1.0, 3.0, 3.0, Color(1.0, 0.95, 0.8))
+	# --- karsi kiyi / siluet pencere isiklari: nabiz; "kapanir" olanlar ~14 sn'de bir kisa sure sonup tekrar yanar
+	var isik: Array = cl.isik
+	for i in isik.size():
+		var s: Array = isik[i]
+		var x: float = float(s[0])
+		var y: float = float(s[1])
+		var w: float = float(s[2])
+		var h: float = float(s[3])
+		if int(s[4]) == 1 and fmod(t * 0.07 + _h(i, 5), 1.0) < 0.16:
+			var cc: int = int(s[5])
+			c.globalAlpha = a0 * 0.9
+			c.rect_hd(x, y, w, h, Color8((cc >> 16) & 255, (cc >> 8) & 255, cc & 255))
+			continue
+		var p2: float = 0.5 + 0.5 * sin(t * (0.5 + _h(i, 3) * 1.3) + _h(i, 4) * TAU)
+		c.globalAlpha = a0 * (0.08 + 0.34 * p2)
+		c.rect_hd(x, y, w, h, Color(1.0, 0.95, 0.72))
+	# --- tentenin alti ip isiklari: yumusak sicak hale (mantik px)
+	var amp: Array = cl.ampul
+	for i in amp.size():
+		var p3: float = 0.82 + 0.18 * sin(t * 1.9 + float(i) * 1.3)
+		for k in 3:
+			c.globalAlpha = a0 * p3 * (0.05 + 0.025 * float(k))
+			game.f_disc(float(amp[i][0]) / 2.0, float(amp[i][1]) / 2.0, 9.0 - 3.0 * float(k), "#ffcf6a")
+	# --- ay: yavas nefes alan hale
+	var ay: float = 0.75 + 0.25 * sin(t * 1.05)
+	for k in 3:
+		c.globalAlpha = a0 * ay * (0.022 + 0.012 * float(k))
+		game.f_disc(414.0, 28.0, 24.0 - 5.5 * float(k), "#ffe9a0")
+	# --- su: kisa isiltilar (ust su seridi + alt su)
+	for i in 44:
+		var u: float = fmod(t / (1.7 + _h(i, 6) * 2.6) + _h(i, 7), 1.0)
+		var p4: float = sin(u * PI)
+		p4 = p4 * p4 * p4
+		if p4 < 0.12: continue
+		var y2: float = (404.0 + _h(i, 9) * 32.0) if _h(i, 8) > 0.45 else (248.0 + _h(i, 9) * 24.0)
+		c.globalAlpha = a0 * p4 * 0.85
+		c.rect_hd(700.0 + _h(i, 10) * 255.0, y2, 2.0 + floorf(_h(i, 11) * 3.0), 1.0, Color(0.85, 0.92, 1.0))
+	# --- kayan yildiz: 13 sn'de bir, gokyuzunun bos bolgesinde
+	var kk: int = int(floor(t / 13.0))
+	var uk: float = (t - float(kk) * 13.0 - 5.0) / 0.85
+	if uk >= 0.0 and uk <= 1.0:
+		var hx: float = 585.0 + _h(kk, 20) * 190.0 - 110.0 * uk
+		var hy: float = 16.0 + _h(kk, 21) * 40.0 + 48.0 * uk
+		var sol: float = sin(uk * PI)
+		for j in 14:
+			c.globalAlpha = a0 * sol * pow(1.0 - float(j) / 14.0, 1.5)
+			c.rect_hd(hx + 2.3 * float(j), hy - 1.0 * float(j), 2.0, 1.0, Color(1.0, 0.97, 0.85))
+	c.globalAlpha = a0
 
 # ------------------------------------------------------------------ AION acilis ekrani
 func f_logoEkrani(e: float) -> void:

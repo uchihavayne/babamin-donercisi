@@ -7,6 +7,7 @@ Asamalar (hepsi 1672x941 tam boyutta yapilir, SONRA 960x540 oyun izgarasina kucu
   2. yildizlari ayir        gokyuzundeki yildizlar arka plandan cikarilir, ayri parlayan parcalar olarak verilir (oyunda yanip soner)
   3. dugme kaplamasi        kirmizi + koyu dugme cercevesi (icerik silinmis), 3 dilimli
   4. AION logosu            acilis ekrani icin seffaf kesim (+ altin hale + parlak "parilti" kopyasi)
+  5. canli noktalar         yildizlar + uzak pencere isiklari + ip isik yerleri (acilis.json "canli"; oyunda yanip soner)
 Yalnizca numpy + Pillow kullanilir.
 """
 import json
@@ -275,6 +276,51 @@ def yildizlari_ayir(im):
     return out, yildizlar, gen
 
 
+# ------------------------------------------------------------------ 5. canli noktalar (oyunda yanip sonen yildiz / pencere isiklari)
+UZAK_BOLGE = [(600, 100, 960, 240), (150, 90, 330, 215)]   # 960x540 izgarasinda: karsi kiyi (cami, kopru, evler) + sol siluet (kule, evler)
+AMPUL_YERLERI = [(259, 325), (404, 327), (485, 327), (545, 327), (609, 324), (676, 328)]   # tentenin altindaki 6 ip isik (elle; algilama 2'sini kucuk buluyor)
+
+
+def canli_noktalar(im):
+    """Oyunda parlayip sonen noktalar: {"yildiz": [[x, y, r], ...], "isik": [[x, y, genislik, yukseklik, kapanir, kapali_renk(0xRRGGBB)], ...], "ampul": [[x, y], ...]} (960x540 piksel)."""
+    H, W, _ = im.shape
+    olcek = HEDEF[0] / W
+    _, yildizlar, _ = yildizlari_ayir(im)
+    yil = []
+    for x0, y0, x1, y1, a in yildizlar:
+        r = max(1, int(round(max(x1 - x0, y1 - y0) * olcek / 2.0)))
+        yil.append([int(round((x0 + x1) / 2.0 * olcek)), int(round((y0 + y1) / 2.0 * olcek)), r])
+    lum = im @ np.array([0.3, 0.59, 0.11], np.float32)
+    mx = im.max(axis=2)
+    sic = (im[..., 0] - im[..., 2]) / np.maximum(mx, 1.0)
+    maske = (sic > 0.30) & (lum > 150) & (mx > 190)
+    # yalniz uzak bolgeler (tum resimde etiketlemek yavas ve gereksiz)
+    sinirli = np.zeros_like(maske)
+    for x0, y0, x1, y1 in UZAK_BOLGE:
+        sinirli[int(y0 / olcek):int(y1 / olcek), int(x0 / olcek):int(x1 / olcek)] = True
+    et, n = etiketle(maske & sinirli)
+    isik = []
+    for i in range(1, n + 1):
+        ys, xs = np.where(et == i)
+        a = len(ys)
+        w, h = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+        if a < 3 or a > 90 or w > 12 or h > 12 or a < 0.55 * w * h:
+            continue    # buyuk / duzensiz lekeler (minare isigi, kiyi yansimasi) kutu olarak parlatilirsa hayalet dikdortgen gibi gorunur
+        bx, by = int(round(xs.min() * olcek)), int(round(ys.min() * olcek))
+        bw, bh = max(1, int(round(w * olcek))), max(1, int(round(h * olcek)))
+        # cevre halkasinin ortanca rengi: "isik sondu" gorunumu icin
+        y0, y1, x0, x1 = max(ys.min() - 3, 0), min(ys.max() + 4, H), max(xs.min() - 3, 0), min(xs.max() + 4, W)
+        halka = np.ones((y1 - y0, x1 - x0), bool)
+        halka[3:3 + h, 3:3 + w] = False
+        halka &= ~(maske[y0:y1, x0:x1])
+        px = im[y0:y1, x0:x1][halka] if halka.any() else np.array([[26.0, 22.0, 60.0]])
+        med = np.median(px, axis=0)
+        renk = (int(med[0]) << 16) | (int(med[1]) << 8) | int(med[2])
+        kapanir = 1 if (len(isik) % 4 == 0 and a >= 6 and not (bx > 835 and 130 < by < 205)) else 0   # kopru isiklari hep yanik
+        isik.append([bx, by, bw, bh, kapanir, renk])
+    return {"yildiz": yil, "isik": isik, "ampul": [list(p) for p in AMPUL_YERLERI]}
+
+
 # ------------------------------------------------------------------ 3. dugme kaplamalari
 def alfa_cikar(orj, zemin, esik=20.0):
     """Cerceve (opak) + yumusak golge icin RGBA: orj uzerindeki cerceveyi, temiz zemine gore ayirir"""
@@ -440,6 +486,8 @@ if __name__ == "__main__":
     hrgba = np.dstack([np.full(al.shape, 255.0), np.full(al.shape, 196.0), np.full(al.shape, 92.0), hale])
     Image.fromarray(np.clip(hrgba + 0.5, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(cikti, "aion_hale.png"), optimize=True)
     meta["aion"] = {"w": buyuk.width, "h": buyuk.height, "pay": pay}
+
+    meta["canli"] = canli_noktalar(im)
 
     with open(os.path.join(cikti, "acilis.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
