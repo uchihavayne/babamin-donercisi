@@ -100,7 +100,7 @@ func run() -> void:
 	tus_t(); step(3)
 	check(game.J.truth(game.j_G.test), "in a dev build the T key opens the console")
 	# ---- 2) yerleşim
-	var etiketler := ["DEFTER+", "DEFTER HEPS", "GÜN +10", "İTİBAR", "ELEŞTİRMEN", "ACELE", "MÜFETTİŞ"]
+	var etiketler := ["DEFTER+", "DEFTER HEPS", "GÜN +10", "İTİBAR", "ELEŞTİRMEN", "ACELE", "MÜFETTİŞ", "KAÇAK"]
 	var kutular: Array[Rect2] = []
 	var panel := Rect2(float(game.j_TESTP.x), float(game.j_TESTP.y), float(game.j_TESTP.w), float(game.j_TESTP.h))
 	for e in etiketler:
@@ -170,6 +170,43 @@ func run() -> void:
 	tikla("MÜFETTİŞ")
 	check(game.j_G.inspect is Dictionary and str(game.j_G.inspect.state) in ["wait", "in", "check"], "MÜFETTİŞ sends the inspector to the door (%s)" % [game.j_G.inspect])
 	check(not game.J.truth(game.j_G.test), "and closes the console")
+	# ---- 3e2) KAÇAK (28. tur): siparis veren bir kacak musteri; sopa gorunur olur (gun 3'ten once de, kacak varken)
+	fresh(2.0); panel_ac()
+	game.firari_system.zar_test = 1.0   # kendiliginden kacak uretilmesin: yalniz dugme
+	check(not game.firari_system.f_gorunur(), "day 2, no runaway: the wall club is hidden")
+	tikla("KAÇAK")
+	check(game.j_G.customers.size() == 1 and game.J.truth(game.j_G.customers[0].get("firari")), "KAÇAK brings one runaway customer")
+	check(not game.J.truth(game.j_G.test), "and closes the console")
+	check(game.firari_system.f_aktif() and game.firari_system.f_gorunur(), "with a runaway around the wall club shows up (even before day 3)")
+	var kacak_c: Dictionary = game.j_G.customers[0]
+	check(not game.J.truth(kacak_c.get("acele")) and not game.J.truth(kacak_c.get("elestirmen")) and not game.J.truth(kacak_c.get("homeless")), "the runaway is a plain customer")
+	fresh(1.0); panel_ac()
+	game.j_G.tut = 0   # ogretici suruyor
+	tikla("KAÇAK")
+	check(game.j_G.customers.is_empty() and game.J.truth(game.j_G.test), "during the tutorial KAÇAK refuses: no customer, the console stays open")
+	# tezgah dolu: yeni musteri gelemez; bekleyen duz bir musteri kacak olur (adet ayni), konsol kapanir
+	fresh(5.0); panel_ac()
+	game.j_G.cfg.slots = 2.0
+	for i in 2: game.customer_system.f_spawnCustomer()
+	for c in game.j_G.customers:
+		c.state = "wait"; c.homeless = false; c.erase("acele"); c.erase("elestirmen"); c.erase("firari")
+	var dolu_sayi: int = game.j_G.customers.size()
+	tikla("KAÇAK")
+	check(game.j_G.customers.size() == dolu_sayi and game.firari_system.f_aktif() and not game.J.truth(game.j_G.test), "counter full: KAÇAK turns one of the waiting customers into the runaway (same head count)")
+	# zaten bir kacak varken ikincisi olmaz: 'bad' + konsol acik
+	panel_ac()
+	tikla("KAÇAK")
+	var kac_say := 0
+	for c in game.j_G.customers:
+		if game.J.truth(c.get("firari")): kac_say += 1
+	check(kac_say == 1 and game.J.truth(game.j_G.test), "a second KAÇAK while one is live adds no second runaway and keeps the console open (%d)" % kac_say)
+	# uygun musteri yok (hepsi evsiz) ve yer yok: kacak olmaz, konsol acik
+	fresh(5.0); panel_ac()
+	game.j_G.cfg.slots = 2.0
+	for i in 2: game.customer_system.f_spawnCustomer()
+	for c in game.j_G.customers: c.state = "wait"; c.homeless = true
+	tikla("KAÇAK")
+	check(not game.firari_system.f_aktif() and game.J.truth(game.j_G.test), "no eligible customer and no room: no runaway, the console stays open")
 	# ---- 3g) SERBEST MOD kilidi (23. tur): borc satirindaki dugme kilidi acar / kapatir; borc "SIFIR" ana oyunda hikayeyi bitirir -> kilit de acilir
 	fresh(); panel_ac()
 	check(not game.serbest_acik, "SERBEST lock: a fresh game starts with free mode locked")
@@ -197,7 +234,7 @@ func run() -> void:
 	check(float(game.j_G.debt) == 0.0 and game.serbest_acik and game.serbest_yeni, "debt ZERO finishes the main story, so free mode unlocks too")
 	check(game.J.truth(game.j_G.test), "(the console stays open)")
 	# ---- 3f) dugmeler oyunu bozmaz: her biri sonrasi 150 kare oyna
-	for e in ["DEFTER+", "DEFTER HEPS", "GÜN +10", "İTİBAR", "ELEŞTİRMEN", "ACELE", "MÜFETTİŞ"]:
+	for e in ["DEFTER+", "DEFTER HEPS", "GÜN +10", "İTİBAR", "ELEŞTİRMEN", "ACELE", "MÜFETTİŞ", "KAÇAK"]:
 		fresh(); panel_ac()
 		tikla(e)
 		step(150)

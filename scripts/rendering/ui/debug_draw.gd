@@ -297,6 +297,7 @@ func f_drawTestPanel(p_t: Variant = null) -> Variant:
 # 19. tur (kullanici: "dev konsolunu acalim, her seyi tekrar test edelim"): ikinci satir; her duğme tek tikla bir sistemi sinama durumuna sokar.
 #   DEFTER+ / DEFTER HEPSI: Baba'nin Defteri sayfalari (sarimsakli sos 2. sayfa = Annenin tarifi ile acilir)  |  GUN +10: ileri atla
 #   ITIBAR: 0 -> 1,5 -> 2,5 -> 3,5 -> 5 dongusu  |  ELESTIRMEN / ACELE: sipariş veren bir ozel musteri  |  MUFETTIS: kapida mufettis
+#   (28. tur) 3. satir: KACAK: siparis veren bir kacak musteri (teslimden sonra odemeden kosar; duvardaki sopayi kapip vur)
 func f_testSatir2(p_x: float, p_y: float) -> void:
 	var G: Dictionary = game.j_G
 	if game.f_tinyBtn(p_x, p_y, 54.0, 14.0, "DEFTER+", "#8a6a3a"):
@@ -344,4 +345,27 @@ func f_testSatir2(p_x: float, p_y: float) -> void:
 		J.setv(G, "inspect", {"state": "wait", "t": 0.0, "x": float(game.j_W) + 26.0, "y": 152.0, "tx": game.event_system.mufettis_x(), "dirty": false, "fine": 0.0, "line": ""})
 		J.setv(G, "test", false)
 		J.method(game.j_SFX, "ui", [])
+	# 28. tur: ucuncu satir. KAÇAK: sipariş veren bir kaçak müşteri (teslimden sonra ÖDEMEDEN koşar; duvardaki sopayı kapıp vur). Ogretici gununde yok.
+	if game.f_tinyBtn(p_x, p_y + 16.0, 50.0, 14.0, "KAÇAK", "#a0463a"):
+		# once tezgahta bekleyen duz bir musteriyi kacak yapar; yoksa yenisini cagirir. Ogretici sirasinda ya da baska kacak varken olmaz:
+		# 'bad' sesi + uyari yazisi, konsol acik kalir (sessizce bos gecmesin)
+		var aday: Variant = null
+		if not J.truth(game.gameplay_input.f_tutBusy()) and not game.firari_system.f_aktif():
+			for cc in G.customers:
+				if str(cc.get("state")) in ["wait", "walkin"] and f_kacakAdayi(cc): aday = cc; break
+			if aday == null and game.customer_system.f_spawnCustomer() == true and f_kacakAdayi(G.customers.back()): aday = G.customers.back()
+		if aday != null:
+			game.firari_system.f_yap(aday)
+			J.setv(G, "test", false)
+			J.method(game.j_SFX, "ui", [])
+		else:
+			J.method(game.j_SFX, "bad", [])
+			game.session_system.f_say("Kaçak olmadı: öğretici sürüyor, zaten kaçak var ya da uygun müşteri yok")
 
+# 28. tur: KAÇAK dugmesi icin: duz (evsiz / acele / elestirmen / kacak olmayan, adiyla tarif istemeyen) siparisli musteri mi
+func f_kacakAdayi(c: Variant) -> bool:
+	if not (c is Dictionary) or not (c.get("items") is Array) or c.items.is_empty(): return false
+	if J.truth(c.get("homeless")) or J.truth(c.get("acele")) or J.truth(c.get("elestirmen")) or J.truth(c.get("firari")): return false
+	for it in c.items:
+		if it.get("tarif") != null: return false
+	return true
