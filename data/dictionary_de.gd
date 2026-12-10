@@ -1367,7 +1367,7 @@ const VALUE = {
 	# Serbest mod (22. tur): baslik secici, ilk gun karti, HUD etiketi, rekor paneli
 	"NORMAL": "NORMAL",
 	"SERBEST": "FREISPIEL",
-	"borçsuz • icrasız": "ohne Schulden • ohne Pfändung",
+	"borçsuz • icrasız": "schuldenfrei • pfändungsfrei",
 	"SERBEST MOD": "FREISPIEL-MODUS",
 	"Dükkân senin; borç ve icra yok.": "Der Laden ist dein; keine Schulden.",
 	"Müşterilere servis yap,": "Bediene deine Kunden,",

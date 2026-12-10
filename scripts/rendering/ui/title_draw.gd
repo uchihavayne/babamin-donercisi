@@ -319,7 +319,7 @@ func f_drawTitleMenuYeni(p_t: float) -> void:
 				J.method(game.j_SFX, "ui", [])
 				game.session_system.f_modSec(true)
 			if v_ms and not v_hasSave:
-				game.text_draw.f_txt("borçsuz • icrasız", v_cx + g[0], y_mod + 23.0, "#9ae6a8", {"align": "c", "outline": "#0f2a14"})
+				game.text_draw.f_txt("borçsuz • icrasız", v_cx + g[0], y_mod + 23.0, "#9ae6a8", {"align": "c", "outline": "#0f2a14", "maxw": 2.0 * (A.KOL_SAG + 3.0 - v_cx)})   # dar kolonda: ekran kenarini asmaz (Almanca 127 px)
 		else:
 			# 23. tur (kullanici: "serbest mod direkt acik olmasin, hikaye modunu bitince acilsin"): KILITLI. Dugme yerinde durur (yerlesim / kumanda hedefi ayni),
 			# soluk + asma kilit; dokununca "bad" sesi + kisa ipucu baloncugu. Kumanda / test hedefi yine "SERBEST" etiketiyle kayitli (yuz etiketsiz cizilir).
