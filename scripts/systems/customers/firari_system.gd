@@ -5,7 +5,7 @@
 # - Bazen (gun >= ILK_GUN) gelen bir musteri FIRARI'dir: siparisi normal verir ve bekler; sabri biter bitmez ayni bekleme /
 #   teslim akisi calisir. Teslim tamamlaninca ODEMEZ: yemegi alip kapidan kosmaya baslar (durum "kac", HIZ px/sn, uzak kenara).
 #   Sopa duvarda asili durur (j_ST.sopa): tikla -> elinde; kosana (ya da yanina) tikla -> vurus. Vurulan firari yere duser
-#   (durum "sersem"), YAKALA_PRIM ile artirilmis satis degeri bozuk paralar olarak SACILIR (patlayarak dagilir, tezgaha duser);
+#   (durum "sersem"), satis degerinin AYNISI bozuk paralar olarak SACILIR (YAKALA_PRIM = 0: bonus yok; patlayarak dagilir, tezgaha duser);
 #   paralar normal paralar gibi tiklanip toplanir (10 sn sonra kendiliginden). Kacirsan: para gider, seri kopar, "KACTI" yazisi.
 # - Masum musteriye (bekleyen / yeni gelen) vurmak CEZALIDIR: musteri kizip gider (kacan sayilir, seri kopar). Bos vurus:
 #   sopa yine duvara doner (BEKLE_SN sonra yeniden alinir) - vurmak tek atimlik hamle, ya tutar ya ucar.
@@ -31,7 +31,7 @@ const VURUS_X := 34.0           # yatay vurus payi (px); dokunmatikte +DOKUNMA
 const VURUS_UST := 66.0         # musterinin ayagindan yukari (govde + bas)
 const VURUS_ALT := 8.0
 const DOKUNMA := 12.0
-const YAKALA_PRIM := 0.25       # yakalaninca satis degerinin ustune %25
+const YAKALA_PRIM := 0.0        # yakalaninca satis degerinin USTUNE eklenen oran (kullanici: "satis degerinin aynisi dussun" -> 0 = bonus yok; ayar kolu)
 const SERSEM_SN := 0.9          # vurulan kisinin sersem bekleme suresi
 const VURUS_SN := 0.34          # vurus animasyonu
 const BEKLE_SN := 0.35          # vurustan sonra sopa duvara doner, bu sure sonra yeniden alinabilir

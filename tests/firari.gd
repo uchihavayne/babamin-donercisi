@@ -93,7 +93,7 @@ func run() -> void:
 	var F: Variant = game.firari_system
 	# ---- 0) test kipinde uretim kapali baslar (eski testler kaymaz); tasarim sabitleri kilitli
 	check(F.ILK_GUN == 3 and F.ORAN == 0.09 and F.ARA == 3 and F.GUN_MAX == 3 and F.SON_SN == 20.0 and F.ILK_BEKLE == 3, "design constants (day 3+, 9%%, gap 3, cap 3, last 20 s, first wait 3)")
-	check(F.HIZ == 128.0 and F.ILK_HIZ == 0.75 and F.IVME_SN == 0.22 and F.YAKALA_PRIM == 0.25 and F.SERSEM_SN == 0.9 and F.BEKLE_SN == 0.35 and F.VURUS_SN == 0.34 and F.PARA_MIN == 3 and F.PARA_MAX == 8, "flight / catch constants (128 px/s, first x0.75, 0.22 s ramp, +25%%, stun 0.9 s, club back 0.35 s)")
+	check(F.HIZ == 128.0 and F.ILK_HIZ == 0.75 and F.IVME_SN == 0.22 and F.YAKALA_PRIM == 0.0 and F.SERSEM_SN == 0.9 and F.BEKLE_SN == 0.35 and F.VURUS_SN == 0.34 and F.PARA_MIN == 3 and F.PARA_MAX == 8, "flight / catch constants (128 px/s, first x0.75, 0.22 s ramp, no catch bonus, stun 0.9 s, club back 0.35 s)")
 	check(F.VURUS_X == 34.0 and F.VURUS_UST == 66.0 and F.VURUS_ALT == 8.0 and F.DOKUNMA == 12.0, "hit box constants (34 px sideways, 66 above the feet, 8 below, +12 touch)")
 	# ---- 1) kosullar: f_uygun
 	fresh(6.0)
@@ -260,8 +260,8 @@ func run() -> void:
 	check(float(game.j_G.stat.get("seri", 0.0)) == 3.0 and float(game.j_G.stat.get("musteri", 0.0)) == musteri0 + 1.0, "a catch counts as a clean service: streak 2 -> 3, served +1")
 	check(run1.state == "sersem", "he is stunned (state %s)" % run1.state)
 	var para: float = float(run1.frPara)
-	var toplam: float = para + floorf(para * F.YAKALA_PRIM + 0.5)
-	check(float(game.j_G.stat.earned) - gelir0 == toplam, "receipt = value + 25%% (+$%s, got %s)" % [toplam, float(game.j_G.stat.earned) - gelir0])
+	var toplam: float = para   # kullanici karari: satis degerinin AYNISI duser (bonus yok)
+	check(float(game.j_G.stat.earned) - gelir0 == toplam and toplam == floorf(float(run1.earn)), "receipt = the sale value as is, no bonus (+$%s, got %s)" % [toplam, float(game.j_G.stat.earned) - gelir0])
 	check(coin_toplam() == toplam and game.j_G.coins.size() >= F.PARA_MIN and game.j_G.coins.size() <= F.PARA_MAX, "coins sum to the receipt ($%s) in %d coins" % [coin_toplam(), game.j_G.coins.size()])
 	check(float(game.j_G.stat.firariYakalan) == 1.0 and float(game.j_G.stats.firari) == 1.0, "caught counters (daily + persistent)")
 	check(yazi_var("BONK!") and yazi_baslayan("YAKALADIN!") != "", "BONK! + 'YAKALADIN! +$' texts")
@@ -348,7 +348,7 @@ func run() -> void:
 	check(F.f_elde(), "mouse: clicking the wall club takes it")
 	tikla(Vector2(float(rf.x), float(rf.y) - 30.0))
 	var para2: float = float(rf.frPara)
-	check(rf.state == "sersem" and float(game.j_G.stat.earned) == para2 + floorf(para2 * F.YAKALA_PRIM + 0.5), "mouse: clicking the runner with the club catches him (+$%s)" % float(game.j_G.stat.earned))
+	check(rf.state == "sersem" and float(game.j_G.stat.earned) == para2, "mouse: clicking the runner with the club catches him (+$%s, the sale value as is)" % float(game.j_G.stat.earned))
 	step(60)
 	tikla(Vector2(float(kanca.x) + 5.0, float(kanca.y) + 5.0))
 	check(F.f_elde(), "mouse: club can be taken again")
