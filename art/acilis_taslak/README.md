@@ -15,8 +15,8 @@ açılış animasyonu oyunun içinde (GDScript) çizilir; yazılar oyunun kendi 
 python3 art/acilis_taslak/sahne_ciz.py [ÇIKTI_KLASÖRÜ] [--onizle DOSYA.png]   # varsayılan: assets/remake/acilis, ~1 sn, yalnız numpy + Pillow
 godot --headless --path . --import                                            # .import / .uid dosyaları (git'e girer)
 ```
-Üretim **belirlenimlidir** (sabit tohum 20261210): aynı kod her çalışmada bayt bayt AYNI dosyaları verir.
-`tests/hepsi.sh` içindeki `acilis_uretim` adımı betiği geçici klasöre çalıştırıp `assets/remake/acilis/` ile `cmp` eder;
+Üretim **belirlenimlidir** (sabit tohum 20261210): aynı kod her çalışmada AYNI piksel içeriğini verir.
+`tests/hepsi.sh` içindeki `acilis_uretim` adımı betiği geçici klasöre çalıştırıp `assets/remake/acilis/` ile `karsilastir.py` üzerinden karşılaştırır (PNG'ler piksel içeriğiyle, json ayrıştırılmış haliyle; sıkıştırma baytları zlib sürümüne göre değişebilir);
 koddaki bir değişiklik çıktıyı değiştirip dosyalar yeniden üretilip eklenmezse test kırılır (Python / numpy / Pillow yoksa adım not düşüp atlanır).
 
 ## Dosyalar
@@ -26,6 +26,8 @@ koddaki bir değişiklik çıktıyı değiştirip dosyalar yeniden üretilip ekl
 | `paletler.py` | elle seçilmiş renk rampaları (gök, sıcak ışık, kireç, çatı, ahşap, kırmızı, turkuaz, yeşil, pembe, altın) |
 | `dukkan.py` | `DukkanMixin`: dükkân parçaları (tabela, tente, döner, kilim, raf, avize, Dayı, tezgâh önü, korkuluk, direk lamba, masa, kedi, bayrak, sarmaşık, çatı / baca / pencereler) |
 | `sahne_ciz.py` | `Sahne`: gökyüzü, ay, yıldızlar, karşı kıyı siluetleri, su + yansımalar, vapur / tekne / yelkenli, kaldırım, ışık katmanı, son işlem (kenara duyarlı titreme, vinyet, 128 renge indirgeme), `acilis.json` yazımı, `main()` |
+| `karsilastir.py` | iki varlık klasörünü piksel / json içeriğiyle karşılaştırır (`acilis_uretim` adımı kullanır) |
+| `gorsel_isle.py` | HAZIR bir 16:9 sahne görselini (örn. kullanıcının kendi görsel üretecinden aldığı) 960×540'a keskin indirir ve canlı efekt noktalarını bulur (bkz. `GORSEL_ISTEMI.md`) |
 | `arayuz_ciz.py` | düğme çerçeveleri (kırmızı / koyu, altın kenarlı) ve AION logosu (madalyon, defne dalı, altın "AION", "GAME STUDIO") |
 
 ## Ne üretir (`assets/remake/acilis/`)
