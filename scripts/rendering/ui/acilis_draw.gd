@@ -1,7 +1,7 @@
 # Acilis (AION GAME STUDIO) + ana menu sahnesi (29. tur). See CODE_MAP.md.
 #
-# Gorsel: assets/remake/acilis/ (art/acilis_taslak/referans_isle.py referans gorselden uretir):
-#   arka.png          960x540 baslik sahnesi (dukkan, bogaz, cami, kopru); sagdaki pisirilmis dugmeler temizlenmis, su yeniden kurulmus
+# Gorsel: assets/remake/acilis/ (art/acilis_taslak/sahne_ciz.py KODLA cizer; hazir gorsel / yapay zeka yok):
+#   arka.png          960x540 baslik sahnesi (Bogaz'da gece: dukkan, vapur, cami, Galata, hilal); 480x270 cizilip 2 kat buyutulmus, sagdaki su kolonu dugmelere bos
 #   dugme.png         kirmizi / koyu cerceve kaplamalari (sus + sade), 9 dilimli cizilir
 #   aion.png          acilis ekrani logosu (saydam), aion_hale.png altin hale, aion_parilti.png parlatilmis kopya (suprinti)
 # Yalniz HD + GPU tuvalinde cizilir (f_hazir). HD olmayan cizimde (headless testler, dokular yok) f_baslikCiz false doner ve
@@ -170,7 +170,7 @@ func f_sahne(t: float) -> void:
 static func _h(i: int, k: int) -> float:
 	return absf(fmod(sin(float(i) * 12.9898 + float(k) * 78.233) * 43758.5453, 1.0))
 
-# canli sahne (hepsi HD, arka planin ustune; konumlar referans_isle.py'nin acilis.json "canli" listesinden): yildizlar parildar, karsi kiyi pencere isiklari
+# canli sahne (hepsi HD, arka planin ustune; konumlar sahne_ciz.py'nin acilis.json "canli" listesinden): yildizlar parildar, karsi kiyi pencere isiklari
 # nabiz atar / bir kismi sonup yanar, tentenin ip isiklari isil isil, ayin hale nefesi, suda isiltilar, arada bir kayan yildiz. Durumsuz (t'nin fonksiyonu).
 func f_canli(t: float) -> void:
 	var cl: Variant = _meta.get("canli")
@@ -215,24 +215,29 @@ func f_canli(t: float) -> void:
 			game.f_disc(float(amp[i][0]) / 2.0, float(amp[i][1]) / 2.0, 9.0 - 3.0 * float(k), "#ffcf6a")
 	# --- ay: yavas nefes alan hale
 	var ay: float = 0.75 + 0.25 * sin(t * 1.05)
+	var ay_yer: Array = cl.get("ay", [318, 34])          # mantik px
 	for k in 3:
 		c.globalAlpha = a0 * ay * (0.022 + 0.012 * float(k))
-		game.f_disc(414.0, 28.0, 24.0 - 5.5 * float(k), "#ffe9a0")
-	# --- su: kisa isiltilar (ust su seridi + alt su)
+		game.f_disc(float(ay_yer[0]), float(ay_yer[1]), 24.0 - 5.5 * float(k), "#ffe9a0")
+	# --- su: kisa isiltilar (acilis.json "su": gorunen su dikdortgenleri, HD px [x0, y0, x1, y1])
+	var su: Array = cl.get("su", [[440, 214, 676, 440]])
 	for i in 44:
 		var u: float = fmod(t / (1.7 + _h(i, 6) * 2.6) + _h(i, 7), 1.0)
 		var p4: float = sin(u * PI)
 		p4 = p4 * p4 * p4
 		if p4 < 0.12: continue
-		var y2: float = (404.0 + _h(i, 9) * 32.0) if _h(i, 8) > 0.45 else (248.0 + _h(i, 9) * 24.0)
+		var sr: Array = su[int(_h(i, 8) * float(su.size())) % su.size()]
+		var y2: float = float(sr[1]) + _h(i, 9) * (float(sr[3]) - float(sr[1]))
+		var x2: float = float(sr[0]) + _h(i, 10) * (float(sr[2]) - float(sr[0]))
 		c.globalAlpha = a0 * p4 * 0.85
-		c.rect_hd(700.0 + _h(i, 10) * 255.0, y2, 2.0 + floorf(_h(i, 11) * 3.0), 1.0, Color(0.85, 0.92, 1.0))
-	# --- kayan yildiz: 13 sn'de bir, gokyuzunun bos bolgesinde
+		c.rect_hd(x2, y2, 2.0 + floorf(_h(i, 11) * 3.0), 1.0, Color(0.85, 0.92, 1.0))
+	# --- kayan yildiz: 13 sn'de bir, gokyuzunun bos bolgesinde (acilis.json "kayan": [x0, x1, y0, y1] HD px)
 	var kk: int = int(floor(t / 13.0))
 	var uk: float = (t - float(kk) * 13.0 - 5.0) / 0.85
 	if uk >= 0.0 and uk <= 1.0:
-		var hx: float = 585.0 + _h(kk, 20) * 190.0 - 110.0 * uk
-		var hy: float = 16.0 + _h(kk, 21) * 40.0 + 48.0 * uk
+		var ky: Array = cl.get("kayan", [440, 700, 12, 60])
+		var hx: float = float(ky[0]) + _h(kk, 20) * (float(ky[1]) - float(ky[0])) - 110.0 * uk
+		var hy: float = float(ky[2]) + _h(kk, 21) * (float(ky[3]) - float(ky[2])) + 48.0 * uk
 		var sol: float = sin(uk * PI)
 		for j in 14:
 			c.globalAlpha = a0 * sol * pow(1.0 - float(j) / 14.0, 1.5)
@@ -299,7 +304,8 @@ func f_toz(e: float, a: float) -> void:
 const ISILTI := [[0.46, 0.06, 0.0], [0.07, 0.62, 0.9], [0.93, 0.63, 1.7], [0.30, 0.52, 2.4], [0.70, 0.52, 3.1], [0.50, 0.90, 3.9], [0.18, 0.88, 4.6], [0.82, 0.90, 5.3]]
 func f_isiltilar(e: float, lx: float, ly: float, lw: float, lh: float, a: float) -> void:
 	var c: Variant = game.draw_context
-	for s in ISILTI:
+	var liste: Array = _meta.aion.get("isilti", ISILTI)     # acilis.json: logonun altin kenarlarindaki yerler (logo kutusuna oranli)
+	for s in liste:
 		var ph: float = e * 1.7 + float(s[2]) * 1.9
 		var k: float = pow(maxf(0.0, sin(ph)), 6.0) * a
 		if k < 0.08: continue

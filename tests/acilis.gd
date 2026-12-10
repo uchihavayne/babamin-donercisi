@@ -85,7 +85,7 @@ func varliklar() -> void:
 		check(orta.a > 0.9, "kaplama '%s' ortasi opak (alfa %.2f)" % [ad, orta.a])
 	# canli efekt konumlari: arka plandaki parlak noktalara oturur
 	var cl: Dictionary = meta.canli
-	check(cl.yildiz.size() >= 30 and cl.isik.size() >= 100 and cl.ampul.size() == 6, "canli listeler dolu (yildiz %d, isik %d, ampul %d)" % [cl.yildiz.size(), cl.isik.size(), cl.ampul.size()])
+	check(cl.yildiz.size() >= 30 and cl.isik.size() >= 60 and cl.ampul.size() >= 5, "canli listeler dolu (yildiz %d, isik %d, ampul %d)" % [cl.yildiz.size(), cl.isik.size(), cl.ampul.size()])
 	var kotu_yildiz := 0
 	for s in cl.yildiz:
 		var x := int(s[0]); var y := int(s[1])

@@ -37,6 +37,15 @@ kos_gpu() {
 	else kos "$ad" "$@"; fi
 }
 
+# acilis_uretim: baslik sahnesi / dugme / logo resimleri KODDAN uretilir (art/acilis_taslak/sahne_ciz.py); depodaki resimler koddan sapmasin.
+# python3 + numpy + Pillow yoksa atlanir (yalniz bilgi satiri). Ayni kod her kosuda bayt bayt ayni resmi uretir.
+if command -v python3 > /dev/null 2>&1 && python3 -c "import numpy, PIL" > /dev/null 2>&1; then
+	rm -rf "$LOG/acilis_uretim"
+	if python3 art/acilis_taslak/sahne_ciz.py "$LOG/acilis_uretim" > "$LOG/acilis_uretim.log" 2>&1 \
+	   && for f in arka.png dugme.png aion.png aion_hale.png aion_parilti.png acilis.json; do cmp -s "$LOG/acilis_uretim/$f" "assets/remake/acilis/$f" || { echo "fark: $f" >> "$LOG/acilis_uretim.log"; false; }; done; then
+		echo "ok     acilis_uretim"
+	else kalan="$kalan acilis_uretim"; echo "KALDI  acilis_uretim (depodaki resimler koddan uretilenle ayni degil: python3 art/acilis_taslak/sahne_ciz.py calistirip commit'le)"; fi
+else echo "atlandi acilis_uretim (python3 / numpy / Pillow yok)"; fi
 # kabuk testleri ayarlari res://artifacts/platform-settings.cfg dosyasinda paylasir: onceki bir kosudan (ya da elle denemeden) kalan
 # "dogrudan dokunma kapali" gibi bir ayar sonraki testleri sessizce bozmasin
 rm -f artifacts/platform-settings.cfg
