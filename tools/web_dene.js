@@ -27,6 +27,8 @@ const [vw, vh] = arg('--vp', '960x540').split('x').map(Number);
 const dokunmatik = process.argv.includes('--dokunmatik');
 const dosyaUrl = process.argv.includes('--dosya-url');
 const dil = arg('--dil', 'tr');
+const acilisli = process.argv.includes('--acilisli');                  // 29. tur: AION açılışı da denensin (varsayılan: ?acilis=0 ile atlanır)
+const acilisParam = acilisli ? '' : '&acilis=0';
 
 function bosPort() {
 	return new Promise((coz, red) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => coz(p)); }); s.on('error', red); });
@@ -37,13 +39,13 @@ function bosPort() {
 	let sunucu = null;
 	let sayfaUrl;
 	if (dosyaUrl) {
-		sayfaUrl = pathToFileURL(path.join(klasor, sayfaAdi)).href + '?dil=' + dil;
+		sayfaUrl = pathToFileURL(path.join(klasor, sayfaAdi)).href + '?dil=' + dil + acilisParam;
 	} else {
 		const port = await bosPort();
 		const py = process.platform === 'win32' ? 'python' : 'python3';
 		sunucu = spawn(py, [path.join(__dirname, 'web_sunucu.py'), klasor, '--port', String(port)], { stdio: 'ignore' });
 		await new Promise(r => setTimeout(r, 1500));
-		sayfaUrl = 'http://127.0.0.1:' + port + '/' + sayfaAdi + '?dil=' + dil;
+		sayfaUrl = 'http://127.0.0.1:' + port + '/' + sayfaAdi + '?dil=' + dil + acilisParam;
 	}
 	const hatalar = [];
 	const kontrol = [];
@@ -77,9 +79,18 @@ function bosPort() {
 			const ses = await sayfa.evaluate(() => 'AudioContext' in window);
 			dene(ses, 'ses bağlamı desteklenir');
 		}
-		// BAŞLA: oyun alanı 16:9 ortalı; düğme yaklaşık (0.5, 0.55)
+		// 29. tur: AION açılışı (yalnız --acilisli): ilk saniyelerde logo görünür; bir dokunuş atlatır, sonra başlık ekranı gelir
+		if (acilisli) {
+			const oW = Math.min(vw, vh * 16 / 9), oH = oW * 9 / 16;
+			await sayfa.screenshot({ path: path.join(cikti, 'web-dene-acilis.png') });
+			const acilisAn = fs.statSync(path.join(cikti, 'web-dene-acilis.png')).size;
+			dene(acilisAn > 5000, 'AION açılışı çizildi (ekran görüntüsü ' + acilisAn + ' bayt)');
+			await sayfa.mouse.click(vw / 2, (vh - oH) / 2 + oH * 0.5);
+			await sayfa.waitForTimeout(2500);
+		}
+		// BAŞLA: oyun alanı 16:9 ortalı; düğme sağdaki su kolonunda ~(0.86, 0.58) (29. tur resimli başlık ekranı)
 		const oyunW = Math.min(vw, vh * 16 / 9), oyunH = oyunW * 9 / 16;
-		const bx = vw / 2, by = (vh - oyunH) / 2 + oyunH * 0.55;
+		const bx = (vw - oyunW) / 2 + oyunW * 0.86, by = (vh - oyunH) / 2 + oyunH * 0.58;
 		if (dokunmatik) await sayfa.touchscreen.tap(bx, by); else { await sayfa.mouse.move(bx, by); await sayfa.mouse.down(); await sayfa.waitForTimeout(80); await sayfa.mouse.up(); }
 		await sayfa.waitForTimeout(3500);
 		await sayfa.screenshot({ path: path.join(cikti, 'web-dene-prolog.png') });
