@@ -61,7 +61,7 @@ Babandan kalan küçük döner dükkânını ve 5 milyon dolarlık borcu devrald
 - 25 geliştirme hattı, 72 kademe: bıçaktan ızgaraya, sostan telefon siparişine, çıraktan Dayı'ya, depoyu kendi dolduran Yardımcı El'e
 - 9 şube / şehir; her birinin kuralı (kuyruk, iddia, kusursuzluk…)
 - Baba'nın Defteri: kayıp tarifleri bul, kusursuz yap, prim kazan; 69 başarım
-- Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), sabırsız "acele" müşteriler (yarı süre dolmadan servis et: çift ödeme), kusursuzluk isteyen yemek eleştirmeni (iyi yorum: bonus + bahşiş artışı), her gün sonunda S-A-B-C notu ve o notlarla yükselip düşen dükkân itibarı (5 yıldız = daha çok müşteri ve bahşiş)
+- Hızlı arcade ritmi: üst üste kusursuz servis seri yapar (alev, prim, kilometre taşları), sabırsız "acele" müşteriler (yarı süre dolmadan servis et: çift ödeme), kusursuzluk isteyen yemek eleştirmeni (iyi yorum: bonus + bahşiş artışı), **ödemeden kaçan müşteri: duvardaki sopayı kap, vur, paralar tezgâha yağsın**, her gün sonunda S-A-B-C notu ve o notlarla yükselip düşen dükkân itibarı (5 yıldız = daha çok müşteri ve bahşiş)
 - Piksel sanat + HD katman, 6 dil (TR EN DE FR ES PT)
 - Dokunmatik, fare, klavye ve oyun kolu; internet gerekmez, reklam yok
 
@@ -99,5 +99,6 @@ Bot ve tempo modeli yön gösterir, **insan oyuncu yerine geçmez**. Kapalı tes
 | Süre bitince gün anında bitiyor (son müşteri yetişmezse kesilir): ilk 12 günde botta kazanç ~%26 düştü; erken günler fazla sert mi? | `progression_system.f_dayCfg` (gün süresi `len`), `game_loop.SON_MUSTERI`, `customer_system.YER_BEKLE`; [ECONOMY.md](ECONOMY.md) "18. tur" |
 | Dükkân itibarı çok mu cömert / 5. yıldız çok mu zor (11 ardışık S günü; bir kötü gün düşürür) | `itibar_system.gd`: `HEDEF`, `ADIM`, `MUSTERI`, `BAHSIS`, `YILDIZ_PAY`; [ECONOMY.md](ECONOMY.md) "17. tur" |
 | Eleştirmen çok sık / çok acımasız mı (hata yapana bahşiş -%25) | `elestirmen_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `ODUL`, `YORUM`; [ECONOMY.md](ECONOMY.md) "16. tur" |
+| Kaçak müşteri çok sık / çok hızlı mı, sopa fazla mı kârlı (kaçırınca satış + seri gider) | `firari_system.gd`: `ORAN`, `GUN_MAX`, `ARA`, `HIZ`, `ILK_HIZ`, `YAKALA_PRIM`; [ECONOMY.md](ECONOMY.md) "28. tur" |
 | Acele müşteri çok sık / çok zor / çok cömert mi | `acele_system.gd`: `ORAN`, `ARA`, `GUN_MAX`, `SABIR`, `ODUL`, `ODUL_HIZLI`; [ECONOMY.md](ECONOMY.md) "15. tur" |
 | Seri primi çok mu cömert / seri göstergesi telefonda okunuyor mu | `seri_system.gd`: `TAVAN`, `ADIM`, `ESIK`; [ECONOMY.md](ECONOMY.md) "15. tur" |

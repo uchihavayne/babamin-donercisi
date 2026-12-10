@@ -457,12 +457,14 @@ func end_targets() -> void:
 func add_stations() -> void:
 	for key in game.j_ST:
 		if key in ["shutter", "board", "drinkM", "ayran", "garnish", "sauce"]: continue
+		if key == "sopa" and not game.firari_system.f_gorunur(): continue   # 28. tur: gorunmeyen duvar sopasi hedef olmaz
 		var st: Dictionary = game.j_ST[key]
 		add_target(Rect2(st.x, st.y, st.w, st.h), key)
 	for index in int(game.J.method(game.j_TUN, "boards", [game.j_G])):
 		add_target(Rect2(float(game.wrap_system.f_boardCX(index)) - 10, float(game.wrap_system.f_boardCY()) - 10, 20, 20), "board")
 	for customer in game.j_G.customers:
 		if customer.state == "wait": add_target(Rect2(customer.x - 16, customer.y - 48, 32, 36), "customer")
+		elif customer.state == "kac" and game.firari_system.f_elde(): add_target(Rect2(customer.x - 24, customer.y - 66, 48, 74), "customer")   # 28. tur: sopa elde: kosan firari hedef
 	for coin in game.j_G.coins:
 		if coin.landed: add_target(Rect2(coin.x - 5, coin.y - 6, 10, 10), "coin")
 	# Split fixtures with multiple independent click regions.

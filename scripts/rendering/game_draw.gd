@@ -87,6 +87,7 @@ func f_drawPlay(p_t: Variant = null) -> Variant:
 	while J.lt(_v["i"], J.getv(J.getv(game.j_G, "customers"), "length")):
 		game.f_drawCustomer(J.getv(J.getv(game.j_G, "customers"), _v["i"]), _cells["t"][0])
 		_v["i"] = J.add(_v["i"], 1.0)
+	game.firari_draw.f_musteriUstu(_cells["t"][0])   # 28. tur: firari: ter / kosu cizgileri / yildizlar
 	# BIRLESIK: karsi dukkanin adami MUSTERI katmaninda (tezgah ve makinelerin
 	# arkasinda); konusma balonu asagida, arayuz katmaninda (HD'de iki gecis)
 	if game.hd_gpu():
@@ -95,6 +96,7 @@ func f_drawPlay(p_t: Variant = null) -> Variant:
 		game.rakip_kip = ""
 	game.regulation_draw.f_drawInspector(_cells["t"][0])
 	game.shop_background.f_drawStoneFG()
+	game.firari_draw.f_sopaDuvar(_cells["t"][0])   # 28. tur: duvardaki sopa (tas duvarin USTUNDE; rendering/ui/firari_draw.gd)
 	if (J.truth(game.shop_background.f_dayiVar()) and ((not J.truth(J.getv(game.j_G, "courier"))) or J.eq(J.getv(J.getv(game.j_G, "courier"), "state"), "in"))):
 		game.f_drawChef(J.getv(J.getv(game.j_LAY, "chef"), "x"), J.getv(J.getv(game.j_LAY, "chef"), "y"), J.getv(game.j_G, "chef"), _cells["t"][0])
 	if (J.truth(game.helper_system.f_uncleReady()) and ((not J.truth(J.getv(game.j_G, "courier"))) or J.eq(J.getv(J.getv(game.j_G, "courier"), "state"), "in"))):
@@ -391,6 +393,7 @@ func f_drawPlay(p_t: Variant = null) -> Variant:
 	game.effects.f_ftDraw()
 	if J.truth(J.getv(J.getv(game.j_G, "crate"), "open")):
 		game.preparation_draw.f_drawCratePanel(_cells["t"][0])
+	game.firari_draw.f_sopaEl(_cells["t"][0])   # 28. tur: eldeki sopa + vurus (HUD ve panellerin altinda)
 	game.hud_draw.f_drawHUD(_cells["t"][0])
 	if J.eq(J.kind(J.ref(game.rival_panel_draw.f_drawBahisPanel, 1)), "function"):
 		game.rival_panel_draw.f_drawBahisPanel(_cells["t"][0])

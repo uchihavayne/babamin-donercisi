@@ -5,9 +5,12 @@ extends "res://scripts/core/game_module.gd"
 func f_hoverStation() -> Variant:
 	var v_keys: Variant = null
 	var v_i: Variant = null
-	v_keys = ["spit", "meat", "pickle", "yogurt", "friesT", "drinkM", "ayran", "fryer", "potato", "crate", "bread", "board", "paper", "grill", "cut", "sauce", "garnish", "fbox", "sweet", "trash", "uncle"]
+	v_keys = ["spit", "meat", "pickle", "yogurt", "friesT", "drinkM", "ayran", "fryer", "potato", "crate", "bread", "board", "paper", "grill", "cut", "sauce", "garnish", "fbox", "sweet", "trash", "uncle", "sopa"]
 	v_i = 0.0
 	while J.lt(v_i, J.getv(v_keys, "length")):
+		if J.eq(J.getv(v_keys, v_i), "sopa") and not game.firari_system.f_gorunur():   # 28. tur: gorunmeyen duvar sopasi ipucu vermez
+			v_i = J.add(v_i, 1.0)
+			continue
 		if J.truth(game.f_hitST(J.getv(v_keys, v_i))):
 			return J.getv(v_keys, v_i)
 		v_i = J.add(v_i, 1.0)

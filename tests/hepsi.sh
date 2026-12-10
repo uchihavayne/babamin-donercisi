@@ -41,7 +41,7 @@ rm -f artifacts/platform-settings.cfg
 if sh tests/kontrol.sh > "$LOG/kontrol.log" 2>&1; then echo "ok     kontrol"; else kalan="$kalan kontrol"; echo "KALDI  kontrol"; fi
 for t in order_flow cutting module_services stations counter_input ingredient_input bread_preparation \
          economy mouse_slicing platform_input runtime_state module_snapshot regression mouse_knife \
-         bahis_input akilli_hedef kapanis dil_cift toplu_siparis eksik_teslim dev_panel kademe_doldurma yardimci_el gelis_ritmi fare_akisi sure_sonu cila ceviri_tarama cop_kutusu dayi_kol pixelfx_hd gun_ortasi_cikis bahis_hedef fritoz_katman ice_aktarma tarif ucan_patates fritoze_koy haptik web_ortam tezgah_yerlesim kesme_efekt modal_fx ret_fx icra sube_ekonomi sehir_kural hikaye dokunma_yakala ilk_dil kayit_yedek soak bildirim_kart yukseltme_karti_yeri depo_ikon ses_cesit prolog_kagit seri acele tanisma elestirmen itibar elde_malzeme depo_tikla doner_alan sarimsak_kilit doner_kesme_fx dev_konsol ses_kanallari serbest_mod et_patates_doku \
+         bahis_input akilli_hedef kapanis dil_cift toplu_siparis eksik_teslim dev_panel kademe_doldurma yardimci_el gelis_ritmi fare_akisi sure_sonu cila ceviri_tarama cop_kutusu dayi_kol pixelfx_hd gun_ortasi_cikis bahis_hedef fritoz_katman ice_aktarma tarif ucan_patates fritoze_koy haptik web_ortam tezgah_yerlesim kesme_efekt modal_fx ret_fx icra sube_ekonomi sehir_kural hikaye dokunma_yakala ilk_dil kayit_yedek soak bildirim_kart yukseltme_karti_yeri depo_ikon ses_cesit firari firari_giris prolog_kagit seri acele tanisma elestirmen itibar elde_malzeme depo_tikla doner_alan sarimsak_kilit doner_kesme_fx dev_konsol ses_kanallari serbest_mod et_patates_doku \
          geri_tusu ceza_yazisi kayit_tur kayit_tasi yuzer_yazi denetim_duzeltme smoke platform_smoke sprite_equivalence; do
 	kos "$t" --headless --path . --script tests/$t.gd --quit-after 3000 -- --test
 done
@@ -52,7 +52,7 @@ for d in tr en de fr es pt; do
 	kos "yazi_tasma($d)" --headless --path . --script tests/yazi_tasma.gd --quit-after 3000 -- --test --dil $d
 done
 for t in counter_design_visual economy_visual mouse_slicing_visual order_flow_visual stations_visual \
-         platform_visual ingredient_input_visual ucan_patates_visual fritoze_koy_visual patates_tahtasi_visual kesme_efekt_visual doner_kesme_visual sokak_doner_visual modal_fx_visual ret_fx_visual pixelfx_hd_visual cutting_visual depo_ikon_visual ogretici_karartma_visual; do
+         platform_visual ingredient_input_visual ucan_patates_visual fritoze_koy_visual patates_tahtasi_visual kesme_efekt_visual doner_kesme_visual sokak_doner_visual modal_fx_visual ret_fx_visual pixelfx_hd_visual cutting_visual depo_ikon_visual ogretici_karartma_visual firari_visual; do
 	kos_gpu "$t" --path . --script tests/$t.gd --quit-after 3000 -- --test --gpu-test
 done
 # testler validation/ altindaki sonuc / goruntu dosyalarini yeniden yazar: kosudan once degisikligi geri al, AMA kasitli guncellenen

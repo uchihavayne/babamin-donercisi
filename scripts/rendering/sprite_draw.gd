@@ -148,7 +148,10 @@ func f_sprMusteri(p_c: Variant = null, p_t: Variant = null, p_x: Variant = null,
 		return false
 	v_klip = "idle"
 	v_flip = false
-	if J.eq(J.getv(v_c, "state"), "leave"):
+	if J.eq(J.getv(v_c, "state"), "kac"):   # 28. tur: kosan firari ayni yuruyus klibiyle, kacis yonune bakar
+		v_klip = "walk_side"
+		v_flip = J.n(J.getv(v_c, "frDir")) < 0.0
+	elif J.eq(J.getv(v_c, "state"), "leave"):
 		v_klip = "walk_side"
 		v_flip = J.lt((1.0 if J.gt(J.getv(v_c, "leaveDir"), 0.0) else (-J.n(1.0))), 0.0)
 	else:

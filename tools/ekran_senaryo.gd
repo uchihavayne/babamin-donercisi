@@ -45,6 +45,7 @@
 #   borc_bitti (borc bitti karti + "SERBEST MOD ACILDI" duyurusu, 23. tur: --yeni 0 duyuruyu kapatir, --t sn kartin yasi (3.0))
 #   baslik (23. tur: --acik 1 serbest kilidini acar; varsayilan KILITLI; --ipucu 1 kilitli SERBEST'e dokunur)
 #   sehir_giris / sehir_gunsonu (oynanan sehrin kurali giris kartinda / ziyaret primi yildizi gun sonunda; --sehir N, --gun N); subeler (kural rozetleri)
+#   firari (28. tur: firari musteri + duvardaki sopa: --faz duvar|kosu|el|vurus|para, --gun N, --kisi N, --x px, --say N, --adim N)
 #   (defter: --sayfa 1-8, --gun N bulunan sayfalarin gunu; yeni_sayfa: --gun N, --sayfa 1-8, --kare N)
 # Linux'ta ekransiz sunucuda: xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 ...
 extends SceneTree
@@ -855,6 +856,43 @@ func calis() -> void:
 			for i in int(arg("--say", "1")):
 				await kaydet("_%03d" % i)
 				await adim(int(arg("--adim", "45")))
+		"firari":
+			# firari musteri + duvardaki sopa (28. tur): --faz duvar (bekleyen firari: ter damlasi + sopa duvarda) | kosu (kosuyor, sopa nabiz atar) |
+			# el (sopa elde, hedefe nisan) | vurus (vurus kareleri: --say N goruntu (6), --adim N (3)) | para (vurulan sersem + dokulen / dusen paralar)
+			# --gun N (8), --kisi N (3 bekleyen), --x px (firarinin x'i, 142)
+			kur(float(arg("--gun", "8")), true)
+			g.firari_system.zar_test = 1.0
+			doldur(int(arg("--kisi", "3")))
+			var fz := arg("--faz", "kosu")
+			var fc: Dictionary = G.customers[1] if G.customers.size() > 1 else G.customers[0]
+			fc.x = float(arg("--x", "142")); fc.tx = fc.x
+			g.firari_system.f_yap(fc)
+			if fz != "duvar":
+				fc.earn = 60.0
+				g.firari_system.f_odemeKesildi(fc)
+				await adim(int(arg("--bekle", "20")))
+			else:
+				await adim(30)
+			match fz:
+				"el", "vurus", "para":
+					g.firari_system.f_sopaAl()
+					g.pointer(Vector2(float(fc.x), float(fc.y) - 30.0))
+					await adim(8)
+					if fz == "el":
+						await kaydet()
+					else:
+						var f_x: float = float(fc.x); var f_y: float = float(fc.y)
+						g.pointer(Vector2(f_x, f_y - 30.0))
+						g.firari_system.f_vur(f_x, f_y - 30.0)
+						if fz == "vurus":
+							for i in int(arg("--say", "6")):
+								await kaydet("_%02d" % i)
+								await adim(int(arg("--adim", "3")))
+						else:
+							await adim(70)
+							await kaydet()
+				_:
+					await kaydet()
 		"sarimsak_kilit":
 			# Sos Standi alindi, "Annenin Sarimsaklisi" sayfasi bulunmadi (19. tur): orta sise kilitli; --bulundu 1: sayfa bulunmus (kilit yok); --gun N (5)
 			kur(float(arg("--gun", "5")), false, -1, 1)

@@ -8,6 +8,7 @@
 #   godot --headless --path . --script tests/usta_bot.gd --quit-after 100000000 -- --test [--gun 12] [--gecikme 0.6] [--tekrar 0.45] [--tohum 1]
 #       [--tekrar F] (26. tur: ayni hedefe art arda basmanin gecikme carpani, 0,45; 1 = eski olcum) [--tam] (butun yukseltmeler) [--sehir N] (0-8; 8 Demirkent) [--ilk G] (baslangic gunu) [--up a,b] [--iz]
 #       [--itibar X] (dukkan itibarini her gunun basinda X yildiza sabitler: 2,5 = etkisiz taban cizgisi, 5 / 0 = uc deger; verilmezse dogal)
+#       [--firarisiz] (28. tur: firari musteri + sopa kapali: eski olcumle karsilastirma; varsayilan ACIK, bot sopayi kapip vurur)
 #       [--serbest] (22. tur: SERBEST MOD - borc / icra yok; bot ayni oynar, ek olarak borc ve icranin HIC olusmadigi her karede denetlenir)
 extends SceneTree
 const J = preload("res://scripts/js_compat.gd")
@@ -77,10 +78,13 @@ func denetle() -> void:
 	var slotlar := {}
 	for c in G.customers:
 		ihlal(c.done.size() == c.items.size(), "musteri done/items uyumsuz")
-		if not c.state in ["leave", "sorgu", "served"]:
+		if not c.state in ["leave", "sorgu", "served", "kac", "sersem"]:   # 28. tur: kosan / vurulan firari yerini birakir
 			ihlal(not slotlar.has(c.slot), "iki musteri ayni yerde")
 			slotlar[c.slot] = true
 	ihlal(G.hand == null or (G.hand is Dictionary and G.hand.has("kind")), "elde gecersiz nesne")
+	var sopa: Variant = G.get("sopa")   # 28. tur: sopa durumu gecerli; sopa elde iken elde urun olmaz
+	ihlal(sopa == null or (sopa is Dictionary and str(sopa.get("faz")) in ["duvarda", "elde", "vurus", "bekle"]), "sopa durumu gecersiz: %s" % str(sopa))
+	ihlal(not (sopa is Dictionary and str(sopa.get("faz")) == "elde" and G.hand != null), "sopa ve urun ayni anda elde")
 	ihlal(is_finite(float(G.timeLeft)), "sure gecersiz")
 
 var kare_no := 0
@@ -313,6 +317,14 @@ func karar() -> void:
 	if game.rival_system.f_bahisAcik():
 		game.rival_system.f_rakipCevap(int(G.day) % 2 == 0)
 		say("bahis"); bekle = gecikme; return
+	# 28. tur: kosan firari: sopayi kap, vur (insan hizinda: ayni eylem gecikmesi). Elde urun varken once o teslim edilir (firari teslimden SONRA kosar).
+	var kacanlar: Array = game.firari_system.f_kacanlar()
+	if not kacanlar.is_empty():
+		if game.firari_system.f_elde():
+			for c in kacanlar:
+				if dene(hedef_id(c, "firari:"), "stick_hit"): say("firari_vur"); return
+		elif not (G.hand is Dictionary) and dene("sopa", "stick_take"): say("firari_al"); return
+	elif game.firari_system.f_elde() and dene("sopa", "stick_put"): say("firari_as"); return   # kosan kalmadi: sopayi geri as
 	if G.hand is Dictionary:
 		if teslim(): return
 		say("el_takildi"); return
@@ -354,7 +366,9 @@ func gun_oyna() -> Dictionary:
 		if bekle > 0.0:
 			bekle -= 1.0 / 60.0
 		elif not tutma.is_empty():
-			tutma_devam()
+			if not game.firari_system.f_kacanlar().is_empty():   # 28. tur: kosan firari var: basili tutmayi birak, sopaya kos
+				st().release("bot"); tutma = {}; bekle = 0.2
+			else: tutma_devam()
 		else:
 			karar()
 		step()
@@ -371,6 +385,7 @@ func gun_oyna() -> Dictionary:
 		"bahis_sonuc": ({"tip": str(bs.tip), "hedef": bs.hedef, "deger": bs.deger, "kazandi": bool(bs.kazandi)} if bs is Dictionary else null),
 		"itibar": snappedf(game.itibar_system.f_deger(), 0.01), "durum": int(s.get("wraps", 0)), "iskender": int(s.get("isk", 0)), "icecek": int(s.get("drinks", 0)),
 		"kazanc": int(s.get("earned", 0)), "bahsis": int(s.get("tips", 0)), "seri_en": int(s.get("seriEn", 0)), "seri_prim": int(s.get("seriPrim", 0)), "musteri": int(s.get("musteri", 0)), "not": game.seri_system.f_gunNotu(s), "acele_var": int(s.get("aceleVar", 0)), "acele_ok": int(s.get("aceleOk", 0)), "acele_kacan": int(s.get("aceleKacan", 0)), "acele_kazanc": int(s.get("aceleKazanc", 0)), "elestirmen": int(s.get("elestirmenVar", 0)), "yorum": s.get("yorum", 0.0), "taksit": int(s.get("debtPaid", 0)), "ceza": int(s.get("fine", 0)),
+		"firari": {"var": int(s.get("firariVar", 0)), "yakalan": int(s.get("firariYakalan", 0)), "kacan": int(s.get("firariKacan", 0)), "kazanc": int(s.get("firariKazanc", 0)), "kayip": int(s.get("firariKayip", 0)), "yanlis": int(s.get("firariYanlis", 0))},
 		"ort_servis_sn": snappedf(ort, 0.1), "eylem": int(gun_say.get("eylem", 0)),
 		"bos_%": snappedf(100.0 * float(gun_say.get("bos_kare", 0)) / maxf(1.0, float(kare)), 0.1),
 		"hazirlik_karar": int(gun_say.get("hazirlik", 0)), "gelme_denemesi": int(gun_say.get("deneme", 0)),
@@ -430,6 +445,7 @@ func run() -> void:
 	game.session_system.f_resetProgress()
 	G = game.j_G
 	game.controls.set_mode("controller")
+	game.firari_system.zar_test = 1.0 if "--firarisiz" in OS.get_cmdline_user_args() else -1.0   # 28. tur: firari musteri (test kipinde varsayilan kapali) botta ACIK; --firarisiz kapatir
 	var gunler := int(arg("--gun", "12"))
 	# --up a,b,c : baslangic yukseltmeleri (1. seviye); --ilk N : baslangic gunu; --iz : durum izi
 	if arg("--up", "") != "":

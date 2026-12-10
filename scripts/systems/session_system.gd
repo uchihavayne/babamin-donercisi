@@ -58,6 +58,7 @@ func f_startDay() -> Variant:
 	J.setv(game.j_G, "hand", null)
 	J.setv(game.j_G, "coins", [])
 	J.setv(game.j_G, "customers", [])
+	game.firari_system.f_sifirla()   # 28. tur: sopa duvarda, firari uretecinin gunluk tohumu
 	# 26. tur: gun acilisi betikli ritim (systems/customers/gelis_system.gd): ilk musteri 4-6 sn, sonra aralikli; gun 1 ogretici (999)
 	var v_ilk: float = float(game.gelis_system.f_gunBasla())
 	J.setv(game.j_G, "spawnT", (999.0 if J.eq(J.getv(game.j_G, "day"), 1.0) else v_ilk))

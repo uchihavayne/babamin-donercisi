@@ -4465,6 +4465,7 @@ func f_hdHava(tur: String, x: Variant, y: Variant, t: Variant) -> bool:
 func f_hdAdim(c: Variant, t: Variant) -> float:
 	if not (hd_acik and draw_context is GpuCanvas) or _hd_kapali.has("adim"): return 0.0
 	var st := str(J.getv(c, "state"))
+	if st == "kac": return -absf(sin(J.n(t) * 22.0)) * 1.5   # 28. tur: kosan firari (iki kat hizli, daha buyuk ziplama)
 	if st != "walkin" and st != "leave": return 0.0
 	return -absf(sin(J.n(t) * 11.0)) * 1.0
 

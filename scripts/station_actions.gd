@@ -79,6 +79,7 @@ func refresh() -> void:
 			var r: Array = game.stock_system.f_crateSlotRect(i)
 			add("refill:"+items[i][0],str(items[i][1]),Rect2(r[0],r[1],r[2],r[3]),"crate")
 	fixture("trash",text("Çöp","Trash"))
+	if game.firari_system.f_gorunur(): fixture("sopa",text("Sopa","Club"))   # 28. tur: duvardaki sopa (systems/customers/firari_system.gd)
 	if tun("grillOn"):
 		fixture("grill",text("Izgara","Grill"))
 		for i in game.j_G.grill.slots.size():
@@ -96,6 +97,9 @@ func refresh() -> void:
 		if customer.state == "wait":
 			var customer_rect := Rect2(customer.x-16,customer.y-52,32,44).merge(game.order_bubble_rect(customer))
 			add("customer:"+uid(customer),text("Müşteri ","Customer ")+str(int(customer.slot)+1) if customer.has("slot") else text("Müşteri","Customer"),customer_rect,"customer",-1,customer)
+	if game.firari_system.f_elde():   # 28. tur: sopa elde: kosan firariler vurulacak hedeftir
+		for customer in game.j_G.customers:
+			if customer.state == "kac": add("firari:"+uid(customer),text("Kaçak","Runaway"),Rect2(customer.x-24,customer.y-66,48,74),"firari",-1,customer)
 	for coin in game.j_G.coins:
 		if coin.landed: add("coin:"+uid(coin),text("Para topla","Collect money"),Rect2(coin.x-7,coin.y-8,14,14),"coin",-1,coin)
 	var cat: Variant = game.j_G.get("kedi")
@@ -220,6 +224,10 @@ func actions() -> Array[Dictionary]:
 	if t.is_empty() or not available(): return list
 	var hand: bool = game.J.truth(game.j_G.hand)
 	var free: bool = not hand and not game.J.truth(game.j_G.drag)
+	if game.firari_system.f_elde():   # 28. tur: sopa elde: kosana / musteriye vur, baska yere dokunmak sopayi geri asar
+		if t.group == "firari" or t.group == "customer": list.append(action("stick_hit","Vur!","Hit!"))
+		else: list.append(action("stick_put","Sopayı as","Hang the club"))
+		return list
 	var w: Variant = board()
 	if t.group == "board": list = board_actions(w)
 	elif t.group == "ingredient" or selected == "paper":
@@ -264,6 +272,7 @@ func actions() -> Array[Dictionary]:
 				if game.event_system.cop_eylemi() == "el": list.append(action("trash","Eldekini at","Discard held item"))
 				else: list.append(action("trash","Çöpü boşalt","Empty trash"))
 			"cat": list.append(action("cat","Kediyi besle","Feed cat",free and game.j_G.meat > 0))
+			"sopa": list.append(action("stick_take","Sopayı al","Take the club",game.firari_system.f_alinabilir()))
 	if selected.begins_with("refill:"):
 		var key: String = selected.trim_prefix("refill:")
 		# acik depo elde urun varken de doldurulur (fare yolunda f_handleInput depo dalini el kuralindan ONCE isler)
@@ -465,6 +474,10 @@ func execute(id: String, t: Dictionary) -> void:
 		"trash": game.event_system.f_trashClick()
 		"discard": game.event_system.f_discardBoard(idx)
 		"cat": game.event_system.f_kediBesle()
+		"stick_take": game.firari_system.f_sopaAl()
+		"stick_put": game.firari_system.f_sopaBirak()
+		"stick_hit":
+			if t.object is Dictionary: game.firari_system.f_vur(float(t.object.x),float(t.object.y)-30.0)
 		"return": return_hand()
 		_:
 			if id.begins_with("refill:"):
@@ -501,6 +514,7 @@ func cancel() -> void:
 
 func back() -> bool:
 	if not holding.is_empty(): cancel(); return true
+	if game.firari_system.f_elde(): game.firari_system.f_sopaBirak(); return true   # 28. tur: geri tusu sopayi duvara asar
 	if game.J.truth(game.j_G.hand): return_hand(); return true
 	return false
 

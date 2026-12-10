@@ -477,3 +477,22 @@ Yani erken / orta günlerde müşteri sayısı aynı kalır (yalnız ritim doğa
 Yorum (dürüst): kademeli doldurma erken geliri düşürür (hızlı oyuncu -%22, yavaş oyuncu -%41; ilk gün 6 yerine 4-5 müşteri servis, $144 yerine ~$93); bunun nedeni gelen sayısı değil, bir dürümün ~2 kat uzun sürmesidir (ortalama servis süresi 13 -> 17-20 sn). Yer yokken müşteri gelmediği için **kaçan müşteri yok**: yavaş oyuncu ceza yemez, yalnız daha az kazanır. Maşa ilk alım olunca yavaş oyuncu +%38 toparlar. Bot "en ucuz yükseltme" alır (maşa 7. güne kalır); gerçek oyuncu maşayı 2. günde alabilir. Telafi (maşa 1. seviye fiyatı, erken gün süresi) **uygulanmadı**; karar kullanıcıda (BIRLESIK 26. tur "Senin kararın").
 
 `tests/tempo.gd` (soyut model) `beceri` oranını bot ölçümüne göre okuyun: taze ≈ 0,9, yavaş ≈ 0,65-0,7 (ilk 12 gün).
+
+## 28. tur: kaçak müşteri + duvardaki sopa (`systems/customers/firari_system.gd`)
+
+Acele hızı, eleştirmen kusursuzluğu sınar; **kaçak refleksi** sınar: gün ≥ 3'ten itibaren bazen gelen bir müşteri teslimden sonra **ödemeden** kapıdan koşar (128 px/sn, uzak kenara; oyuncunun gördüğü ilk kaçak x0,75). Duvardaki sopayı kapıp vurursan **satış değerinin +%25 fazlası** bozuk para olarak düşer (toplamı = fiş), kaçırırsan **satışın tamamı gider ve seri kopar**; masum müşteriye vurmak müşteriyi kaçırır (kaçan + seri kopar). Üretim: uygun müşteri için **%9**, gün başında ilk iki müşteri hariç, iki kaçak arası ≥ 3 müşteri, günde ≤ 3, son 20 sn yok, aynı anda tek kaçak, evsiz / acele / eleştirmen / tarifli sipariş / ferman şehri (Demirkent) / kesinti / lider / öğretici dışı. Sabitler `firari_system.gd` başında: `ILK_GUN`, `ORAN`, `ARA`, `GUN_MAX`, `SON_SN`, `ILK_BEKLE`, `HIZ`, `ILK_HIZ`, `YAKALA_PRIM`, `PARA_MIN/MAX`.
+
+**Ölçüm (usta bot, kaçak AÇIK, sopayı kapıp vurur; 27. tur kodu ile aynı tohumlar):**
+
+| Senaryo | 27. tur (kaçaksız) kazanç | 28. tur kazanç | Kaçak (çıkan / yakalanan / kaçan) |
+| --- | --- | --- | --- |
+| Taze, 12 gün, tohum 1 | $2.500 | $2.216 (-%11) | 6 / 6 / 0 |
+| Taze, 12 gün, tohum 2 | $2.483 | $2.443 (-%2) | 6 / 6 / 0 |
+| Yavaş (1,1 sn gecikme), 12 gün | $789 | $830 (+%5) | 2 / 2 / 0 |
+| Tam yükseltme, gün 60-63, tohum 1 | $15.775 | $15.416 (-%2) | 7 / 6 / 0 |
+| Tam yükseltme, gün 60-63, tohum 2 | $16.337 | $15.257 (-%7) | 7 / 4 / 0 |
+| Demirkent (ferman şehri), gün 60-63, tohum 1 / 2 | $14.812 / $15.216 | **birebir aynı** | 0 (kural gereği) |
+
+Yorum (dürüst): (1) **Kaçaksız (`--firarisiz`) bot ile 27. tur günlük raporları tüm alanlarıyla birebir aynı** (12 günün hepsi: kazanç, gelen, servis, bekleme nedenleri, alınan yükseltmeler…; yeni `firari` alanı hariç) ve **Demirkent koşuları da aynı** — yani kaçak yokken oyunun başka hiçbir yeri kaymadı. (2) Kaçak açıkken mükemmel yakalayan bot ortalamada **~-%3** (aralık +%5 ... -%11): kendi bonusu (+%25) sopayı kapıp vurmanın ~2-3 sn'lik zaman maliyetini ancak karşılıyor; kaçağın bozuk paraları ve rastgele dizinin kayması (yakalamada paralar oyunun rastgelesini kullanır) tek tohumlu ölçümde ±%5-10 gürültü yaratıyor, yani **net etki ölçüm gürültüsü içinde**. (3) **Yakalamamak pahalı:** kaçağın satışı (ilk günlerde ~$30-45, gün gelirinin ~%12-15'i; geç oyunda ~$120, ~%3) gider ve seri kopar; hiç yakalamayan oyuncu ilk 12 günde ~6 satış (~%7) kaybeder ve her seferinde serisi kopar. Sıklık: taze oyunda ~0,5 kaçak / gün, tam yükseltmede ~1,8 / gün. Bot hiç kaçırmadığı için kaçış yolu yalnız mantık testlerinde ölçüldü (`tests/firari.gd`). **Toplam üst sınır** (mükemmel oyuncu) değişmedi: kaçak bir bonus değil **dikkat vergisi**: iyi oyuncuya ~0, kötüye eksi.
+
+**Ayar kolları:** `ORAN` / `GUN_MAX` (sıklık; 0,09 → 0,06 daha seyrek), `HIZ` (128 → 110 daha kolay yakalanır), `ILK_HIZ`, `YAKALA_PRIM` (0,25 → 0,5 sopa daha cazip), kaçış cezası seri kopması (`f_kactiGitti`). Kaçak sıklığı çok ya da yetersiz bulunursa ilk `ORAN` ayarlanır.

@@ -101,6 +101,7 @@ func f_updatePlay(p_dt: Variant = null) -> Variant:
 		J.setv(game.j_G, "luckMsg", (J.getv(game.j_G, "luckMsg") - v_dt))
 	game.customer_system.f_surukleServis()
 	game.customer_system.f_updateCustomers(v_dt)
+	game.firari_system.f_tick(v_dt)   # 28. tur: sopa vurus / bekleme zamanlayicilari
 	game.payment_system.f_updateCoins(v_dt)
 	game.gameplay_input.f_updateTut()
 	J.setv(J.getv(game.j_G, "chef"), "armT", J.add(J.getv(J.getv(game.j_G, "chef"), "armT"), v_dt))

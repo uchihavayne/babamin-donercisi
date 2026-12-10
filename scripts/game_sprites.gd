@@ -28,7 +28,7 @@ func f_drawCustomer(customer: Variant = null, time: Variant = null) -> Variant:
 	var seed_value: float = look.seed
 	var angry: bool = customer.mood == "angry"
 	var happy: bool = customer.mood == "happy" or customer.mood == "served"
-	var walking: bool = customer.state == "walkin" or customer.state == "leave"
+	var walking: bool = customer.state == "walkin" or customer.state == "leave" or customer.state == "kac"
 	var bob := sin(t*2+seed_value)*(1.7 if angry else .8)
 	var jitter := floorf(sin(t*26)+.5) if angry else 0.0
 	var jump := -absf(sin(t*8))*2 if happy else 0.0

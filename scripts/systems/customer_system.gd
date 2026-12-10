@@ -16,7 +16,7 @@ func evsiz_geldi(c: Dictionary) -> void:
 func bos_yerler() -> Array:
 	var dolu := {}
 	for c in game.j_G.customers:
-		if not c.get("state") in ["leave", "sorgu"]: dolu[int(J.n(c.get("slot", -1)))] = true
+		if not c.get("state") in ["leave", "sorgu", "kac", "sersem"]: dolu[int(J.n(c.get("slot", -1)))] = true   # 28. tur: kosan / vurulan firari yerini birakir
 	var out: Array = []
 	for s in int(J.n(game.j_G.cfg.slots)):
 		if not dolu.has(s): out.append(s)
@@ -56,6 +56,7 @@ func f_spawnCustomer() -> Variant:
 	v_c = {"slot": v_slot, "homeless": v_homeless, "look": v_look, "mac": (not (not J.truth(J.getv(game.j_G, "macDalga")))), "items": v_items, "done": J.method(v_items, "map", [game.customer_system._closure_249.bind({})]), "patMax": v_pat, "patience": 1.0, "t": 0.0, "mood": "wait", "state": "walkin", "x": J.add(game.j_W, 24.0), "y": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "y"), "tx": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "x"), "bubble": 0.0, "line": "", "lineT": 0.0, "wrongT": 0.0, "earn": 0.0}
 	game.acele_system.f_dene(v_c)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
 	game.elestirmen_system.f_dene(v_c)   # 16. tur: bazen elestirmen (systems/customers/elestirmen_system.gd; acele ile ayni anda olmaz)
+	game.firari_system.f_dene(v_c)   # 28. tur: bazen firari (odemeden kacar; systems/customers/firari_system.gd; ayri rastgele uretec)
 	J.method(J.getv(game.j_G, "customers"), "push", [v_c])
 	if J.truth(v_homeless): evsiz_geldi(v_c)
 	return true
@@ -75,6 +76,11 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 			J.setv(v_c, "lineT", (J.getv(v_c, "lineT") - v_dt))
 		if J.gt(J.getv(v_c, "wrongT"), 0.0):
 			J.setv(v_c, "wrongT", (J.getv(v_c, "wrongT") - v_dt))
+		if str(v_c.get("state")) in ["kac", "sersem"]:   # 28. tur: firari kosuyor / vurulup sersemledi (systems/customers/firari_system.gd)
+			if game.firari_system.f_guncelle(v_c, v_dt):
+				J.method(J.getv(game.j_G, "customers"), "splice", [v_i, 1.0])
+			v_i = (v_i - 1.0)
+			continue
 		if J.eq(J.getv(v_c, "state"), "walkin"):
 			if ((J.eq(J.kind(J.ref(game.traffic_system.f_binekBekle, 1)), "function") and J.truth(J.getv(v_c, "look"))) and J.truth(game.traffic_system.f_binekBekle(J.getv(J.getv(v_c, "look"), "kalip")))):
 				J.setv(v_c, "x", J.add(game.j_W, 24.0))
@@ -369,6 +375,7 @@ func f_payCustomer(p_c: Variant = null) -> Variant:
 		game.effects.f_flash(0.1, "#ffd7d0")
 		game.save_system.f_saveAll()
 		return null
+	if game.firari_system.f_odemeKesildi(v_c): return null   # 28. tur: firari odemez, kosar (systems/customers/firari_system.gd)
 	v_val = (J.getv(v_c, "earn") if J.truth(J.getv(v_c, "earn")) else 0.0)
 	# Baba'nin Defteri: menu tarifi (dürüm + yan urunler) tam teslim edilince menu bonusu
 	var v_mb: float = game.tarif_system.f_menuBonusu(v_c)

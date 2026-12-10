@@ -25,6 +25,8 @@ const DESEN := {
 	"bad": [[26, 0.75], [-55, 0], [26, 0.75]], "warn": [[18, 0.55], [-60, 0], [18, 0.55]],
 	"fail": [[70, 1.0]], "angry": [[36, 0.85]], "fine": [[55, 0.9]], "slam": [[45, 1.0]], "stamp": [[38, 0.9]],
 	"phone": [[40, 0.6], [-80, 0], [40, 0.6]],
+	# 28. tur: firari musteri (alarm) + sopa carpmasi
+	"firari": [[16, 0.5], [-45, 0], [16, 0.5], [-45, 0], [24, 0.7]], "bonk": [[55, 1.0]], "swoosh": [[6, 0.15]],
 }
 const MIN_ARALIK := 0.09      # ayni ses adi icin en az saniye (tekrarli olaylarda titresim firtinasi olmasin)
 const DARBE_ARASI := 0.025    # arka arkaya iki darbe / desen arasi bosluk (sn)

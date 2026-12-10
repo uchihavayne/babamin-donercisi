@@ -315,3 +315,24 @@ func _closure_53(_args: Array, _captures: Dictionary = {}) -> Variant:
 	game.f_beep(760.0, 0.09, "square", 0.09)
 	game.f_beep(560.0, 0.12, "square", 0.08, null, 0.1)
 	return null
+
+# 28. tur: firari musteri + sopa (systems/customers/firari_system.gd). Sentezlenmis; musikal / uyari sesleri perde cesitlemesine GIRMEZ.
+# firari: kosmaya baslayinca kisa "yu-huu" alarm dizisi (3 yukselen, 2 alcak ziplayan darbe)
+func _closure_firari(_args: Array, _captures: Dictionary = {}) -> Variant:
+	game.f_beep(520.0, 0.07, "square", 0.1, 760.0)
+	game.f_beep(520.0, 0.07, "square", 0.1, 760.0, 0.09)
+	game.f_beep(660.0, 0.14, "square", 0.11, 1020.0, 0.18)
+	return null
+
+# bonk: tok ahsap carpma + kisa "boing" (komik) - sopa isabet ettiginde
+func _closure_bonk(_args: Array, _captures: Dictionary = {}) -> Variant:
+	game.f_noise(0.07, 0.34, 900.0, 260.0, 1.4)
+	game.f_beep(190.0, 0.11, "triangle", 0.26, 70.0)
+	game.f_beep(520.0, 0.1, "square", 0.07, 250.0, 0.035)
+	return null
+
+# swoosh: bosa savrulan sopa - hizli yuksek-alcak filtre suprintisi
+func _closure_swoosh(_args: Array, _captures: Dictionary = {}) -> Variant:
+	game.f_noise(0.15, 0.2, 3400.0, 700.0, 1.8)
+	return null
+

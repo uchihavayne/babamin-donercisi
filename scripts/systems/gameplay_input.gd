@@ -52,6 +52,7 @@ func f_handleInput() -> Variant:
 			return null
 		J.setv(J.getv(game.j_G, "crate"), "open", false)
 		J.method(game.j_SFX, "uiBack", [])
+	if game.firari_system.f_tik(v_mx, v_my): return null   # 28. tur: duvardaki sopa / vurus (systems/customers/firari_system.gd)
 	if J.truth(J.getv(game.j_G, "hand")):
 		v_i = 0.0
 		while J.lt(v_i, J.getv(J.getv(game.j_G, "customers"), "length")):
