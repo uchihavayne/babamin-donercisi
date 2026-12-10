@@ -10,6 +10,8 @@ LOG="${LOG_KLASORU:-$(mktemp -d 2> /dev/null || echo "${TMPDIR:-/tmp}/hepsi_$$")
 mkdir -p "$LOG"
 echo "kayit klasoru: $LOG"
 kalan=""
+# her test icin saniye siniri (TEST_ZAMAN_ASIMI ile degisir). Varsayilan 900: eski 300 sn yavas / paylasimli makinede yazi_tasma(es / pt) testlerini yarida kesiyordu (cikis 124)
+ZAMAN_ASIMI="${TEST_ZAMAN_ASIMI:-900}"
 
 # degerlendir AD KOD: bir testin sonucunu yazar, basarisizsa 'kalan'a ekler. Cikis kodu 0 olsa bile (a) "SCRIPT ERROR" ya da (b) motor basligindan
 # baska HICBIR cikti yoksa (test hic calismamis / --quit-after ile erken bitmis olabilir) basarisiz sayilir: eski surum bunlari gecmis sayiyordu.
@@ -23,14 +25,14 @@ degerlendir() {
 # kos AD [godot argumanlari...]: bir testi kosar ve degerlendirir
 kos() {
 	ad="$1"; shift
-	timeout 300 "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
+	timeout "$ZAMAN_ASIMI" "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
 	degerlendir "$ad" $?
 }
 # gorsel testler: ekran yoksa (Linux / CI) sanal ekranda
 kos_gpu() {
 	ad="$1"; shift
 	if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(uname -s)" = "Linux" ] && command -v xvfb-run > /dev/null 2>&1; then
-		timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
+		timeout "$ZAMAN_ASIMI" xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" "$@" > "$LOG/$ad.log" 2>&1
 		degerlendir "$ad" $?
 	else kos "$ad" "$@"; fi
 }
