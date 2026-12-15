@@ -2,9 +2,9 @@
 
 ## Gold+ 1.3.0
 
-[**Tarayıcıda oyna**](https://uchihavayne.github.io/babamin-donercisi/?dil=tr) · [Tek HTML indir](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-GoldPlus.html) · [Web paketi](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-1.3.0-Web.zip)
+[**Tarayıcıda oyna**](https://uchihavayne.github.io/babamin-donercisi/?dil=tr) · [Tek HTML indir](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web.2/Babamin-Donercisi-GoldPlus.html) · [Web paketi](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web.2/Babamin-Donercisi-1.3.0-Web.zip)
 
-[Güncel Godot projesi](https://github.com/uchihavayne/babamin-donercisi/tree/goldfinal) · [Sürüm dosyaları](https://github.com/uchihavayne/babamin-donercisi/releases/tag/v1.3.0-web)
+[Güncel Godot projesi](https://github.com/uchihavayne/babamin-donercisi/tree/goldfinal) · [Sürüm dosyaları](https://github.com/uchihavayne/babamin-donercisi/releases/tag/v1.3.0-web.2)
 
 Telefonda ekranı yatay çevir. Bilgisayarda çevrimdışı oynamak için tek HTML dosyasını indirip tarayıcıda aç. Web sayfası ve indirilen dosya ilerlemeni ayrı saklar.
 
