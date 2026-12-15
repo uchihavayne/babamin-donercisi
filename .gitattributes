@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.pxo binary
+*.mp3 binary
+*.m4a binary
+*.wav binary
+*.cmd text eol=crlf
