@@ -1,5 +1,17 @@
 # Babamın Dönercisi — Birleşik Sürüm (Godot 4)
 
+## Gold+ 1.3.0
+
+[**Tarayıcıda oyna**](https://uchihavayne.github.io/babamin-donercisi/?dil=tr) · [Tek HTML indir](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-GoldPlus.html) · [Web paketi](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-1.3.0-Web.zip)
+
+[Güncel Godot projesi](https://github.com/uchihavayne/babamin-donercisi/tree/goldfinal) · [Sürüm dosyaları](https://github.com/uchihavayne/babamin-donercisi/releases/tag/v1.3.0-web)
+
+Telefonda ekranı yatay çevir. Bilgisayarda çevrimdışı oynamak için tek HTML dosyasını indirip tarayıcıda aç. Web sayfası ve indirilen dosya ilerlemeni ayrı saklar.
+
+## Birleşik sürüm
+
+Aşağıdaki bilgiler bu daldaki ilk Godot projesi içindir.
+
 Babasından kalan döner dükkânını ve 5 milyon dolarlık borcu devralan birinin hikâyesi: döner kes, dürüm sar, müşteriyi doyur, dükkânı büyüt, borcu kapat. Piksel sanat + Blender'da hazırlanmış HD katman.
 
 ## Godot ile açma
