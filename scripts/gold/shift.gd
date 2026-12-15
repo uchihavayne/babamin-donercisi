@@ -4,7 +4,7 @@ extends "res://scripts/core/game_module.gd"
 const MEALS := ["wrap", "iskender", "pilav"]
 const DRINKS := ["ayran", "cola", "fanta"]
 const SEATS := 5
-const WALK_TIME := 0.94
+var next_slot := -1
 var rng := RandomNumberGenerator.new()
 var number := 0
 var elapsed := 0.0
@@ -20,6 +20,7 @@ func begin() -> void:
 	blocked=false
 	next_at=rng.randf_range(3.0,4.94)
 	last=""
+	next_slot=-1
 	sides=[{},{},{}]
 	game.j_G.spawnT=next_at
 
@@ -59,9 +60,6 @@ func order() -> Array:
 func arrive(c:Dictionary) -> void:
 	number+=1
 	c.ticketNo=number
-	# Use the same entry time for each seat. Otherwise two guests heading
-	# towards opposite ends can finish their walk at almost the same instant.
-	c.walkSpeed=(c.x-c.tx)/WALK_TIME
 	c.patMax=maxf(35.0,c.patMax)
 	c.foodLayers={}
 
@@ -90,16 +88,45 @@ func _gap() -> float:
 	return lerpf(GAP_MIN,GAP_MAX,pow(rng.randf(),_weight(rate)))
 
 func schedule(seconds:float) -> void:
+	next_slot=-1
 	next_at=elapsed+seconds
 	game.j_G.spawnT=seconds
 	blocked=false
 
+# Pick the next destination before the timer starts. Intersect the allowed
+# door gap and counter gap, so a short walk cannot overtake a long one.
+func _plan_entry() -> void:
+	var gap := _gap()
+	var empty: Array = game.customer_system.bos_yerler()
+	if empty.is_empty():
+		schedule(gap)
+		return
+	var slot: int = game.math_utils.f_pick(empty)
+	var previous: Dictionary = game.j_G.customers.back()
+	var target_x: float = game.j_LAY.custSlots[slot].x
+	var shift_by: float = game.customer_system.walk_duration(previous.tx) - game.customer_system.walk_duration(target_x)
+	var earliest := GAP_MIN + maxf(0.0, shift_by)
+	var latest := GAP_MAX + minf(0.0, shift_by)
+	schedule(lerpf(earliest, maxf(earliest, latest), inverse_lerp(GAP_MIN, GAP_MAX, gap)))
+	next_slot = slot
+
+# A completed sale resets the next ticket. A different guest may still
+# be crossing the room. Even the shortest walk takes at least GAP_MIN,
+# so the next guest can safely start once that crossing is over.
+func _after_service_gap() -> float:
+	var gap := _gap()
+	for guest in game.j_G.customers:
+		if guest.state == "walkin":
+			var left: float = game.customer_system.walk_duration(guest.tx) - float(guest.get("walkAge", 0.0))
+			gap = maxf(gap, left)
+	return gap
+
 func service_finished() -> void:
 	if not game.gold.active: return
 	if game.gold.run.is_empty():
-		schedule(_gap())
+		schedule(_after_service_gap())
 	elif game.gold.run=="lunch":
-		game.j_G.spawnT=_gap()
+		game.j_G.spawnT=_after_service_gap()
 
 func advance(dt:float) -> void:
 	var g:Dictionary=game.j_G
@@ -116,7 +143,7 @@ func advance(dt:float) -> void:
 		# Also covers seats cleared by a story event rather than a sale.
 		schedule(_gap())
 		return
-	if game.customer_system.f_spawnCustomer(): schedule(_gap())
+	if game.customer_system.f_spawnCustomer(next_slot): _plan_entry()
 
 func waiting(c:Dictionary) -> bool:
 	return c.state=="wait" and false in c.done

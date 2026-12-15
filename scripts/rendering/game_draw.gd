@@ -83,10 +83,11 @@ func f_drawPlay(p_t: Variant = null) -> Variant:
 			game.j_STONEFG = null
 	J.method(game.j_ctx, "drawImage", [game.j_BG, 0.0, 0.0])
 	game.decor_draw.f_drawWallDecor(_cells["t"][0])
-	_v["i"] = 0.0
-	while J.lt(_v["i"], J.getv(J.getv(game.j_G, "customers"), "length")):
-		game.f_drawCustomer(J.getv(J.getv(game.j_G, "customers"), _v["i"]), _cells["t"][0])
-		_v["i"] = J.add(_v["i"], 1.0)
+	# Keep a waiting guest visible and clickable as someone passes behind.
+	for guest in game.j_G.customers:
+		if guest.state == "walkin": game.f_drawCustomer(guest, _cells["t"][0])
+	for guest in game.j_G.customers:
+		if guest.state != "walkin": game.f_drawCustomer(guest, _cells["t"][0])
 	game.regulation_draw.f_drawLider(_cells["t"][0])
 	game.firari_draw.f_musteriUstu(_cells["t"][0])   # 28. tur: firari: ter / kosu cizgileri / yildizlar
 	# BIRLESIK: karsi dukkanin adami MUSTERI katmaninda (tezgah ve makinelerin

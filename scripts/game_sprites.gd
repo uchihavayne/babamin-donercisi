@@ -33,6 +33,9 @@ func f_drawCustomer(customer: Variant = null, time: Variant = null) -> Variant:
 	var jitter := floorf(sin(t*26)+.5) if angry else 0.0
 	var jump := -absf(sin(t*8))*2 if happy else 0.0
 	var sway := sin(t*11)*1.2 if walking else 0.0
+	if customer.state == "walkin" and customer.has("walkSway"):
+		sway = customer.walkSway
+		bob -= 1.5 * absf(sway)
 	var x := floorf(float(customer.x)+jitter+sway+.5)
 	var y := floorf(float(customer.y)+bob+jump+.5)
 	var impatient: bool = customer.get("patience") != null and float(customer.patience)<.35 and not happy

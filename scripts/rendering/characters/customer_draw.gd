@@ -105,6 +105,7 @@ func f_drawCustomer(p_c: Variant = null, p_t: Variant = null) -> Variant:
 	v_jitter = (floor(sin((v_t * 26.0)) + 0.5) if J.eq(J.getv(v_c, "mood"), "angry") else 0.0)
 	v_jump = (((-J.n(abs(sin((v_t * 8.0))))) * 2.0) if (J.eq(J.getv(v_c, "mood"), "happy") or J.eq(J.getv(v_c, "mood"), "served")) else 0.0)
 	v_sway = ((sin((v_t * 11.0)) * 1.2) if (J.eq(J.getv(v_c, "state"), "walkin") or J.eq(J.getv(v_c, "state"), "leave")) else 0.0)
+	if v_c.state == "walkin" and v_c.has("walkSway"): v_sway = v_c.walkSway
 	if J.eq(J.getv(v_c, "state"), "kac"): v_sway = sin(J.n(v_t) * 22.0) * 1.7   # 28. tur: kosan firari: iki kat hizli salinim
 	# REMAKE: HD'de salinim/nefes yarim piksel adimla (2x izgara); eskide tam piksel
 	v_x = game.f_hdYarimPx(J.add(J.add(J.getv(v_c, "x"), v_jitter), v_sway))

@@ -1,6 +1,6 @@
 # Babamın Dönercisi · Gold+ 1.3.0
 
-[**Tarayıcıda oyna**](https://uchihavayne.github.io/babamin-donercisi/?dil=tr) · [Tek HTML indir](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-GoldPlus.html) · [Web paketi](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web/Babamin-Donercisi-1.3.0-Web.zip)
+[**Tarayıcıda oyna**](https://uchihavayne.github.io/babamin-donercisi/?dil=tr) · [Tek HTML indir](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web.2/Babamin-Donercisi-GoldPlus.html) · [Web paketi](https://github.com/uchihavayne/babamin-donercisi/releases/download/v1.3.0-web.2/Babamin-Donercisi-1.3.0-Web.zip)
 
 Babandan kalan dükkânı aç, döneri kes, lavaşı doldur ve ilk dürümünü müşteriye ver. Kazandıklarınla tezgâhı geliştirip İskender ve pilav üstü istasyonlarını açabilirsin.
 

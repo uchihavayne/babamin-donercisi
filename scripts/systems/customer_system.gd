@@ -22,8 +22,49 @@ func bos_yerler() -> Array:
 		if not dolu.has(s): out.append(s)
 	return out
 
+# Movement is in 480x270 world units, independent of resolution and FPS.
+# Integrate the acceleration ramps analytically so even a slow frame ends
+# on the mark. Close seats use a shorter stride, never a faster crossing.
+const WALK_SPEED := 80.0
+const WALK_START := 0.16
+const WALK_STOP := 0.34
+const RAMP_TIME := (WALK_START + WALK_STOP) * 0.5
+const MIN_WALK := 2.05
+const STEP_LENGTH := 36.0
+
+func entry_x() -> float:
+	return game.j_W + 24.0
+
+func walk_duration(target_x: float) -> float:
+	return maxf(MIN_WALK, (entry_x() - target_x) / WALK_SPEED + RAMP_TIME)
+
+func _walk_in(c: Dictionary, dt: float) -> bool:
+	# Campaign entrances are timed by the shift. Other modes may still
+	# have a vehicle arriving before the customer can walk in.
+	if not c.has("ticketNo") and c.look and game.traffic_system.f_binekBekle(c.look.get("kalip")):
+		return false
+	var age := float(c.get("walkAge", 0.0)) + dt
+	var duration: float = walk_duration(c.tx)
+	c.walkAge = age
+	if age + 0.000001 >= duration:
+		c.x = c.tx
+		c.walkSway = 0.0
+		return true
+	var speed := (entry_x() - float(c.tx)) / (duration - RAMP_TIME)
+	var remaining := duration - age
+	if age < WALK_START:
+		c.x = entry_x() - speed * age * age / (2.0 * WALK_START)
+	elif remaining < WALK_STOP:
+		c.x = c.tx + speed * remaining * remaining / (2.0 * WALK_STOP)
+	else:
+		c.x = entry_x() - speed * (age - WALK_START * 0.5)
+	# One stride phase drives both shoulder sway and head lift. Individual
+	# customers plant their last foot instead of bobbing in lockstep.
+	c.walkSway = sin((entry_x() - c.x) * PI / STEP_LENGTH) * minf(1.0, remaining / WALK_STOP)
+	return false
+
 # game.js:2085
-func f_spawnCustomer() -> Variant:
+func f_spawnCustomer(preferred_slot: int = -1) -> Variant:
 	var v_free: Variant = null
 	var v_slot: Variant = null
 	var v_homeless: Variant = null
@@ -35,7 +76,7 @@ func f_spawnCustomer() -> Variant:
 	v_free = bos_yerler()
 	# yer yoksa gelen musteri hic gelmez (sessizce; kacan sayilmaz): false doner, spawn sayaci kisa sureye kurulur
 	if v_free.is_empty(): return false
-	v_slot = float(game.math_utils.f_pick(v_free))
+	v_slot = float(preferred_slot if preferred_slot in v_free else game.math_utils.f_pick(v_free))
 	J.setv(game.j_G, "macDalga", game.weather_system.f_macDalgada())
 	v_homeless = (game.f_chance((float(game.j_HOMELESS_CHANCE) / float(14.0))) if (J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY) and (not J.truth(J.getv(game.j_G, "hadHomeless")))) else ((not J.truth(J.getv(game.j_G, "hadHomeless"))) if J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY) else J.ge(J.getv(game.j_G, "day"), game.j_HOMELESS_DAY)))
 	if game.kitchen.active and not J.truth(v_homeless) and not J.truth(game.progression_system.f_fermanDunya("karne")):
@@ -56,14 +97,13 @@ func f_spawnCustomer() -> Variant:
 		J.setv(v_look, "hair", 2.0)
 		J.setv(v_look, "acc", "cap")
 	J.method(game.j_SFX, "door", [])
-	v_c = {"slot": v_slot, "homeless": v_homeless, "look": v_look, "mac": (not (not J.truth(J.getv(game.j_G, "macDalga")))), "items": v_items, "done": J.method(v_items, "map", [game.customer_system._closure_249.bind({})]), "patMax": v_pat, "patience": 1.0, "t": 0.0, "mood": "wait", "state": "walkin", "x": J.add(game.j_W, 24.0), "y": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "y"), "tx": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "x"), "bubble": 0.0, "line": "", "lineT": 0.0, "wrongT": 0.0, "earn": 0.0}
+	v_c = {"slot": v_slot, "homeless": v_homeless, "look": v_look, "mac": (not (not J.truth(J.getv(game.j_G, "macDalga")))), "items": v_items, "done": J.method(v_items, "map", [game.customer_system._closure_249.bind({})]), "patMax": v_pat, "patience": 1.0, "t": 0.0, "mood": "wait", "state": "walkin", "x": entry_x(), "walkSway": 0.0, "y": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "y"), "tx": J.getv(J.getv(J.getv(game.j_LAY, "custSlots"), v_slot), "x"), "bubble": 0.0, "line": "", "lineT": 0.0, "wrongT": 0.0, "earn": 0.0}
 	if game.gold.active and game.gold.run.is_empty(): game.kitchen.shift.arrive(v_c)
 	game.gold.before_spawn(v_c)
 	game.acele_system.f_dene(v_c)   # 15. tur: bazen acele eden musteri (systems/customers/acele_system.gd)
 	game.elestirmen_system.f_dene(v_c)   # 16. tur: bazen elestirmen (systems/customers/elestirmen_system.gd; acele ile ayni anda olmaz)
 	game.firari_system.f_dene(v_c)   # 28. tur: bazen firari (odemeden kacar; systems/customers/firari_system.gd; ayri rastgele uretec)
 	J.method(J.getv(game.j_G, "customers"), "push", [v_c])
-	if J.truth(v_homeless): evsiz_geldi(v_c)
 	return true
 
 # game.js:2125
@@ -87,11 +127,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 			v_i = (v_i - 1.0)
 			continue
 		if J.eq(J.getv(v_c, "state"), "walkin"):
-			if not v_c.has("walkSpeed") and ((J.eq(J.kind(J.ref(game.traffic_system.f_binekBekle, 1)), "function") and J.truth(J.getv(v_c, "look"))) and J.truth(game.traffic_system.f_binekBekle(J.getv(J.getv(v_c, "look"), "kalip")))):
-				J.setv(v_c, "x", J.add(game.j_W, 24.0))
-			else:
-				J.setv(v_c, "x", game.math_utils.f_approach(J.getv(v_c, "x"), J.getv(v_c, "tx"), (v_dt * v_c.get("walkSpeed",120.0))))
-			if J.lt(abs((J.getv(v_c, "x") - J.getv(v_c, "tx"))), 1.0):
+			if _walk_in(v_c, v_dt):
 				J.setv(v_c, "state", "wait")
 				v_kr = (J.getv(game.j_KALIP_REPLIK, J.getv(J.getv(v_c, "look"), "kalip")) if J.truth(J.getv(v_c, "look")) else J.getv(v_c, "look"))
 				if (J.truth(v_kr) and (not J.truth(J.getv(v_c, "homeless")))):
@@ -103,6 +139,7 @@ func f_updateCustomers(p_dt: Variant = null) -> Variant:
 						if J.truth(v_sr):
 							J.setv(v_c, "line", v_sr)
 							J.setv(v_c, "lineT", 3.0)
+				if v_c.get("homeless", false): evsiz_geldi(v_c)
 				game.acele_system.f_geldi(v_c)
 				game.elestirmen_system.f_geldi(v_c)
 				game.tanisma_system.f_geldi(v_c)
